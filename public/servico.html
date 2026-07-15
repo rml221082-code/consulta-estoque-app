@@ -250,78 +250,67 @@ async function salvarServico(e) {
   e.preventDefault();
 
   const botao = e.target.querySelector("button[type='submit']");
-  botao.disabled = true; // trava o botão
   const textoOriginal = botao.textContent;
-  botao.textContent = "Processando..."; // mensagem de processamento
-
-  const statusEl    = document.getElementById("status");
-  const notaEl      = document.getElementById("nota");
-  const clienteEl   = document.getElementById("cliente");
-  const empresaEl   = document.getElementById("empresa");
-  const descricaoEl = document.getElementById("descricao");
-  const fotosInput  = document.getElementById("fotos");
-
-if (fotosInput.files.length > 20) {
-  alert("Máximo de 20 fotos permitido.");
-  botao.disabled = false;
-  botao.textContent = textoOriginal;
-  return;
-}
-
-const fotosBase64 = [];
-
-for (const file of fotosInput.files) {
-  if (file.size > 5 * 1024 * 1024) {
-    alert(`Arquivo muito grande: ${file.name}`);
-    continue;
-  }
-
-  const base64 = await toBase64Compact(file);
-
-  fotosBase64.push({
-    nome: file.name,
-    tipo: file.type,
-    dados: base64
-  });
-}
-
-
-const checklist = [...document.querySelectorAll('.checklist input:checked')]
-  .map(c => c.value)
-  .join(", ");
-
-const formData = new FormData();
-formData.append('action', 'salvarservico');
-formData.append('status', statusEl.value);
-formData.append('nota', notaEl.value);
-formData.append('cliente', clienteEl.value);
-formData.append('empresa', empresaEl.value);
-formData.append('descricao', descricaoEl.value);
-formData.append('checklist', checklist);
-formData.append('fotos', JSON.stringify(fotosBase64));
-
-
-  
+  botao.disabled = true;
+  botao.textContent = "Salvando...";
 
   try {
+    const statusEl    = document.getElementById("status");
+    const notaEl      = document.getElementById("nota");
+    const clienteEl   = document.getElementById("cliente");
+    const empresaEl   = document.getElementById("empresa");
+    const descricaoEl = document.getElementById("descricao");
+    const fotosInput  = document.getElementById("fotos");
+
+    const checklist = [...document.querySelectorAll('.checklist input:checked')]
+      .map(c => c.value)
+      .join(", ");
+
+    const fotosBase64 = [];
+
+    for (const file of fotosInput.files) {
+      if (file.size > 12 * 1024 * 1024) {
+        alert(`Arquivo muito grande: ${file.name}`);
+        continue;
+      }
+      const base64 = await toBase64Compact(file);
+      fotosBase64.push({
+        nome: file.name,
+        tipo: file.type,
+        dados: base64
+      });
+    }
+
+    // ✅ Usando URLSearchParams (mais estável com Apps Script)
+    const formData = new URLSearchParams();
+    formData.append('action', 'salvarservico');
+    formData.append('status', statusEl.value);
+    formData.append('nota', notaEl.value || '');
+    formData.append('cliente', clienteEl.value || '');
+    formData.append('empresa', empresaEl.value || '');
+    formData.append('descricao', descricaoEl.value || '');
+    formData.append('checklist', checklist);
+    formData.append('fotos', JSON.stringify(fotosBase64));
+
     const res = await fetch(API_URL, {
       method: "POST",
       body: formData
     });
 
     const r = await res.json();
+    console.log("Resposta:", r);
 
     if (r.success) {
-      alert(`Serviço salvo! ID: ${r.idServico}\nPDF: ${r.pdf}\nPasta: ${r.pasta}`);
+      alert(`✅ Serviço salvo com sucesso!\nID: ${r.idServico}`);
       document.getElementById("formServico").reset();
     } else {
-      alert("Erro: " + r.erro);
+      alert("❌ Erro: " + (r.erro || JSON.stringify(r)));
     }
+
   } catch (err) {
     console.error(err);
-    alert("Erro ao salvar serviço");
+    alert("Erro de conexão: " + err.message);
   } finally {
-    // reabilita o botão
     botao.disabled = false;
     botao.textContent = textoOriginal;
   }
