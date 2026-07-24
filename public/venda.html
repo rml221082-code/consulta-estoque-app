@@ -895,41 +895,39 @@
                 </head>
 
                 <body>
- <!-- ====================== MODAL ETIQUETA IDENTIFICAÇÃO ====================== -->
+<!-- ====================== MODAL ETIQUETA IDENTIFICAÇÃO ====================== -->
 <div id="modalEtiqueta" style="display:none; position:fixed; z-index:3000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center;">
     <div style="background:#fff; border-radius:12px; width:90%; max-width:520px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
         
         <h2 style="margin:0 0 20px 0; text-align:center; color:#121111;">🏷️ Etiqueta de Identificação</h2>
         
-        <div class="header" style="display:flex; align-items:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:20px;">
-            <img src="https://i.imgur.com/u8XfhZF.png" style="width:85px;" alt="HidrauMan">
-            <div style="margin-left:10px; font-size:13px; line-height:1.3;">
-                <strong>HIDRAUMAN SERV HIDRA E PNEU LTDA</strong><br>
-                R PASTOR ABILIO HONORIO PEDROMO 351<br>
-                13187-172 HORTOLANDIA<br>
-                Tel: (19) 22226220
-            </div>
-        </div>
+        <!-- Seleção da Empresa -->
+        <label><strong>Empresa:</strong></label>
+        <select id="selectEmpresa" onchange="trocarEmpresa()" style="width:100%; padding:10px; margin:8px 0 15px 0; border-radius:6px; border:1px solid #ccc;">
+            <option value="hidrauman">Hidrauman</option>
+            <option value="hidrauflex">Hidrauflex</option>
+        </select>
 
-                <label><strong>Cliente:</strong></label>
-        <input list="empresas" id="inputEmpresa" 
+        <!-- Seleção do Cliente -->
+        <label><strong>Cliente:</strong></label>
+        <input list="cliente" id="inputCliente" 
                style="width:100%; padding:10px; margin:8px 0 15px 0; border-radius:6px; border:1px solid #ccc;" 
                placeholder="Digite ou selecione o cliente...">
 
-        <datalist id="empresas">
+        <datalist id="cliente">
             <option value="BOSCH">
             <option value="COLUMBIA">
             <option value="TEADIT">
             <option value="SEG">
         </datalist>
 
-       <label><strong>Para:</strong></label>
-<input list="pessoas" id="inputPara" 
-       style="width:100%; padding:10px; margin:8px 0 15px 0; border-radius:6px; border:1px solid #ccc; 
-              text-transform: uppercase;" 
-       placeholder="DIGITE OU SELECIONE O NOME...">
+        <!-- Para -->
+        <label><strong>Para:</strong></label>
+        <input list="pessoas" id="inputPara" 
+               style="width:100%; padding:10px; margin:8px 0 15px 0; border-radius:6px; border:1px solid #ccc; text-transform: uppercase;" 
+               placeholder="DIGITE OU SELECIONE O NOME...">
 
-<datalist id="pessoas">
+        <datalist id="pessoas">
     <option value="MARCIO GEROMEL (D 54 RENATA )">
 <option value="LOURENÇO FARIAS (D 54 RENATA )">
 <option value="LUIS OLIVEIRA (D 54 RENATA )">
@@ -1042,7 +1040,7 @@
 <option value="175/70/14 R 88T ( )">
 </datalist>
 
-        <label><strong>Nf:</strong></label>
+       <label><strong>Nf:</strong></label>
         <input type="text" id="inputNf" 
                style="width:100%; padding:10px; margin:8px 0 20px 0; border-radius:6px; border:1px solid #ccc;" 
                placeholder="Digite o número da Nota Fiscal">
@@ -1246,7 +1244,6 @@
     <script>
 // ====================== MODAL ETIQUETA IDENTIFICAÇÃO ======================
 function abrirModalEtiqueta() {
-   
     document.getElementById("modalEtiqueta").style.display = "flex";
 }
 
@@ -1255,7 +1252,27 @@ function fecharModalEtiqueta() {
 }
 
 function imprimirEtiquetaIdentificacao() {
-    const empresa = document.getElementById("inputEmpresa").value.trim() || "HIDRAUMAN SERV HIDRA E PNEU LTDA";
+    const empresas = {
+        hidrauman: {
+            nome: "HIDRAUMAN SERV HIDRA E PNEU LTDA",
+            endereco: "R PASTOR ABILIO HONORIO PEDROMO 351",
+            cidade: "13187-172 HORTOLANDIA - SP",
+            telefone: "(19) 2222-6220",
+            logo: "https://i.imgur.com/u8XfhZF.png"
+        },
+        hidrauflex: {
+            nome: "HIDRAUFLEX",
+            endereco: "Rua Zulmira Soares dos Santos, 199",
+            cidade: "CEP 13.186-381 - Hortolândia - SP",
+            telefone: "(19) 2222-6220",
+            logo: "https://i.imgur.com/PidJQDc.png"
+        }
+    };
+
+    const selectEmpresa = document.getElementById("selectEmpresa").value;
+    const dadosEmpresa = empresas[selectEmpresa];
+    
+    const cliente = document.getElementById("inputCliente").value.trim();
     const para = document.getElementById("inputPara").value.trim();
     const nf = document.getElementById("inputNf").value.trim();
 
@@ -1264,7 +1281,7 @@ function imprimirEtiquetaIdentificacao() {
     <html><head><meta charset="UTF-8">
     <title>Etiqueta de Identificação</title>
     <style>
-        @page { size: 100mm 75mm; margin: 0; }
+        @page { size: 100mm 75mm; margin: 0.1; }
         body { margin:0; padding:0; font-family: Arial, sans-serif; }
         .etiqueta {
             width: 100mm;
@@ -1289,29 +1306,25 @@ function imprimirEtiquetaIdentificacao() {
         .linha {
             margin: 4px 0;
         }
-        strong {
-            font-weight: bold;
-        }
+        strong { font-weight: bold; }
     </style>
     </head><body>
         <div class="etiqueta">
             <div class="header">
-                <img src="https://i.imgur.com/u8XfhZF.png" class="logo" alt="HidrauMan">
-                <div style="margin-left:8px; font-size:11px; line-height:1.3;">
-                    <strong>HIDRAUMAN SERV HIDRA E PNEU LTDA</strong><br>
-                    R PASTOR ABILIO HONORIO PEDROMO 351<br>
-                    13187-172 HORTOLANDIA - SP<br>
-                    Tel: (19) 22226220
-                </div>
+               <img src="${dadosEmpresa.logo}" class="logo" alt="${dadosEmpresa.nome}">
+               <div style="margin-left:8px; font-size:13px; line-height:1.3;">
+                    <strong>${dadosEmpresa.nome}</strong><br>
+                    ${dadosEmpresa.endereco}<br>
+                    ${dadosEmpresa.cidade}<br>
+                    Tel: ${dadosEmpresa.telefone}
+               </div>
             </div>
             
-           <h3 <div class="conteudo">
-                <div class="linha"><strong>Empresa:</strong> ${empresa}</div>
+            <div class="conteudo">
+                ${cliente ? `<div class="linha"><strong>Cliente:</strong> ${cliente}</div>` : ''}
                 ${para ? `<div class="linha"><strong>Para:</strong> ${para}</div>` : ''}
                 ${nf ? `<div class="linha"><strong>Nf:</strong> ${nf}</div>` : ''}
-            </div></h3>
-            
-           
+            </div>
         </div>
     </body></html>`;
 

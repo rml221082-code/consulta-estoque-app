@@ -1,579 +1,232 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Etiquetas Estoque</title>
-
-<link rel="icon" href="https://i.imgur.com/PQgJbGG.png">
-
-<script src="https://unpkg.com/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-
-<style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-body{
-    font-family:Arial, sans-serif;
-    background:#f3f4f6;
-    padding:20px;
-    color:#111;
-}
-
-h1{
-    margin-bottom:20px;
-}
-
-.topo{
-    display:flex;
-    gap:10px;
-    margin-bottom:20px;
-    flex-wrap:wrap;
-}
-
-input{
-    flex:1;
-    min-width:250px;
-    padding:12px;
-    border-radius:10px;
-    border:1px solid #ccc;
-    font-size:16px;
-}
-
-button{
-    padding:12px 20px;
-    border:none;
-    border-radius:10px;
-    background:#111827;
-    color:#fff;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-button:hover{
-    opacity:.9;
-}
-
-#produtos{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-    gap:15px;
-}
-
-.card{
-    background:#fff;
-    border-radius:14px;
-    padding:15px;
-    box-shadow:0 2px 10px rgba(0,0,0,.08);
-}
-
-.card h3{
-    font-size:16px;
-    margin-bottom:10px;
-    min-height:40px;
-}
-
-.card p{
-    margin:4px 0;
-    font-size:14px;
-}
-
-.card button{
-    width:100%;
-    margin-top:10px;
-}
-
-#areaEtiqueta{
-    margin-top:30px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:15px;
-}
-
-/* ETIQUETA */
-
-.etiqueta{
-    width:380px;
-    background:#fff;
-    border:2px solid #000;
-    padding:12px;
-    border-radius:10px;
-    page-break-inside:avoid;
-}
-
-.nome-produto{
-    font-size:18px;
-    font-weight:bold;
-    line-height:1.2;
-    margin-bottom:10px;
-
-    word-break:break-word;
-}
-
-.info{
-    font-size:15px;
-    margin-bottom:5px;
-}
-
-.barra{
-    margin-top:10px;
-    text-align:center;
-}
-
-.barra svg{
-    width:100%;
-    height:80px;
-}
-
-.codigo{
-    text-align:center;
-    font-size:14px;
-    margin-top:5px;
-    font-weight:bold;
-}
-
-/* IMPRESSÃO */
-
-@media print{
-
-    body{
-        background:#fff;
-        padding:0;
+  <meta charset="UTF-8">
+  <title>Lembretes - Próximos 30 Dias</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
     }
-
-    .topo,
-    #produtos,
-    h1{
-        display:none;
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
     }
-
-    #areaEtiqueta{
-        gap:8px;
+    h1 { color: #1e40af; }
+    .info {
+      background: #fff7cc;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
     }
-
-    .etiqueta{
-        width:48%;
-        border:1px solid #000;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
     }
-
-}
-
-@media(max-width:700px){
-
-    .etiqueta{
-        width:100%;
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
     }
-
-}
-/* =========================
-   ETIQUETA 100mm x 70mm
-========================= */
-
-.etiqueta{
-
-    width:100mm;
-    height:70mm;
-
-    background:#fff;
-    border:1px solid #000;
-
-    padding:4mm;
-
-    border-radius:2mm;
-
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-
-    overflow:hidden;
-
-    page-break-inside:avoid;
-}
-
-/* NOME */
-
-.nome-produto{
-
-    font-size:20px;
-    font-weight:bold;
-
-    line-height:1.1;
-
-    word-break:break-word;
-
-    overflow:hidden;
-
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    -webkit-box-orient:vertical;
-
-    margin-bottom:3mm;
-}
-
-/* INFOS */
-
-.info{
-
-    font-size:16px;
-
-    line-height:1.3;
-
-    margin-bottom:1mm;
-
-    word-break:break-word;
-}
-
-/* CÓDIGO */
-
-.barra{
-
-    width:100%;
-
-    margin-top:3mm;
-
-    text-align:center;
-}
-
-.barra svg{
-
-    width:100% !important;
-
-    height:18mm !important;
-}
-
-.codigo{
-
-    text-align:center;
-
-    font-size:14px;
-
-    font-weight:bold;
-
-    margin-top:2mm;
-}
-
-/* =========================
-   IMPRESSÃO
-========================= */
-
-@media print{
-
-    body{
-        margin:0;
-        padding:0;
-        background:#fff;
+    th { background: #f0f2f5; }
+    .btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      color: white;
     }
-
-    .topo,
-    #produtos,
-    h1,
-    h2,
-    hr{
-        display:none !important;
+    .btn-enviar { background: #16a34a; }
+    .btn-enviar:hover { background: #15803d; }
+    .alerta {
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 6px;
+      display: none;
     }
-
-    #areaEtiqueta{
-
-        display:flex;
-        flex-wrap:wrap;
-
-        gap:0;
-
-        margin:0;
-        padding:0;
-    }
-
-    .etiqueta{
-
-        width:100mm;
-        height:70mm;
-
-        margin:0;
-
-        border:1px solid #000;
-
-        page-break-after:always;
-    }
-
-    @page{
-        size:100mm 70mm;
-        margin:0;
-    }
-
-}
-</style>
+    .sucesso { background: #e6f7ea; color: #166534; }
+    .erro { background: #ffe5e5; color: #b30000; }
+  </style>
 </head>
-
 <body>
+<div class="container">
+  <h1>📧 Lembretes de Vencimentos - Próximos 30 Dias</h1>
+  <div class="info">
+    Este sistema verifica todas as parcelas que vencem <strong>nos próximos 30 dias</strong> e envia por email.
+  </div>
 
-<h1>🏷️ Gerador de Etiquetas</h1>
+  <button class="btn btn-enviar" onclick="verificarEEnviar()">
+    📤 Verificar e Enviar Lembrete (30 dias)
+  </button>
 
-<div class="topo">
+  <div id="alerta" class="alerta"></div>
 
-    <input
-        type="text"
-        id="busca"
-        placeholder="Buscar produto, categoria ou caixa..."
-        
-    >
-
-    <button onclick="window.print()">
-        🖨️ Imprimir
-    </button>
-
+  <h2>Parcelas nos próximos 30 dias:</h2>
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Nota</th>
+        <th>Fornecedor</th>
+        <th>Parcela</th>
+        <th>Valor</th>
+        <th>Vencimento</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
-<div id="produtos"></div>
-
-<hr style="margin:30px 0;">
-
-<h2 style="margin-bottom:15px;">
-Etiquetas Selecionadas
-</h2>
-
-<div id="areaEtiqueta"></div>
 <script src="config.js"></script>
 <script>
+const API_URL = window.CONFIG.API_URL;
 
-const API_URL = window.CONFIG?.API_URL || "https://script.google.com/macros/s/AKfycbxs_r0iCiSzcaN98nVJ3C3HDt2FHw83G68RV5nbRV3R_jUJd6XmU8VcH-eNQRA29yW2RQ/exec";
-
-/*
-========================================
-CARREGA PRODUTOS
-========================================
-*/
-
-let todosProdutos = [];
-
-async function carregarProdutos(){
-
-    try{
-
-        const res = await fetch(
-            API_URL + "?action=listarprodutos&page=1&limit=9999"
-        );
-
-        const data = await res.json();
-
-        todosProdutos = data.rows || [];
-
-        mostrarProdutos(todosProdutos);
-
-    }catch(err){
-
-        console.error(err);
-
-        document.getElementById("produtos").innerHTML =
-            "<p>Erro ao carregar produtos</p>";
-
-    }
-
+function hoje() {
+  const h = new Date();
+  return new Date(h.getFullYear(), h.getMonth(), h.getDate());
 }
 
-/*
-========================================
-MOSTRAR PRODUTOS
-========================================
-*/
+function adicionarDias(data, dias) {
+  const resultado = new Date(data);
+  resultado.setDate(resultado.getDate() + dias);
+  return resultado;
+}
 
-function mostrarProdutos(lista){
+function converterDataBR(data) {
+  if (!data) return null;
+  if (data instanceof Date) return new Date(data.getFullYear(), data.getMonth(), data.getDate());
+  
+  if (typeof data === "string") {
+    data = data.trim();
+    if (data.includes("/")) {
+      const [dia, mes, ano] = data.split("/");
+      return new Date(Number(ano), Number(mes)-1, Number(dia));
+    }
+    if (data.includes("-")) {
+      const [ano, mes, dia] = data.split("-");
+      return new Date(Number(ano), Number(mes)-1, Number(dia));
+    }
+  }
+  return null;
+}
 
-    const div = document.getElementById("produtos");
+async function verificarEEnviar() {
+  const alerta = document.getElementById("alerta");
+  alerta.style.display = "none";
 
-    div.innerHTML = "";
+  try {
+    const res = await fetch(API_URL + "?action=listarnotasfiscais");
+    const json = await res.json();
+    const dados = json.rows || [];
 
-    lista.forEach(prod => {
+    console.log("Total de notas carregadas:", dados.length); // Para debug
 
-        div.innerHTML += `
-            <div class="card">
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
 
-                <h3>
-                    ${prod.PRODUTO || ""}
-                </h3>
+    const limite30 = new Date(hoje);
+    limite30.setDate(limite30.getDate() + 30);
 
-                <p>
-                    <b>Categoria:</b>
-                    ${prod.CATEGORIA || "-"}
-                </p>
+    let parcelasProximas = [];
 
-                <p>
-                    <b>Quantidade:</b>
-                    ${prod.QUANTIDADE || "0"}
-                </p>
+    dados.forEach(n => {
+      // Aceita ATIVO ou CANCELADO (para debug)
+      // if (n.status !== "ATIVO") return;   // ← Comentei temporariamente
 
-                <p>
-                    <b>Caixa:</b>
-                    ${prod.CAIXA || "-"}
-                </p>
+      for (let i = 1; i <= 10; i++) {
+        const statusPagamento = String(n["pagamento" + i] || "").trim().toUpperCase();
+        if (statusPagamento === "PAGO") continue;
 
-                <p>
-                    <b>ID:</b>
-                    ${prod.ID_PRODUTO || "-"}
-                </p>
+        let vencStr = n["vencimento" + i];
+        if (!vencStr) continue;
 
-                <button onclick="adicionarEtiquetaPorId('${prod.ID_PRODUTO}')">
-                    ➕ Gerar Etiqueta
-                </button>
+        // Converter data (suporta vários formatos)
+        let dataVenc = null;
+        if (vencStr instanceof Date || typeof vencStr === "string") {
+          dataVenc = new Date(vencStr);
+        }
 
-            </div>
-        `;
+        if (!dataVenc || isNaN(dataVenc.getTime())) continue;
 
+        dataVenc.setHours(0, 0, 0, 0);
+
+        if (dataVenc >= hoje && dataVenc <= limite30) {
+          parcelasProximas.push({
+            empresa: n.empresa || "",
+            nota: n.numeroNota || "",
+            fornecedor: n.fornecedor || "",
+            parcela: i,
+            valor: Number(n["valorParcela" + i] || 0),
+            vencimento: vencStr,
+            dataObj: dataVenc
+          });
+        }
+      }
     });
 
-}
+    // Ordena por data
+    parcelasProximas.sort((a, b) => a.dataObj - b.dataObj);
 
-/*
-========================================
-BUSCAR
-========================================
-*/
-function adicionarEtiquetaPorId(id){
+    // Preenche tabela
+    const tbody = document.querySelector("#tabela tbody");
+    tbody.innerHTML = "";
 
-    const prod = todosProdutos.find(p =>
-        String(p.ID_PRODUTO) === String(id)
-    );
+    if (parcelasProximas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">
+        Nenhuma parcela nos próximos 30 dias.
+      </td></tr>`;
+      mostrarAlerta("Nenhuma parcela encontrada nos próximos 30 dias.", "sucesso");
+      return;
+    }
 
-    if(!prod) return;
-
-    adicionarEtiqueta(prod);
-
-}
-function buscarProdutos(){
-
-    const termo = document
-        .getElementById("busca")
-        .value
-        .toLowerCase()
-        .trim();
-
-    const filtrados = todosProdutos.filter(p => {
-
-        const produto = String(p.PRODUTO || "")
-            .toLowerCase();
-
-        const categoria = String(p.CATEGORIA || "")
-            .toLowerCase();
-
-        const caixa = String(p.CAIXA || "")
-            .toLowerCase();
-
-        return (
-            produto.includes(termo) ||
-            categoria.includes(termo) ||
-            caixa.includes(termo)
-        );
-
+    parcelasProximas.forEach(p => {
+      const dataFormat = p.dataObj.toLocaleDateString('pt-BR');
+      tbody.innerHTML += `
+        <tr>
+          <td>${p.empresa}</td>
+          <td>${p.nota}</td>
+          <td>${p.fornecedor}</td>
+          <td>${p.parcela}</td>
+          <td>R$ ${p.valor.toFixed(2)}</td>
+          <td>${dataFormat}</td>
+        </tr>`;
     });
 
-    mostrarProdutos(filtrados);
+    // Envia email
+    const sendRes = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "enviarlembrete30dias" })
+    });
 
-}
+    const sendJson = await sendRes.json();
 
-/*
-========================================
-GERAR ETIQUETA
-========================================
-*/
-
-function adicionarEtiqueta(prod){
-
-    const area = document.getElementById("areaEtiqueta");
-
-    const codigo = String(
-        prod.ID_PRODUTO || Date.now()
-    );
-
-    const idSvg = "barcode_" + Date.now();
-
-    area.innerHTML += `
-
-        <div class="etiqueta">
-
-            <div class="nome-produto">
-                ${prod.PRODUTO || ""}
-            </div>
-
-            <div class="info">
-                <b>Categoria:</b>
-                ${prod.CATEGORIA || "-"}
-            </div>
-
-            <div class="info">
-                <b>Quantidade:</b>
-                ${prod.QUANTIDADE || "0"}
-            </div>
-
-            <div class="info">
-                <b>Caixa:</b>
-                ${prod.CAIXA || "-"}
-            </div>
-
-            <div class="barra">
-                <svg id="${idSvg}"></svg>
-            </div>
-
-            <div class="codigo">
-                ${codigo}
-            </div>
-
-        </div>
-
-    `;
-
-    setTimeout(() => {
-
-        JsBarcode(
-            "#" + idSvg,
-            codigo,
-            {
-                format:"CODE128",
-                displayValue:false,
-                height:70,
-width:2.2,
-                margin:0
-            }
-        );
-
-    },100);
-
-}
-
-/*
-========================================
-INICIAR
-========================================
-*/
-
-document.getElementById("busca")
-.addEventListener("input", async function(){
-
-    const termo = this.value.trim();
-
-    // só busca quando digitar 2 letras
-    if(termo.length < 2){
-
-        document.getElementById("produtos").innerHTML = "";
-
-        return;
+    if (sendJson.success) {
+      mostrarAlerta(`✅ Lembrete enviado! ${parcelasProximas.length} parcela(s) encontradas.`, "sucesso");
+    } else {
+      mostrarAlerta("Email enviado, mas com erro: " + (sendJson.erro || ""), "erro");
     }
 
-    // carrega apenas 1 vez
-    if(todosProdutos.length === 0){
-        await carregarProdutos();
-    }
+  } catch (err) {
+    console.error(err);
+    mostrarAlerta("Erro ao carregar dados: " + err.message, "erro");
+  }
+}
 
-    buscarProdutos();
-
-});
-
+function mostrarAlerta(msg, tipo) {
+  const alerta = document.getElementById("alerta");
+  alerta.textContent = msg;
+  alerta.className = `alerta ${tipo}`;
+  alerta.style.display = "block";
+  setTimeout(() => alerta.style.display = "none", 8000);
+}
 </script>
-
-
-
 </body>
 </html>

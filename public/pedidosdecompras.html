@@ -697,8 +697,8 @@ justify-content:center;
   <th>Data</th>
   <th>Funcionário</th>
   <th>Departamento</th>
-  <th>Obs</th>
-  <th>Pedido</th>
+  <th>Nº Pedido</th>
+  <th>Observação</th>
   <th>🚨Emergencial</th>
   <th>Status</th>
   <th>Previsão</th>
@@ -1093,6 +1093,7 @@ function renderTabela(){
         <td>${p.dataHora}</td>
         <td>${p.funcionario || ""}</td>
         <td>${p.departamento || ""}</td>
+        <td>${p.pedido|| ""}</td>
         <td style="
   white-space:pre-wrap;
   word-break:break-word;
@@ -1101,7 +1102,7 @@ function renderTabela(){
 ">
   ${p.observacao || ""}
 </td>
-        <td>${p.pedido|| ""}</td>
+        
         <td>${p.emergencial === "SIM" ? "🚨SIM🚨" : "NÃO"}</td>
 
         <td class="${
