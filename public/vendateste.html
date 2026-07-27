@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Lembretes - Próximos 30 Dias</title>
+  <title>Lembretes - Vencimentos do Dia</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -57,18 +57,18 @@
 </head>
 <body>
 <div class="container">
-  <h1>📧 Lembretes de Vencimentos - Próximos 30 Dias</h1>
+  <h1>📧 Lembretes de Vencimentos do Dia</h1>
   <div class="info">
-    Este sistema verifica todas as parcelas que vencem <strong>nos próximos 30 dias</strong> e envia por email.
+    Este sistema verifica todas as parcelas que vencem <strong>hoje</strong> e envia por email.
   </div>
 
   <button class="btn btn-enviar" onclick="verificarEEnviar()">
-    📤 Verificar e Enviar Lembrete (30 dias)
+    📤 Verificar e Enviar Lembrete do Dia
   </button>
 
   <div id="alerta" class="alerta"></div>
 
-  <h2>Parcelas nos próximos 30 dias:</h2>
+  <h2>Parcelas de hoje:</h2>
   <table id="tabela">
     <thead>
       <tr>
@@ -131,8 +131,7 @@ async function verificarEEnviar() {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
-    const limite30 = new Date(hoje);
-    limite30.setDate(limite30.getDate() + 30);
+    
 
     let parcelasProximas = [];
 
@@ -157,7 +156,10 @@ async function verificarEEnviar() {
 
         dataVenc.setHours(0, 0, 0, 0);
 
-        if (dataVenc >= hoje && dataVenc <= limite30) {
+        const amanha = new Date(hoje);
+amanha.setDate(amanha.getDate() + 1);
+
+if (dataVenc.getTime() === amanha.getTime()) {
           parcelasProximas.push({
             empresa: n.empresa || "",
             nota: n.numeroNota || "",
@@ -180,9 +182,9 @@ async function verificarEEnviar() {
 
     if (parcelasProximas.length === 0) {
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">
-        Nenhuma parcela nos próximos 30 dias.
+        Nenhuma parcela vence hoje.
       </td></tr>`;
-      mostrarAlerta("Nenhuma parcela encontrada nos próximos 30 dias.", "sucesso");
+      mostrarAlerta("Nenhuma parcela vence hoje.", "sucesso");
       return;
     }
 
@@ -200,11 +202,8 @@ async function verificarEEnviar() {
     });
 
     // Envia email
-    const sendRes = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "enviarlembrete30dias" })
-    });
+    const sendRes = await fetch(API_URL + "?action=enviarlembretedia");
+
 
     const sendJson = await sendRes.json();
 

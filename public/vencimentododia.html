@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lembretes - Vencimentos do Dia</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    h1 { color: #1e40af; }
+    .info {
+      background: #fff7cc;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th { background: #f0f2f5; }
+    .btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      color: white;
+    }
+    .btn-enviar { background: #16a34a; }
+    .btn-enviar:hover { background: #15803d; }
+    .alerta {
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 6px;
+      display: none;
+    }
+    .sucesso { background: #e6f7ea; color: #166534; }
+    .erro { background: #ffe5e5; color: #b30000; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📧 Lembretes de Vencimentos do Dia</h1>
+  <div class="info">
+    Este sistema verifica todas as parcelas que vencem <strong>hoje</strong> e envia por email.
+  </div>
+
+  <button class="btn btn-enviar" onclick="verificarEEnviar()">
+    📤 Verificar e Enviar Lembrete do Dia
+  </button>
+
+  <div id="alerta" class="alerta"></div>
+
+  <h2>Parcelas de hoje:</h2>
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Nota</th>
+        <th>Fornecedor</th>
+        <th>Parcela</th>
+        <th>Valor</th>
+        <th>Vencimento</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API_URL = window.CONFIG.API_URL;
+
+function hoje() {
+  const h = new Date();
+  return new Date(h.getFullYear(), h.getMonth(), h.getDate());
+}
+
+function adicionarDias(data, dias) {
+  const resultado = new Date(data);
+  resultado.setDate(resultado.getDate() + dias);
+  return resultado;
+}
+
+function converterDataBR(data) {
+  if (!data) return null;
+  if (data instanceof Date) return new Date(data.getFullYear(), data.getMonth(), data.getDate());
+  
+  if (typeof data === "string") {
+    data = data.trim();
+    if (data.includes("/")) {
+      const [dia, mes, ano] = data.split("/");
+      return new Date(Number(ano), Number(mes)-1, Number(dia));
+    }
+    if (data.includes("-")) {
+      const [ano, mes, dia] = data.split("-");
+      return new Date(Number(ano), Number(mes)-1, Number(dia));
+    }
+  }
+  return null;
+}
+
+async function verificarEEnviar() {
+  const alerta = document.getElementById("alerta");
+  alerta.style.display = "none";
+
+  try {
+    const res = await fetch(API_URL + "?action=listarnotasfiscais");
+    const json = await res.json();
+    const dados = json.rows || [];
+
+    console.log("Total de notas carregadas:", dados.length); // Para debug
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    
+
+    let parcelasProximas = [];
+
+    dados.forEach(n => {
+      // Aceita ATIVO ou CANCELADO (para debug)
+      // if (n.status !== "ATIVO") return;   // ← Comentei temporariamente
+
+      for (let i = 1; i <= 10; i++) {
+        const statusPagamento = String(n["pagamento" + i] || "").trim().toUpperCase();
+        if (statusPagamento === "PAGO") continue;
+
+        let vencStr = n["vencimento" + i];
+        if (!vencStr) continue;
+
+        // Converter data (suporta vários formatos)
+        let dataVenc = null;
+        if (vencStr instanceof Date || typeof vencStr === "string") {
+          dataVenc = new Date(vencStr);
+        }
+
+        if (!dataVenc || isNaN(dataVenc.getTime())) continue;
+
+        dataVenc.setHours(0, 0, 0, 0);
+
+        if (dataVenc.getTime() === hoje.getTime()) {
+          parcelasProximas.push({
+            empresa: n.empresa || "",
+            nota: n.numeroNota || "",
+            fornecedor: n.fornecedor || "",
+            parcela: i,
+            valor: Number(n["valorParcela" + i] || 0),
+            vencimento: vencStr,
+            dataObj: dataVenc
+          });
+        }
+      }
+    });
+
+    // Ordena por data
+    parcelasProximas.sort((a, b) => a.dataObj - b.dataObj);
+
+    // Preenche tabela
+    const tbody = document.querySelector("#tabela tbody");
+    tbody.innerHTML = "";
+
+    if (parcelasProximas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">
+        Nenhuma parcela vence hoje.
+      </td></tr>`;
+      mostrarAlerta("Nenhuma parcela vence hoje.", "sucesso");
+      return;
+    }
+
+    parcelasProximas.forEach(p => {
+      const dataFormat = p.dataObj.toLocaleDateString('pt-BR');
+      tbody.innerHTML += `
+        <tr>
+          <td>${p.empresa}</td>
+          <td>${p.nota}</td>
+          <td>${p.fornecedor}</td>
+          <td>${p.parcela}</td>
+          <td>R$ ${p.valor.toFixed(2)}</td>
+          <td>${dataFormat}</td>
+        </tr>`;
+    });
+
+    // Envia email
+    const sendRes = await fetch(API_URL + "?action=enviarlembretedia");
+
+
+    const sendJson = await sendRes.json();
+
+    if (sendJson.success) {
+      mostrarAlerta(`✅ Lembrete enviado! ${parcelasProximas.length} parcela(s) encontradas.`, "sucesso");
+    } else {
+      mostrarAlerta("Email enviado, mas com erro: " + (sendJson.erro || ""), "erro");
+    }
+
+  } catch (err) {
+    console.error(err);
+    mostrarAlerta("Erro ao carregar dados: " + err.message, "erro");
+  }
+}
+
+function mostrarAlerta(msg, tipo) {
+  const alerta = document.getElementById("alerta");
+  alerta.textContent = msg;
+  alerta.className = `alerta ${tipo}`;
+  alerta.style.display = "block";
+  setTimeout(() => alerta.style.display = "none", 8000);
+}
+</script>
+</body>
+</html>
