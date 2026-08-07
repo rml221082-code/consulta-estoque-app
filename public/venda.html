@@ -2562,7 +2562,7 @@ html, body {
     </head><body>
         <div class="etiqueta">
             <div class="header">
-                <img src="https://i.imgur.com/u8XfhZF.png" class="logo" alt="HidrauMan">
+                <img src="https://i.imgur.com/a1VnROU.png" class="logo" alt="HidrauMan">
                 <div style="margin-left:15px; font-size:15px; line-height:1.15;">
                     <strong>HIDRAUMAN SERV HIDRA E PNEU LTDA</strong><br>
                     R PASTOR ABILIO HONORIO PEDROMO 351<br>
@@ -2681,12 +2681,17 @@ td {
     margin: 6px 0;
 }
 
-.nf-input {
-    width: 190px;
-    padding: 5px;
-    border: 2px solid #000;
-    font-size: 13px;
-    font-weight: bold;
+.nf-input{
+    width:100%;
+    min-height:8mm;
+    padding:2mm;
+    font-size:18px;
+    border:1px solid #000;
+    resize:none;       /* impede redimensionamento manual */
+    overflow:hidden;   /* esconde a barra de rolagem */
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
 }
 
 .barcode {
@@ -2723,7 +2728,7 @@ td {
         htmlCompleto += `
         <div class="etiqueta">
             <div class="header">
-    <img src="https://i.imgur.com/u8XfhZF.png" class="logo" alt="HidrauMan">
+    <img src="https://i.imgur.com/a1VnROU.png" class="logo" alt="HidrauMan">
     <div style="margin-left:15px; font-size:15px; line-height:1.15;">
         <strong>HIDRAUMAN SERV HIDRA E PNEU LTDA</strong><br>
         R PASTOR ABILIO HONORIO PEDROMO 351<br>
@@ -2745,19 +2750,18 @@ td {
             </table>
             
             <div class="nf-row">
-    <strong>NF:</strong>
-    <input
-        type="text"
-        class="nf-input"
-        placeholder="Digite o número da NF"
-        onfocus="this.dataset.ph=this.placeholder; this.placeholder='';"
-        onblur="if(this.value==='') this.placeholder=this.dataset.ph;">
+    <strong>Obs:</strong>
+    <textarea
+    class="nf-input"
+    placeholder=""
+    rows="1"
+    onfocus="this.dataset.ph=this.placeholder; this.placeholder='';"
+    onblur="if(this.value==='') this.placeholder=this.dataset.ph;"
+    oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px';">
+</textarea>
 </div>
             
-            <div class="barcode">
-                <img src="https://barcode.tec-it.com/barcode.ashx?data=${codigoBarra}&code=Code128" alt="Barcode">
-               
-            </div>
+            
         </div>`;
     });
 
