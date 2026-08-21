@@ -1,97 +1,2614 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veículos</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Controle de Utilização de Veículo</title>
+
+
+<style>
+
+/* =========================================================
+   CONFIGURAÇÃO GERAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f2f2f2;
+    color: #000;
+}
+
+.container {
+    max-width: 1600px;
+    margin: auto;
+
+    background: #fff;
+
+    padding: 20px;
+
+    border: 1px solid #ccc;
+}
+
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.titulo {
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 22px;
+
+    font-weight: bold;
+
+    border: 2px solid #000;
+
+    padding: 10px;
+}
+
+
+/* =========================================================
+   VEÍCULO
+========================================================= */
+
+.veiculo {
+
+    border-left: 2px solid #000;
+
+    border-right: 2px solid #000;
+
+    border-bottom: 2px solid #000;
+
+    padding: 8px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.veiculo select {
+
+    width: 220px;
+
+    padding: 7px;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    border: 1px solid #777;
+
+    border-radius: 4px;
+
+}
+
+
+/* =========================================================
+   TABELA
+========================================================= */
+
+.tabela-wrapper {
+
+    overflow-x: auto;
+
+}
+
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: fixed;
+
+}
+
+
+th,
+td {
+
+    border: 1px solid #000;
+
+    text-align: center;
+
+    vertical-align: middle;
+
+}
+
+
+th {
+
+    background: #e9e9e9;
+
+    font-size: 11px;
+
+    height: 45px;
+
+}
+
+
+td {
+
+    height: 75px;
+
+    padding: 4px;
+
+}
+
+
+/* =========================================================
+   COLUNAS
+========================================================= */
+
+.col-data {
+    width: 8%;
+}
+
+.col-condutor {
+    width: 13%;
+}
+
+.col-hora {
+    width: 8%;
+}
+
+.col-km {
+    width: 8%;
+}
+
+.col-comb {
+    width: 17%;
+}
+
+.col-destino {
+    width: 14%;
+}
+
+.col-km-chegada {
+    width: 8%;
+}
+
+.col-rodados {
+    width: 8%;
+}
+
+.col-comb-chegada {
+    width: 17%;
+}
+
+.col-assinatura {
+    width: 12%;
+}
+
+.col-acoes {
+    width: 7%;
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select {
+
+    width: 100%;
+
+    height: 34px;
+
+    border: 1px solid #aaa;
+
+    padding: 5px;
+
+    font-size: 13px;
+
+    text-align: center;
+
+    border-radius: 3px;
+
+}
+
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    outline: 2px solid #888;
+
+}
+
+
+/* =========================================================
+   DESTINO
+========================================================= */
+
+.destino {
+
+    width: 100%;
+
+    min-height: 55px;
+
+    resize: vertical;
+
+    border: 1px solid #aaa;
+
+    padding: 6px;
+
+    font-family: Arial;
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   COMBUSTÍVEL 0 A 10
+========================================================= */
+
+.combustivel {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 2px;
+
+    flex-wrap: nowrap;
+
+    width: 100%;
+
+}
+
+
+.combustivel label {
+
+    cursor: pointer;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    font-size: 8px;
+
+    min-width: 15px;
+
+}
+
+
+.combustivel input {
+
+    display: none;
+
+}
+
+
+.nivel {
+
+    width: 14px;
+
+    height: 14px;
+
+    border: 1.5px solid #000;
+
+    border-radius: 50%;
+
+    display: block;
+
+    background: #fff;
+
+}
+
+
+.combustivel input:checked + .nivel {
+
+    background: #000;
+
+    box-shadow:
+        inset 0 0 0 3px #fff;
+
+}
+
+
+.combustivel-legenda {
+
+    font-size: 8px;
+
+    margin-top: 2px;
+
+}
+
+
+/* =========================================================
+   KM RODADOS
+========================================================= */
+
+.km-rodados {
+
+    font-weight: bold;
+
+    font-size: 13px;
+
+    background: #f3f3f3;
+
+}
+
+
+.km-rodados.erro {
+
+    color: #c00000;
+
+}
+
+
+/* =========================================================
+   ASSINATURA
+========================================================= */
+
+.assinatura {
+
+    width: 100%;
+
+    height: 55px;
+
+    border: none;
+
+    border-bottom: 1px solid #000;
+
+    resize: none;
+
+    text-align: center;
+
+    font-family: cursive;
+
+    font-size: 15px;
+
+}
+
+
+/* =========================================================
+   BOTÕES
+========================================================= */
+
+.botoes {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    flex-wrap: wrap;
+
+}
+
+
+button {
+
+    border: none;
+
+    padding: 12px 20px;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    border-radius: 5px;
+
+}
+
+
+button:hover {
+
+    opacity: 0.9;
+
+}
+
+
+.btn-adicionar {
+
+    background: #2e7d32;
+
+    color: white;
+
+}
+
+
+.btn-salvar {
+
+    background: #00897b;
+
+    color: white;
+
+}
+
+
+.btn-imprimir {
+
+    background: #1565c0;
+
+    color: white;
+
+}
+
+
+.btn-limpar {
+
+    background: #757575;
+
+    color: white;
+
+}
+
+
+.btn-excluir {
+
+    background: #c62828;
+
+    color: white;
+
+    padding: 6px 10px;
+
+    font-size: 10px;
+
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+#status {
+
+    text-align: center;
+
+    margin-top: 15px;
+
+    font-weight: bold;
+
+    min-height: 22px;
+
+}
+
+
+.status-sucesso {
+
+    color: #2e7d32;
+
+}
+
+
+.status-erro {
+
+    color: #c62828;
+
+}
+
+
+.status-carregando {
+
+    color: #1565c0;
+
+}
+
+
+/* =========================================================
+   CONSULTA
+========================================================= */
+
+.consulta {
+
+    margin-top: 30px;
+
+    border: 2px solid #000;
+
+    background: #fff;
+
+    padding: 15px;
+
+}
+
+
+.consulta-titulo {
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    text-align: center;
+
+    padding: 10px;
+
+    border-bottom: 1px solid #000;
+
+    margin-bottom: 15px;
+
+}
+
+
+.filtros {
+
+    display: flex;
+
+    align-items: end;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    flex-wrap: wrap;
+
+}
+
+
+.filtro {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+
+.filtro label {
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.filtro input,
+.filtro select {
+
+    width: 180px;
+
+    height: 36px;
+
+    padding: 5px;
+
+    border: 1px solid #aaa;
+
+    border-radius: 4px;
+
+    font-size: 13px;
+
+}
+
+
+.filtro-botao {
+
+    display: flex;
+
+    align-items: end;
+
+}
+
+
+.btn-buscar {
+
+    background: #1565c0;
+
+    color: white;
+
+    height: 36px;
+
+}
+
+
+.resultado-consulta {
+
+    margin-top: 20px;
+
+    overflow-x: auto;
+
+}
+
+
+.tabela-resultados {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: auto;
+
+}
+
+
+.tabela-resultados th {
+
+    background: #e9e9e9;
+
+    border: 1px solid #000;
+
+    padding: 8px;
+
+    font-size: 11px;
+
+    height: auto;
+
+}
+
+
+.tabela-resultados td {
+
+    border: 1px solid #000;
+
+    padding: 7px;
+
+    font-size: 11px;
+
+    height: auto;
+
+}
+
+
+.tabela-resultados tr:nth-child(even) {
+
+    background: #f7f7f7;
+
+}
+
+
+.km-total {
+
+    font-weight: bold;
+
+    text-align: right;
+
+    padding: 10px;
+
+    margin-top: 10px;
+
+    font-size: 15px;
+
+}
+
+
+.mensagem-consulta {
+
+    text-align: center;
+
+    padding: 20px;
+
+    color: #666;
+
+}
+
+
+.botoes-consulta {
+
+    display: flex;
+
+    justify-content: center;
+
+    margin-top: 15px;
+
+}
+
+
+/* =========================================================
+   IMPRESSÃO
+========================================================= */
+
+@page {
+
+    size: A4 landscape;
+
+    margin: 8mm;
+
+}
+
+
+@media print {
 
     body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f4f6f8;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+
+        background: white;
+
+        padding: 0;
+
+        margin: 0;
+
     }
 
-    h1 {
-      margin-bottom: 30px;
-      color: #333;
-      text-align: center;
+
+    .container {
+
+        width: 100%;
+
+        max-width: none;
+
+        border: none;
+
+        padding: 0;
+
     }
 
-    .botoes {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      width: 100%;
-      max-width: 500px;
-      padding: 0 20px;
+
+    .botoes,
+    #status,
+    .col-acoes,
+    .btn-excluir,
+    .consulta {
+
+        display: none !important;
+
     }
 
-    .botoes a {
-      text-decoration: none;
+
+    input,
+    textarea {
+
+        border: none !important;
+
+        outline: none !important;
+
+        background: transparent !important;
+
     }
 
-    .botoes button {
-      width: 100%;
-      padding: 18px;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: #2f80ed;
-      color: #fff;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    .veiculo select {
+
+        border: none;
+
+        appearance: none;
+
+        background: transparent;
+
+        font-size: 14px;
+
     }
 
-    .botoes button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+
+    .titulo {
+
+        font-size: 18px;
+
+        padding: 7px;
+
     }
 
-    @media (max-width: 480px) {
-      h1 {
-        font-size: 22px;
-      }
 
-      .botoes button {
-        font-size: 15px;
-        padding: 16px;
-      }
+    .veiculo {
+
+        font-size: 14px;
+
     }
-  </style>
+
+
+    th {
+
+        font-size: 8px;
+
+        height: 35px;
+
+    }
+
+
+    td {
+
+        height: 52px;
+
+        font-size: 9px;
+
+    }
+
+
+    .nivel {
+
+        width: 11px;
+
+        height: 11px;
+
+    }
+
+
+    .combustivel-legenda {
+
+        font-size: 6px;
+
+    }
+
+
+    .destino {
+
+        min-height: 30px;
+
+    }
+
+
+    .assinatura {
+
+        height: 35px;
+
+    }
+
+}
+
+
+/* =========================================================
+   IMPRESSÃO DA CONSULTA
+========================================================= */
+
+@media print {
+
+    body.imprimindo-consulta .container > *:not(.consulta) {
+
+        display: none !important;
+
+    }
+
+    body.imprimindo-consulta .consulta {
+
+        display: block !important;
+
+        border: none;
+
+        padding: 0;
+
+        margin: 0;
+
+    }
+
+    body.imprimindo-consulta .filtros,
+    body.imprimindo-consulta .botoes-consulta {
+
+        display: none !important;
+
+    }
+
+    body.imprimindo-consulta .consulta-titulo {
+
+        border: none;
+
+        margin-bottom: 10px;
+
+    }
+
+    body.imprimindo-consulta .resultado-consulta {
+
+        margin-top: 0;
+
+    }
+
+}
+
+</style>
+
 </head>
+
+
 <body>
 
-  <h1>Veículos</h1>
 
-  <div class="botoes">
-    
-    <a href="https://consulta-estoque-app.web.app/servico.html">
-      <button>Entrada de Serviço</button>
-    </a>
-    <a href="https://consulta-estoque-app.web.app/controledeveiculo.html">
-      <button>Controle de Veículo</button>
-    </a>
+<div class="container">
 
-    <a href="https://consulta-estoque-app.web.app/manutencaodeveiculo.html">
-      <button>Manutenção de Veículo</button>
-    </a>
 
-     <a href="https://consulta-estoque-app.web.app/pedidosdecompras.html">
-      <button>Pedidos de Compras</button>
-    </a>
-  </div>
+    <!-- =====================================================
+         TÍTULO
+    ====================================================== -->
 
-  </body>
+    <div class="titulo">
+
+        CONTROLE DE UTILIZAÇÃO DE VEÍCULO
+
+    </div>
+
+
+    <!-- =====================================================
+         VEÍCULO
+    ====================================================== -->
+
+    <div class="veiculo">
+
+        <span>Veículo:</span>
+
+        <select id="veiculo">
+
+            <option value="FOX">
+                FOX
+            </option>
+
+            <option value="FORD KA">
+                FORD KA
+            </option>
+
+            <option value="SAVEIRO">
+                SAVEIRO
+            </option>
+
+            <option value="STRADA">
+                STRADA
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- =====================================================
+         TABELA
+    ====================================================== -->
+
+    <div class="tabela-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th class="col-data">
+                        DATA
+                    </th>
+
+                    <th class="col-condutor">
+                        CONDUTOR
+                    </th>
+
+                    <th class="col-hora">
+                        HORA<br>SAÍDA
+                    </th>
+
+                    <th class="col-km">
+                        KM<br>SAÍDA
+                    </th>
+
+                    <th class="col-comb">
+                        COMBUSTÍVEL<br>SAÍDA
+                    </th>
+
+                    <th class="col-destino">
+                        ORIGEM / DESTINO
+                    </th>
+
+                    <th class="col-km-chegada">
+                        KM<br>CHEGADA
+                    </th>
+
+                    <th class="col-rodados">
+                        KM<br>RODADOS
+                    </th>
+
+                    <th class="col-comb-chegada">
+                        COMBUSTÍVEL<br>CHEGADA
+                    </th>
+
+                    <th class="col-assinatura">
+                        ASSINATURA
+                    </th>
+
+                    <th class="col-acoes">
+                        AÇÃO
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="corpoTabela">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTÕES
+    ====================================================== -->
+
+    <div class="botoes">
+
+
+        <button
+            class="btn-adicionar"
+            onclick="adicionarLinha()">
+
+            + ADICIONAR REGISTRO
+
+        </button>
+
+
+        <button
+            class="btn-salvar"
+            onclick="salvarRegistros()">
+
+            💾 SALVAR REGISTRO
+
+        </button>
+
+
+        <button
+            class="btn-imprimir"
+            onclick="window.print()">
+
+            🖨️ IMPRIMIR
+
+        </button>
+
+
+        <button
+            class="btn-limpar"
+            onclick="limparTabela()">
+
+            🗑️ LIMPAR
+
+        </button>
+
+
+    </div>
+
+
+    <div id="status"></div>
+
+
+    <!-- =====================================================
+         CONSULTA DE REGISTROS
+    ====================================================== -->
+
+    <div class="consulta">
+
+
+        <div class="consulta-titulo">
+
+            🔎 CONSULTAR REGISTROS DE UTILIZAÇÃO
+
+        </div>
+
+
+        <div class="filtros">
+
+
+            <!-- DATA INICIAL -->
+
+            <div class="filtro">
+
+                <label>
+                    Data inicial
+                </label>
+
+                <input
+                    type="date"
+                    id="dataInicial"
+                >
+
+            </div>
+
+
+            <!-- DATA FINAL -->
+
+            <div class="filtro">
+
+                <label>
+                    Data final
+                </label>
+
+                <input
+                    type="date"
+                    id="dataFinal"
+                >
+
+            </div>
+
+
+            <!-- VEÍCULO -->
+
+            <div class="filtro">
+
+                <label>
+                    Veículo
+                </label>
+
+                <select id="filtroVeiculo">
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option value="FOX">
+                        FOX
+                    </option>
+
+                    <option value="FORD KA">
+                        FORD KA
+                    </option>
+
+                    <option value="SAVEIRO">
+                        SAVEIRO
+                    </option>
+
+                    <option value="STRADA">
+                        STRADA
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- BOTÃO BUSCAR -->
+
+            <div class="filtro-botao">
+
+                <button
+                    class="btn-buscar"
+                    onclick="buscarRegistros()">
+
+                    🔎 BUSCAR
+
+                </button>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- RESULTADO -->
+
+        <div
+            id="resultadoConsulta"
+            class="resultado-consulta">
+
+            <div class="mensagem-consulta">
+
+                Informe o período e clique em BUSCAR.
+
+            </div>
+
+        </div>
+
+
+        <!-- IMPRIMIR -->
+
+        <div class="botoes-consulta">
+
+            <button
+                class="btn-imprimir"
+                onclick="imprimirConsulta()">
+
+                🖨️ IMPRIMIR RESULTADO
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================================================
+     CONFIGURAÇÃO DA API
+========================================================= -->
+
+<script src="config.js"></script>
+
+<script>
+
+const API_URL =
+    window.CONFIG.API_URL;
+
+</script>
+
+
+<script>
+
+/* =========================================================
+   CONTADOR
+========================================================= */
+
+let contador = 0;
+
+
+/* =========================================================
+   CRIAR COMBUSTÍVEL 0 A 10
+========================================================= */
+
+function criarCombustivel(nome) {
+
+    let html = `
+        <div class="combustivel">
+    `;
+
+
+    for (let i = 0; i <= 10; i++) {
+
+        html += `
+
+            <label title="Nível ${i}">
+
+                <input
+                    type="radio"
+                    name="${nome}"
+                    value="${i}"
+                >
+
+                <span class="nivel"></span>
+
+                <span class="combustivel-legenda">
+                    ${i}
+                </span>
+
+            </label>
+
+        `;
+
+    }
+
+
+    html += `
+        </div>
+    `;
+
+
+    return html;
+
+}
+
+
+/* =========================================================
+   ADICIONAR LINHA
+========================================================= */
+
+function adicionarLinha() {
+
+    contador++;
+
+
+    const tbody =
+        document.getElementById(
+            "corpoTabela"
+        );
+
+
+    const linha =
+        document.createElement("tr");
+
+
+    linha.id =
+        "linha_" + contador;
+
+
+    linha.innerHTML = `
+
+        <td>
+
+            <input
+                type="date"
+                class="data"
+            >
+
+        </td>
+
+
+        <td>
+
+            <select
+                class="condutor"
+                required
+            >
+
+                <option value="">
+                    Selecione
+                </option>
+
+                <option value="Altair">
+                    Altair
+                </option>
+
+                <option value="Daniel">
+                    Daniel
+                </option>
+
+                <option value="Mariza">
+                    Mariza
+                </option>
+
+                <option value="Guilherme">
+                    Guilherme
+                </option>
+
+                <option value="Josué">
+                    Josué
+                </option>
+
+                <option value="Juliana">
+                    Juliana
+                </option>
+
+                <option value="Júlio">
+                    Júlio
+                </option>
+
+                <option value="Mayara">
+                    Mayara
+                </option>
+
+                <option value="Robson">
+                    Robson
+                </option>
+
+                <option value="Samuel">
+                    Samuel
+                </option>
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="time"
+                class="hora"
+            >
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="number"
+                min="0"
+                step="1"
+                class="km-saida"
+                placeholder="KM"
+                oninput="calcularKM(this)"
+            >
+
+        </td>
+
+
+        <td>
+
+            ${criarCombustivel(
+                "comb_saida_" + contador
+            )}
+
+        </td>
+
+
+        <td>
+
+            <textarea
+                class="destino"
+                placeholder="Origem / Destino"
+            ></textarea>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="number"
+                min="0"
+                step="1"
+                class="km-chegada"
+                placeholder="KM"
+                oninput="calcularKM(this)"
+            >
+
+        </td>
+
+
+        <td class="km-rodados">
+
+            -
+
+        </td>
+
+
+        <td>
+
+            ${criarCombustivel(
+                "comb_chegada_" + contador
+            )}
+
+        </td>
+
+
+        <td>
+
+            <textarea
+                class="assinatura"
+                placeholder="Assinatura"
+            ></textarea>
+
+        </td>
+
+
+        <td class="col-acoes">
+
+            <button
+                class="btn-excluir"
+                onclick="excluirLinha('${linha.id}')">
+
+                EXCLUIR
+
+            </button>
+
+        </td>
+
+    `;
+
+
+    tbody.appendChild(linha);
+
+}
+
+
+/* =========================================================
+   CALCULAR KM
+========================================================= */
+
+function calcularKM(elemento) {
+
+    const linha =
+        elemento.closest("tr");
+
+
+    const kmSaida =
+        parseFloat(
+            linha.querySelector(
+                ".km-saida"
+            ).value
+        );
+
+
+    const kmChegada =
+        parseFloat(
+            linha.querySelector(
+                ".km-chegada"
+            ).value
+        );
+
+
+    const resultado =
+        linha.querySelector(
+            ".km-rodados"
+        );
+
+
+    if (
+        !isNaN(kmSaida) &&
+        !isNaN(kmChegada)
+    ) {
+
+        const km =
+            kmChegada - kmSaida;
+
+
+        if (km >= 0) {
+
+            resultado.textContent =
+                km.toLocaleString("pt-BR")
+                + " km";
+
+            resultado.classList.remove(
+                "erro"
+            );
+
+        } else {
+
+            resultado.textContent =
+                "ERRO";
+
+            resultado.classList.add(
+                "erro"
+            );
+
+        }
+
+    } else {
+
+        resultado.textContent = "-";
+
+        resultado.classList.remove(
+            "erro"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   PEGAR COMBUSTÍVEL
+========================================================= */
+
+function pegarCombustivel(linha, tipo) {
+
+    const selecionado =
+        linha.querySelector(
+            `input[name^="comb_${tipo}_"]:checked`
+        );
+
+
+    if (selecionado) {
+
+        return selecionado.value;
+
+    }
+
+
+    return "";
+
+}
+
+
+/* =========================================================
+   FORMATAR DATA PARA API
+========================================================= */
+
+function formatarDataParaAPI(data) {
+
+    return data || "";
+
+}
+
+
+/* =========================================================
+   SALVAR REGISTROS
+========================================================= */
+
+async function salvarRegistros() {
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    const linhas =
+        document.querySelectorAll(
+            "#corpoTabela tr"
+        );
+
+
+    const veiculo =
+        document.getElementById(
+            "veiculo"
+        ).value;
+
+
+    const registros = [];
+
+
+    try {
+
+
+        for (
+            const linha
+            of linhas
+        ) {
+
+
+            const data =
+                linha.querySelector(
+                    ".data"
+                ).value;
+
+
+            const condutor =
+                linha.querySelector(
+                    ".condutor"
+                ).value.trim();
+
+
+            const horaSaida =
+                linha.querySelector(
+                    ".hora"
+                ).value;
+
+
+            const kmSaida =
+                linha.querySelector(
+                    ".km-saida"
+                ).value;
+
+
+            const origemDestino =
+                linha.querySelector(
+                    ".destino"
+                ).value.trim();
+
+
+            const kmChegada =
+                linha.querySelector(
+                    ".km-chegada"
+                ).value;
+
+
+            const assinatura =
+                linha.querySelector(
+                    ".assinatura"
+                ).value.trim();
+
+
+            const combustivelSaida =
+                pegarCombustivel(
+                    linha,
+                    "saida"
+                );
+
+
+            const combustivelChegada =
+                pegarCombustivel(
+                    linha,
+                    "chegada"
+                );
+
+
+            /* =============================================
+               IGNORAR LINHA TOTALMENTE VAZIA
+            ============================================= */
+
+            if (
+
+                !data &&
+                !condutor &&
+                !horaSaida &&
+                !kmSaida &&
+                !origemDestino &&
+                !kmChegada &&
+                !assinatura
+
+            ) {
+
+                continue;
+
+            }
+
+
+            /* =============================================
+               VALIDAR DATA
+            ============================================= */
+
+            if (!data) {
+
+                alert(
+                    "Preencha a DATA."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               VALIDAR CONDUTOR
+            ============================================= */
+
+            if (!condutor) {
+
+                alert(
+                    "Selecione o CONDUTOR."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               VALIDAR KM
+            ============================================= */
+
+            if (
+
+                kmSaida !== "" &&
+                kmChegada !== "" &&
+                Number(kmChegada) <
+                Number(kmSaida)
+
+            ) {
+
+                alert(
+                    "A KM CHEGADA não pode ser menor que a KM SAÍDA."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               ADICIONAR REGISTRO
+            ============================================= */
+
+            registros.push({
+
+                data:
+                    formatarDataParaAPI(
+                        data
+                    ),
+
+                veiculo:
+                    veiculo,
+
+                condutor:
+                    condutor,
+
+                horaSaida:
+                    horaSaida,
+
+                kmSaida:
+                    kmSaida,
+
+                combustivelSaida:
+                    combustivelSaida,
+
+                origemDestino:
+                    origemDestino,
+
+                kmChegada:
+                    kmChegada,
+
+                combustivelChegada:
+                    combustivelChegada,
+
+                assinatura:
+                    assinatura
+
+            });
+
+        }
+
+
+        /* =================================================
+           VERIFICAR REGISTROS
+        ================================================= */
+
+        if (
+            registros.length === 0
+        ) {
+
+            alert(
+                "Não existe nenhum registro preenchido para salvar."
+            );
+
+            return;
+
+        }
+
+
+        /* =================================================
+           STATUS
+        ================================================= */
+
+        status.textContent =
+            "⏳ Salvando registros...";
+
+        status.className =
+            "status-carregando";
+
+
+        /* =================================================
+           PREPARAR DADOS
+        ================================================= */
+
+        const parametros =
+            new URLSearchParams();
+
+
+        parametros.append(
+            "action",
+            "controleveiculo2"
+        );
+
+
+        parametros.append(
+            "registros",
+            JSON.stringify(
+                registros
+            )
+        );
+
+
+        /* =================================================
+           ENVIAR PARA API
+        ================================================= */
+
+        const resposta =
+            await fetch(
+                API_URL,
+                {
+
+                    method: "POST",
+
+                    body: parametros
+
+                }
+            );
+
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                "Erro HTTP: " +
+                resposta.status
+            );
+
+        }
+
+
+        const resultado =
+            await resposta.json();
+
+
+        /* =================================================
+           VERIFICAR RESPOSTA
+        ================================================= */
+
+        if (
+            !resultado.success
+        ) {
+
+            throw new Error(
+                resultado.erro ||
+                "Não foi possível salvar os registros."
+            );
+
+        }
+
+
+        /* =================================================
+           SUCESSO
+        ================================================= */
+
+        status.textContent =
+            "✅ " +
+            (
+                resultado.mensagem ||
+                "Registros salvos com sucesso!"
+            );
+
+
+        status.className =
+            "status-sucesso";
+
+
+        /* =================================================
+           LIMPAR REGISTROS SALVOS
+        ================================================= */
+
+        document.getElementById(
+            "corpoTabela"
+        ).innerHTML = "";
+
+
+        contador = 0;
+
+
+        adicionarLinha();
+
+        adicionarLinha();
+
+
+    }
+
+    catch (erro) {
+
+
+        console.error(
+            erro
+        );
+
+
+        status.textContent =
+            "❌ Erro ao salvar: " +
+            erro.message;
+
+
+        status.className =
+            "status-erro";
+
+
+        alert(
+            "Erro ao salvar os registros:\n\n" +
+            erro.message
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   EXCLUIR LINHA
+========================================================= */
+
+function excluirLinha(id) {
+
+    const linha =
+        document.getElementById(
+            id
+        );
+
+
+    if (linha) {
+
+        linha.remove();
+
+    }
+
+}
+
+
+/* =========================================================
+   LIMPAR
+========================================================= */
+
+function limparTabela() {
+
+
+    if (
+        !confirm(
+            "Deseja realmente limpar os registros preenchidos?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "corpoTabela"
+    ).innerHTML = "";
+
+
+    contador = 0;
+
+
+    adicionarLinha();
+
+    adicionarLinha();
+
+
+    document.getElementById(
+        "status"
+    ).textContent = "";
+
+}
+
+
+/* =========================================================
+   BUSCAR REGISTROS
+========================================================= */
+
+async function buscarRegistros() {
+
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
+        );
+
+
+    const dataInicial =
+        document.getElementById(
+            "dataInicial"
+        ).value;
+
+
+    const dataFinal =
+        document.getElementById(
+            "dataFinal"
+        ).value;
+
+
+    const veiculo =
+        document.getElementById(
+            "filtroVeiculo"
+        ).value;
+
+
+    if (
+        dataInicial &&
+        dataFinal &&
+        dataInicial > dataFinal
+    ) {
+
+        alert(
+            "A data inicial não pode ser maior que a data final."
+        );
+
+        return;
+
+    }
+
+
+    resultado.innerHTML = `
+
+        <div class="mensagem-consulta">
+
+            ⏳ Buscando registros...
+
+        </div>
+
+    `;
+
+
+    try {
+
+
+        const parametros =
+            new URLSearchParams();
+
+
+        parametros.append(
+            "action",
+            "listarcontrole2"
+        );
+
+
+        parametros.append(
+            "dataInicial",
+            dataInicial
+        );
+
+
+        parametros.append(
+            "dataFinal",
+            dataFinal
+        );
+
+
+        parametros.append(
+            "veiculo",
+            veiculo
+        );
+
+
+        const resposta =
+            await fetch(
+                API_URL,
+                {
+
+                    method: "POST",
+
+                    body: parametros
+
+                }
+            );
+
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                "Erro HTTP: " +
+                resposta.status
+            );
+
+        }
+
+
+        const dados =
+            await resposta.json();
+
+
+        if (!dados.success) {
+
+            throw new Error(
+                dados.erro ||
+                "Erro ao consultar registros."
+            );
+
+        }
+
+
+        mostrarResultados(
+            dados.registros || []
+        );
+
+
+    }
+
+    catch (erro) {
+
+        console.error(
+            erro
+        );
+
+
+        resultado.innerHTML = `
+
+            <div
+                class="mensagem-consulta"
+                style="color:#c62828">
+
+                ❌ Erro ao consultar:
+
+                ${escapeHtml(
+                    erro.message
+                )}
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   MOSTRAR RESULTADOS
+========================================================= */
+
+function mostrarResultados(registros) {
+
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
+        );
+
+
+    if (!registros.length) {
+
+        resultado.innerHTML = `
+
+            <div class="mensagem-consulta">
+
+                ⚠️ Nenhum registro encontrado
+                para o período informado.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    let totalKm = 0;
+
+
+    let html = `
+
+        <table class="tabela-resultados">
+
+            <thead>
+
+                <tr>
+
+                    <th>DATA</th>
+
+                    <th>VEÍCULO</th>
+
+                    <th>CONDUTOR</th>
+
+                    <th>HORA</th>
+
+                    <th>KM SAÍDA</th>
+
+                    <th>COMB. SAÍDA</th>
+
+                    <th>ORIGEM / DESTINO</th>
+
+                    <th>KM CHEGADA</th>
+
+                    <th>KM RODADOS</th>
+
+                    <th>COMB. CHEGADA</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+    `;
+
+
+    registros.forEach(
+        registro => {
+
+            const km =
+                Number(
+                    registro.kmRodados || 0
+                );
+
+
+            totalKm += km;
+
+
+            html += `
+
+                <tr>
+
+                    <td>
+                        ${formatarDataBR(
+                            registro.data
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.veiculo
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.condutor
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.horaSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.kmSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${formatarCombustivel(
+                            registro.combustivelSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.origemDestino
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.kmChegada
+                        )}
+                    </td>
+
+                    <td>
+
+                        <strong>
+                            ${
+                                registro.kmRodados ||
+                                0
+                            }
+                        </strong>
+
+                    </td>
+
+                    <td>
+                        ${formatarCombustivel(
+                            registro.combustivelChegada
+                        )}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    html += `
+
+            </tbody>
+
+        </table>
+
+
+        <div class="km-total">
+
+            TOTAL DE KM RODADOS:
+
+            <strong>
+
+                ${totalKm.toLocaleString(
+                    "pt-BR"
+                )}
+
+                km
+
+            </strong>
+
+        </div>
+
+    `;
+
+
+    resultado.innerHTML =
+        html;
+
+}
+
+
+/* =========================================================
+   FORMATAR DATA BR
+========================================================= */
+
+function formatarDataBR(data) {
+
+    if (!data) {
+
+        return "";
+
+    }
+
+
+    const texto =
+        String(data);
+
+
+    /*
+       yyyy-mm-dd
+    */
+
+    const partes =
+        texto.split("-");
+
+
+    if (
+        partes.length === 3
+    ) {
+
+        return (
+
+            partes[2] +
+            "/" +
+            partes[1] +
+            "/" +
+            partes[0]
+
+        );
+
+    }
+
+
+    return texto;
+
+}
+
+
+/* =========================================================
+   FORMATAR COMBUSTÍVEL
+========================================================= */
+
+function formatarCombustivel(valor) {
+
+    if (
+        valor === "" ||
+        valor === null ||
+        valor === undefined
+    ) {
+
+        return "";
+
+    }
+
+
+    const nivel =
+        Number(valor);
+
+
+    if (
+        isNaN(nivel)
+    ) {
+
+        return escapeHtml(
+            valor
+        );
+
+    }
+
+
+    /*
+       0 a 10
+    */
+
+    const porcentagem =
+        nivel * 10;
+
+
+    return `
+
+        <strong>
+            ${nivel}/10
+        </strong>
+
+        <br>
+
+        <small>
+            ${porcentagem}%
+        </small>
+
+    `;
+
+}
+
+
+/* =========================================================
+   ESCAPAR HTML
+========================================================= */
+
+function escapeHtml(valor) {
+
+    if (
+        valor === null ||
+        valor === undefined
+    ) {
+
+        return "";
+
+    }
+
+
+    return String(valor)
+
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+
+/* =========================================================
+   IMPRIMIR CONSULTA
+========================================================= */
+
+function imprimirConsulta() {
+
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
+        );
+
+
+    if (
+        !resultado.innerHTML.trim()
+    ) {
+
+        alert(
+            "Faça uma consulta antes de imprimir."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        resultado.innerText.includes(
+            "Nenhum registro encontrado"
+        )
+    ) {
+
+        alert(
+            "Não existem registros para imprimir."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       Adiciona classe temporária
+       para imprimir somente a consulta.
+    */
+
+    document.body.classList.add(
+        "imprimindo-consulta"
+    );
+
+
+    setTimeout(
+        function() {
+
+            window.print();
+
+            document.body.classList.remove(
+                "imprimindo-consulta"
+            );
+
+        },
+        300
+    );
+
+}
+
+
+/* =========================================================
+   INICIAR
+========================================================= */
+
+window.addEventListener(
+    "load",
+    function() {
+
+        adicionarLinha();
+
+        adicionarLinha();
+
+    }
+);
+
+</script>
+
+
+</body>
+
 </html>
