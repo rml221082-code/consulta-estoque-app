@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Média de Consumo - Estoque</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: #f3f5f7;
+
+    color: #222;
+
+}
+
+/* ==================================================
+   TOPO
+================================================== */
+
+.topo {
+
+    background: #111;
+
+    color: white;
+
+    padding: 18px 25px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+}
+
+.topo h1 {
+
+    margin: 0;
+
+    font-size: 24px;
+
+}
+
+.topo span {
+
+    font-size: 13px;
+
+    opacity: .8;
+
+}
+
+/* ==================================================
+   CONTAINER
+================================================== */
+
+.container {
+
+    max-width: 1500px;
+
+    margin: auto;
+
+    padding: 20px;
+
+}
+
+/* ==================================================
+   FILTROS
+================================================== */
+
+.filtros {
+
+    background: white;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: end;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+}
+
+.campo {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+.campo label {
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    color: #555;
+
+}
+
+select,
+input {
+
+    height: 42px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 8px;
+
+    padding: 0 12px;
+
+    font-size: 14px;
+
+    outline: none;
+
+}
+
+input {
+
+    min-width: 280px;
+
+}
+
+select:focus,
+input:focus {
+
+    border-color: #111;
+
+}
+
+/* ==================================================
+   BOTÕES
+================================================== */
+
+button {
+
+    height: 42px;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    padding: 0 18px;
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+}
+
+.btnAtualizar {
+
+    background: #111;
+
+    color: white;
+
+}
+
+.btnAtualizar:hover {
+
+    background: #333;
+
+}
+
+/* ==================================================
+   RESUMO
+================================================== */
+
+.resumo {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(150px, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+}
+
+.cardResumo {
+
+    background: white;
+
+    border-radius: 12px;
+
+    padding: 18px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+
+}
+
+.cardResumo .titulo {
+
+    font-size: 12px;
+
+    color: #777;
+
+    margin-bottom: 8px;
+
+}
+
+.cardResumo .numero {
+
+    font-size: 27px;
+
+    font-weight: bold;
+
+}
+
+/* ==================================================
+   TABELA
+================================================== */
+
+.tabela-container {
+
+    background: white;
+
+    border-radius: 12px;
+
+    overflow: auto;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+
+}
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 1050px;
+
+}
+
+thead {
+
+    background: #111;
+
+    color: white;
+
+}
+
+th {
+
+    padding: 13px 10px;
+
+    text-align: left;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+}
+
+td {
+
+    padding: 12px 10px;
+
+    border-bottom: 1px solid #eee;
+
+    font-size: 13px;
+
+}
+
+tbody tr:hover {
+
+    background: #f7f7f7;
+
+}
+
+/* ==================================================
+   PRODUTO
+================================================== */
+
+.produto {
+
+    font-weight: bold;
+
+}
+
+.codigo {
+
+    font-size: 11px;
+
+    color: #777;
+
+}
+
+/* ==================================================
+   STATUS
+================================================== */
+
+.status {
+
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+}
+
+.status-critico {
+
+    background: #ffdddd;
+
+    color: #a00000;
+
+}
+
+.status-baixo {
+
+    background: #ffe5d0;
+
+    color: #a04000;
+
+}
+
+.status-atencao {
+
+    background: #fff2bd;
+
+    color: #775d00;
+
+}
+
+.status-normal {
+
+    background: #d9f7df;
+
+    color: #146b25;
+
+}
+
+.status-alto {
+
+    background: #dcecff;
+
+    color: #145a9c;
+
+}
+
+.status-sem {
+
+    background: #e9e9e9;
+
+    color: #555;
+
+}
+
+/* ==================================================
+   ESTOQUE
+================================================== */
+
+.estoque-baixo {
+
+    color: #b00000;
+
+    font-weight: bold;
+
+}
+
+.estoque-normal {
+
+    font-weight: bold;
+
+}
+
+/* ==================================================
+   CARREGANDO
+================================================== */
+
+.carregando {
+
+    text-align: center;
+
+    padding: 50px;
+
+    color: #777;
+
+}
+
+/* ==================================================
+   RESPONSIVO
+================================================== */
+
+@media (max-width: 900px) {
+
+    .resumo {
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+    }
+
+    .topo {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .container {
+
+        padding: 10px;
+
+    }
+
+    .resumo {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    input {
+
+        width: 100%;
+
+        min-width: 0;
+
+    }
+
+    .campo {
+
+        width: 100%;
+
+    }
+
+    select,
+    button {
+
+        width: 100%;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="topo">
+
+    <div>
+
+        <h1>📊 Média de Consumo do Estoque</h1>
+
+        <span>
+            Análise baseada no histórico de vendas
+        </span>
+
+    </div>
+
+    <div id="periodoTopo">
+        Últimos 6 meses
+    </div>
+
+</div>
+
+
+<div class="container">
+
+
+<!-- ==================================================
+     FILTROS
+================================================== -->
+
+<div class="filtros">
+
+    <div class="campo">
+
+        <label>PERÍODO</label>
+
+        <select id="meses"
+                onchange="carregarDados()">
+
+            <option value="3">
+                Últimos 3 meses
+            </option>
+
+            <option value="6"
+                    selected>
+                Últimos 6 meses
+            </option>
+
+            <option value="12">
+                Últimos 12 meses
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <div class="campo">
+
+        <label>PESQUISAR PRODUTO</label>
+
+        <input
+            type="text"
+            id="busca"
+            placeholder="Produto ou código..."
+            oninput="filtrarTabela()">
+
+    </div>
+
+
+    <div class="campo">
+
+        <label>STATUS</label>
+
+        <select id="filtroStatus"
+                onchange="filtrarTabela()">
+
+            <option value="">
+                Todos
+            </option>
+
+            <option value="CRITICO">
+                🔴 Crítico
+            </option>
+
+            <option value="BAIXO">
+                🟠 Baixo
+            </option>
+
+            <option value="ATENCAO">
+                🟡 Atenção
+            </option>
+
+            <option value="NORMAL">
+                🟢 Normal
+            </option>
+
+            <option value="ALTO">
+                🔵 Estoque alto
+            </option>
+
+            <option value="SEM_SAIDA">
+                ⚪ Sem saída
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <button
+        class="btnAtualizar"
+        onclick="carregarDados()">
+
+        🔄 Atualizar
+
+    </button>
+
+</div>
+
+
+<!-- ==================================================
+     RESUMO
+================================================== -->
+
+<div class="resumo">
+
+    <div class="cardResumo">
+
+        <div class="titulo">
+            PRODUTOS
+        </div>
+
+        <div
+            class="numero"
+            id="totalProdutos">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="cardResumo">
+
+        <div class="titulo">
+            🔴 CRÍTICOS
+        </div>
+
+        <div
+            class="numero"
+            id="totalCriticos">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="cardResumo">
+
+        <div class="titulo">
+            🟠 BAIXOS
+        </div>
+
+        <div
+            class="numero"
+            id="totalBaixos">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="cardResumo">
+
+        <div class="titulo">
+            🟡 ATENÇÃO
+        </div>
+
+        <div
+            class="numero"
+            id="totalAtencao">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="cardResumo">
+
+        <div class="titulo">
+            ⚪ SEM SAÍDA
+        </div>
+
+        <div
+            class="numero"
+            id="totalSemSaida">
+            0
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     TABELA
+================================================== -->
+
+<div class="tabela-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+    <th>CÓDIGO</th>
+
+    <th>PRODUTO</th>
+
+    <th>CATEGORIA</th>
+
+    <th>ESTOQUE</th>
+
+    <th>SAÍDA TOTAL</th>
+
+    <th>MÉDIA / MÊS</th>
+
+    <th>COBERTURA</th>
+
+    <th>DIAS</th>
+
+    <th>STATUS</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabela">
+
+<tr>
+
+    <td
+        colspan="9"
+        class="carregando">
+
+        Carregando dados...
+
+    </td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* ==================================================
+   CONFIGURAÇÃO
+================================================== */
+
+// COLOQUE A MESMA URL QUE VOCÊ USA
+// NO entrada.html E vendas.html
+
+const API_URL =
+    "COLOQUE_AQUI_SUA_URL_DO_APPS_SCRIPT";
+
+
+/* ==================================================
+   VARIÁVEIS
+================================================== */
+
+let todosDados = [];
+
+
+/* ==================================================
+   FORMATAR NÚMERO
+================================================== */
+
+function numero(valor) {
+
+    return Number(valor || 0)
+        .toLocaleString("pt-BR", {
+
+            minimumFractionDigits: 0,
+
+            maximumFractionDigits: 2
+
+        });
+
+}
+
+
+/* ==================================================
+   CARREGAR DADOS
+================================================== */
+
+async function carregarDados() {
+
+    const meses =
+        document.getElementById("meses").value;
+
+    document.getElementById("tabela").innerHTML = `
+
+        <tr>
+
+            <td
+                colspan="9"
+                class="carregando">
+
+                ⏳ Calculando média de consumo...
+
+            </td>
+
+        </tr>
+
+    `;
+
+    try {
+
+        const url =
+            API_URL +
+            "?action=listarMediaEstoque&meses=" +
+            encodeURIComponent(meses);
+
+        const resposta =
+            await fetch(url);
+
+        const data =
+            await resposta.json();
+
+        console.log(
+            "MÉDIA ESTOQUE:",
+            data
+        );
+
+        if (!data.success) {
+
+            throw new Error(
+                data.erro ||
+                "Erro ao carregar dados"
+            );
+
+        }
+
+        todosDados =
+            data.rows || [];
+
+        document.getElementById(
+            "periodoTopo"
+        ).textContent =
+            "Últimos " +
+            data.meses +
+            " meses";
+
+        atualizarResumo();
+
+        filtrarTabela();
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        document.getElementById(
+            "tabela"
+        ).innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="9"
+                    class="carregando">
+
+                    ❌ Erro ao carregar dados:<br><br>
+
+                    ${erro.message}
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+/* ==================================================
+   RESUMO
+================================================== */
+
+function atualizarResumo() {
+
+    const criticos =
+        todosDados.filter(
+            p => p.STATUS_CODIGO === "CRITICO"
+        ).length;
+
+    const baixos =
+        todosDados.filter(
+            p => p.STATUS_CODIGO === "BAIXO"
+        ).length;
+
+    const atencao =
+        todosDados.filter(
+            p => p.STATUS_CODIGO === "ATENCAO"
+        ).length;
+
+    const semSaida =
+        todosDados.filter(
+            p => p.STATUS_CODIGO === "SEM_SAIDA"
+        ).length;
+
+    document.getElementById(
+        "totalProdutos"
+    ).textContent =
+        numero(todosDados.length);
+
+    document.getElementById(
+        "totalCriticos"
+    ).textContent =
+        numero(criticos);
+
+    document.getElementById(
+        "totalBaixos"
+    ).textContent =
+        numero(baixos);
+
+    document.getElementById(
+        "totalAtencao"
+    ).textContent =
+        numero(atencao);
+
+    document.getElementById(
+        "totalSemSaida"
+    ).textContent =
+        numero(semSaida);
+
+}
+
+
+/* ==================================================
+   FILTRAR
+================================================== */
+
+function filtrarTabela() {
+
+    const busca =
+        document
+            .getElementById("busca")
+            .value
+            .toLowerCase()
+            .trim();
+
+    const status =
+        document
+            .getElementById("filtroStatus")
+            .value;
+
+    const lista =
+        todosDados.filter(p => {
+
+            const texto =
+                (
+                    String(
+                        p.ID_PRODUTO || ""
+                    ) +
+                    " " +
+                    String(
+                        p.PRODUTO || ""
+                    ) +
+                    " " +
+                    String(
+                        p.CATEGORIA || ""
+                    )
+                )
+                .toLowerCase();
+
+            const passouBusca =
+                !busca ||
+                texto.includes(busca);
+
+            const passouStatus =
+                !status ||
+                p.STATUS_CODIGO === status;
+
+            return (
+                passouBusca &&
+                passouStatus
+            );
+
+        });
+
+    renderizarTabela(lista);
+
+}
+
+
+/* ==================================================
+   RENDERIZAR TABELA
+================================================== */
+
+function renderizarTabela(lista) {
+
+    const tabela =
+        document.getElementById("tabela");
+
+    if (!lista.length) {
+
+        tabela.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="9"
+                    class="carregando">
+
+                    Nenhum produto encontrado.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+    tabela.innerHTML =
+        lista.map(p => {
+
+            const statusClass =
+                classeStatus(
+                    p.STATUS_CODIGO
+                );
+
+            const cobertura =
+                p.MEDIA_MENSAL > 0
+                    ? numero(p.COBERTURA_MESES) +
+                      " mês"
+                    : "—";
+
+            const dias =
+                p.MEDIA_MENSAL > 0
+                    ? numero(
+                        p.COBERTURA_DIAS
+                      )
+                    : "—";
+
+            const estoqueClass =
+                p.STATUS_CODIGO === "CRITICO" ||
+                p.STATUS_CODIGO === "BAIXO"
+                    ? "estoque-baixo"
+                    : "estoque-normal";
+
+            return `
+
+            <tr>
+
+                <td>
+
+                    <div class="codigo">
+
+                        ${escapeHTML(
+                            p.ID_PRODUTO
+                        )}
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <div class="produto">
+
+                        ${escapeHTML(
+                            p.PRODUTO
+                        )}
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    ${escapeHTML(
+                        p.CATEGORIA
+                    )}
+
+                </td>
+
+
+                <td class="${estoqueClass}">
+
+                    ${numero(
+                        p.ESTOQUE
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    ${numero(
+                        p.SAIDA_TOTAL
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    ${numero(
+                        p.MEDIA_MENSAL
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    ${cobertura}
+
+                </td>
+
+
+                <td>
+
+                    ${dias}
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="status ${statusClass}">
+
+                        ${iconeStatus(
+                            p.STATUS_CODIGO
+                        )}
+
+                        ${p.STATUS}
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+            `;
+
+        }).join("");
+
+}
+
+
+/* ==================================================
+   STATUS
+================================================== */
+
+function classeStatus(status) {
+
+    switch(status) {
+
+        case "CRITICO":
+            return "status-critico";
+
+        case "BAIXO":
+            return "status-baixo";
+
+        case "ATENCAO":
+            return "status-atencao";
+
+        case "NORMAL":
+            return "status-normal";
+
+        case "ALTO":
+            return "status-alto";
+
+        default:
+            return "status-sem";
+
+    }
+
+}
+
+
+function iconeStatus(status) {
+
+    switch(status) {
+
+        case "CRITICO":
+            return "🔴";
+
+        case "BAIXO":
+            return "🟠";
+
+        case "ATENCAO":
+            return "🟡";
+
+        case "NORMAL":
+            return "🟢";
+
+        case "ALTO":
+            return "🔵";
+
+        default:
+            return "⚪";
+
+    }
+
+}
+
+
+/* ==================================================
+   SEGURANÇA
+================================================== */
+
+function escapeHTML(valor) {
+
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* ==================================================
+   INICIAR
+================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    carregarDados
+);
+
+</script>
+
+</body>
+
+</html>
