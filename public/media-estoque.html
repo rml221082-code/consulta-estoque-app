@@ -476,7 +476,38 @@ tbody tr:hover {
     }
 
 }
+.legenda-cobertura {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
 
+.legenda-titulo {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.legenda-itens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.legenda-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #f8fafc;
+}
+
+.legenda-item span {
+    font-weight: bold;
+    margin-left: 3px;
+}
 </style>
 
 </head>
@@ -504,6 +535,48 @@ tbody tr:hover {
 
 <div class="container">
 
+    <!-- LEGENDA DA COBERTURA -->
+    <div class="legenda-cobertura">
+
+        <div class="legenda-titulo">
+            📊 Classificação da Cobertura
+        </div>
+
+        <div class="legenda-itens">
+
+            <div class="legenda-item critico">
+                🔴 <strong>menos de 15 dias</strong>
+                <span>→ CRÍTICO</span>
+            </div>
+
+            <div class="legenda-item baixo">
+                🟠 <strong>15 a menos de 30 dias</strong>
+                <span>→ BAIXO</span>
+            </div>
+
+            <div class="legenda-item atencao">
+                🟡 <strong>30 a menos de 60 dias</strong>
+                <span>→ ATENÇÃO</span>
+            </div>
+
+            <div class="legenda-item normal">
+                🟢 <strong>60 a 90 dias</strong>
+                <span>→ NORMAL</span>
+            </div>
+
+            <div class="legenda-item alto">
+                🔵 <strong>mais de 90 dias</strong>
+                <span>→ ESTOQUE ALTO</span>
+            </div>
+
+            <div class="legenda-item sem-saida">
+                ⚪ <strong>sem saída</strong>
+                <span>→ SEM SAÍDA</span>
+            </div>
+
+        </div>
+
+    </div>
 
 <!-- ==================================================
      FILTROS
@@ -561,23 +634,23 @@ tbody tr:hover {
             </option>
 
             <option value="CRITICO">
-                🔴 Crítico
+                🔴 Crítico menos de 15 dias
             </option>
 
             <option value="BAIXO">
-                🟠 Baixo
+                🟠 Baixo 15 a menos de 30 dias
             </option>
 
             <option value="ATENCAO">
-                🟡 Atenção
+                🟡 Atenção 30 a menos de 60 dias
             </option>
 
             <option value="NORMAL">
-                🟢 Normal
+                🟢 Normal 60 a 90 dias
             </option>
 
             <option value="ALTO">
-                🔵 Estoque alto
+                🔵 Estoque alto mais de 90 dias
             </option>
 
             <option value="SEM_SAIDA">
@@ -739,23 +812,14 @@ tbody tr:hover {
 
 </div>
 
-
+  <script src="config.js"></script>
+    <script>
+    const API_URL = window.CONFIG.API_URL;
+    </script>
 <script>
 
-/* ==================================================
-   CONFIGURAÇÃO
-================================================== */
-
-// COLOQUE A MESMA URL QUE VOCÊ USA
-// NO entrada.html E vendas.html
-
-const API_URL =
-    "COLOQUE_AQUI_SUA_URL_DO_APPS_SCRIPT";
 
 
-/* ==================================================
-   VARIÁVEIS
-================================================== */
 
 let todosDados = [];
 

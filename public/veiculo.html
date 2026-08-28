@@ -334,14 +334,75 @@ textarea:focus {
 
 
 .combustivel input:checked + .nivel {
+    box-shadow: inset 0 0 0 3px #fff;
+}
+/* =========================================================
+   COR DO COMBUSTÍVEL CONFORME PORCENTAGEM
+========================================================= */
 
-    background: #000;
-
-    box-shadow:
-        inset 0 0 0 3px #fff;
-
+.nivel {
+    transition: background-color 0.25s ease,
+                transform 0.15s ease;
 }
 
+.combustivel label:has(input:checked) .nivel {
+    transform: scale(1.15);
+}
+
+/* 0% - vermelho */
+.combustivel label:nth-child(1):has(input:checked) .nivel {
+    background: #d32f2f;
+}
+
+/* 10% */
+.combustivel label:nth-child(2):has(input:checked) .nivel {
+    background: #e53935;
+}
+
+/* 20% */
+.combustivel label:nth-child(3):has(input:checked) .nivel {
+    background: #f4511e;
+}
+
+/* 30% */
+.combustivel label:nth-child(4):has(input:checked) .nivel {
+    background: #fb8c00;
+}
+
+/* 40% */
+.combustivel label:nth-child(5):has(input:checked) .nivel {
+    background: #fbc02d;
+}
+
+/* 50% - amarelo */
+.combustivel label:nth-child(6):has(input:checked) .nivel {
+    background: #fdd835;
+}
+
+/* 60% */
+.combustivel label:nth-child(7):has(input:checked) .nivel {
+    background: #c0ca33;
+}
+
+/* 70% */
+.combustivel label:nth-child(8):has(input:checked) .nivel {
+    background: #7cb342;
+}
+
+/* 80% */
+.combustivel label:nth-child(9):has(input:checked) .nivel {
+    background: #43a047;
+}
+
+/* 90% */
+.combustivel label:nth-child(10):has(input:checked) .nivel {
+    background: #2e7d32;
+}
+
+/* 100% - verde */
+.combustivel label:nth-child(11):has(input:checked) .nivel {
+    background: #1b5e20;
+}
 
 .combustivel-legenda {
 
@@ -350,7 +411,69 @@ textarea:focus {
     margin-top: 2px;
 
 }
+/* =========================================================
+   PORCENTAGEM DO COMBUSTÍVEL NA CONSULTA
+========================================================= */
 
+.porcentagem-combustivel {
+    font-weight: bold;
+    transition: color 0.25s ease;
+}
+
+/* 0% */
+.porcentagem-combustivel.nivel-0 {
+    color: #d32f2f;
+}
+
+/* 10% */
+.porcentagem-combustivel.nivel-1 {
+    color: #e53935;
+}
+
+/* 20% */
+.porcentagem-combustivel.nivel-2 {
+    color: #f4511e;
+}
+
+/* 30% */
+.porcentagem-combustivel.nivel-3 {
+    color: #fb8c00;
+}
+
+/* 40% */
+.porcentagem-combustivel.nivel-4 {
+    color: #f9a825;
+}
+
+/* 50% */
+.porcentagem-combustivel.nivel-5 {
+    color: #fbc02d;
+}
+
+/* 60% */
+.porcentagem-combustivel.nivel-6 {
+    color: #c0ca33;
+}
+
+/* 70% */
+.porcentagem-combustivel.nivel-7 {
+    color: #7cb342;
+}
+
+/* 80% */
+.porcentagem-combustivel.nivel-8 {
+    color: #43a047;
+}
+
+/* 90% */
+.porcentagem-combustivel.nivel-9 {
+    color: #2e7d32;
+}
+
+/* 100% */
+.porcentagem-combustivel.nivel-10 {
+    color: #1b5e20;
+}
 
 /* =========================================================
    KM RODADOS
@@ -2433,52 +2556,29 @@ function formatarCombustivel(valor) {
         valor === null ||
         valor === undefined
     ) {
-
         return "";
-
     }
 
+    const nivel = Number(valor);
 
-    const nivel =
-        Number(valor);
-
-
-    if (
-        isNaN(nivel)
-    ) {
-
-        return escapeHtml(
-            valor
-        );
-
+    if (isNaN(nivel)) {
+        return escapeHtml(valor);
     }
 
-
-    /*
-       0 a 10
-    */
-
-    const porcentagem =
-        nivel * 10;
-
+    const porcentagem = nivel * 10;
 
     return `
-
         <strong>
             ${nivel}/10
         </strong>
 
         <br>
 
-        <small>
+        <small class="porcentagem-combustivel nivel-${nivel}">
             ${porcentagem}%
         </small>
-
     `;
-
 }
-
-
 /* =========================================================
    ESCAPAR HTML
 ========================================================= */

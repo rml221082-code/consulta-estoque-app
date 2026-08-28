@@ -1467,9 +1467,9 @@ ${nf ? `<div class="linha"><strong>NF:</strong> <span>${nf}</span></div>` : ''}
     const emergencial = document.getElementById("pedidoEmergencial").checked;
 
     const observacao = carrinho.map(p =>
-         `• [${p.CATEGORIA || "SEM CATEGORIA"}] ${p.PRODUTO} (Qtd.= ${p.qtdVenda})`
+         `• [${p.CATEGORIA || "SEM CATEGORIA"}] ${p.PRODUTO} ${p.COD_HYLIK || ""} (Qtd. COMPRAR = ${p.qtdVenda}) `
          /* `• ${p.PRODUTO} Quantidade de Estoque: ${p.QUANTIDADE || '0'} (Qtd.= ${p.qtdVenda})`*/ //coloca a quantidade de estoque no pedido
-    ).join("\n");
+    ).join("\n\n");
 
     fetch(API_URL, {
         method: "POST",
