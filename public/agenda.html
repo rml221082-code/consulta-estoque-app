@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Agenda de Serviços</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f5f8;
+    color: #202124;
+}
+
+/* ================================
+   TOPO
+================================ */
+
+.topo {
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.titulo h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.titulo span {
+    color: #777;
+    font-size: 14px;
+}
+
+.btn-novo {
+    border: none;
+    background: #1976d2;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.btn-novo:hover {
+    opacity: .9;
+}
+/* ================================
+   CONTAINER
+================================ */
+
+.container {
+
+    width: 100%;
+    max-width: 1800px;
+
+    margin: auto;
+
+    padding: 20px;
+
+    /* ROLAGEM VERTICAL */
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+
+    /* ROLAGEM HORIZONTAL */
+    overflow-x: auto;
+
+}
+
+/* ================================
+   PAINEL
+================================ */
+
+.painel {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 7px rgba(0,0,0,.08);
+}
+
+.card-titulo {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.card-valor {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.card-info {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #777;
+}
+
+/* ================================
+   FILTROS
+================================ */
+
+.filtros {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.filtro label {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.filtro input,
+.filtro select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: white;
+}
+
+.btn-limpar {
+    height: 40px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 7px;
+    background: #eee;
+    cursor: pointer;
+}
+
+/* ================================
+   CALENDÁRIO
+================================ */
+
+.calendario {
+    background: white;
+    border-radius: 12px;
+
+    /* permite rolagem horizontal */
+    overflow-x: auto;
+    overflow-y: visible;
+
+    box-shadow: 0 2px 7px rgba(0,0,0,.08);
+}
+
+.calendario-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.calendario-topo h2 {
+    margin: 0;
+    font-size: 20px;
+    text-transform: capitalize;
+}
+
+.navegacao {
+    display: flex;
+    gap: 8px;
+}
+
+.navegacao button {
+    border: 1px solid #ddd;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.navegacao button:hover {
+    background: #f2f2f2;
+}
+
+.dias-semana {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #f7f7f7;
+    border-bottom: 1px solid #ddd;
+}
+
+.dias-semana {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-width: 1200px;
+
+    background: #f7f7f7;
+    border-bottom: 1px solid #ddd;
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-width: 1200px;
+}
+
+.dia {
+    min-height: 145px;
+    border-right: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 7px;
+    cursor: pointer;
+    background: white;
+}
+
+.dia:hover {
+    background: #fafafa;
+}
+
+.dia.outro-mes {
+    background: #f7f7f7;
+    color: #aaa;
+}
+
+.numero-dia {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.dia.hoje {
+    background: #eef6ff;
+}
+
+.numero-dia.hoje-numero {
+    background: #1976d2;
+    color: white;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ================================
+   SERVIÇO NO CALENDÁRIO
+================================ */
+
+.evento {
+    padding: 6px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    background: #e8f1ff;
+    border-left: 4px solid #1976d2;
+    font-size: 11px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.evento:hover {
+    filter: brightness(.97);
+}
+
+.evento.emandamento {
+    background: #e7f5ff;
+    border-left-color: #0288d1;
+}
+
+.evento.concluido {
+    background: #e8f5e9;
+    border-left-color: #2e7d32;
+}
+
+.evento.cancelado {
+    background: #ffebee;
+    border-left-color: #c62828;
+}
+
+.evento.agendado {
+    background: #fff8e1;
+    border-left-color: #f9a825;
+}
+
+.evento-empresa {
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.evento-servico {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.evento-responsavel {
+    color: #555;
+    margin-top: 2px;
+}
+
+/* ================================
+   MODAL
+================================ */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal.ativo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.modal-conteudo {
+    width: 850px;
+    max-width: 100%;
+    background: white;
+    border-radius: 14px;
+    margin: 20px auto;
+    overflow: hidden;
+}
+
+.modal-cabecalho {
+    padding: 18px 22px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-cabecalho h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.fechar {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.modal-corpo {
+    padding: 22px;
+}
+
+/* ================================
+   FORMULÁRIO
+================================ */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.campo {
+    margin-bottom: 5px;
+}
+
+.campo.full {
+    grid-column: 1 / -1;
+}
+
+.campo label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-family: inherit;
+}
+
+.campo textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    outline: none;
+    border-color: #1976d2;
+}
+
+/* ================================
+   RESPONSÁVEIS
+================================ */
+
+.responsaveis-box {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 180px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+.funcionario {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.funcionario:hover {
+    background: #f2f2f2;
+}
+
+.funcionario input {
+    width: auto;
+}
+
+.selecionados {
+    margin-top: 7px;
+    font-size: 12px;
+    color: #555;
+}
+
+/* ================================
+   ESTADIA
+================================ */
+
+.estadia-area {
+    background: #f7f9fb;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 5px;
+}
+
+.estadia-opcoes {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 12px;
+}
+
+.estadia-opcoes label {
+    cursor: pointer;
+}
+
+#dadosEstadia {
+    display: none;
+}
+
+#dadosEstadia.visivel {
+    display: block;
+}
+
+/* ================================
+   RODAPÉ MODAL
+================================ */
+
+.modal-rodape {
+    padding: 15px 22px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.botoes-direita {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-salvar {
+    background: #1976d2;
+    color: white;
+}
+
+.btn-excluir {
+    background: #d32f2f;
+    color: white;
+    display: none;
+}
+
+.btn-cancelar {
+    background: #eee;
+}
+
+/* ================================
+   LOADING
+================================ */
+
+.loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,.7);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+}
+
+.loading.ativo {
+    display: flex;
+}
+
+.loading-box {
+    background: white;
+    padding: 25px 35px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    font-weight: bold;
+}
+
+/* ================================
+   RESPONSIVO
+================================ */
+
+@media (max-width: 900px) {
+
+    .painel {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filtros {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dia {
+        min-height: 120px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .container {
+        padding: 10px;
+    }
+
+    .topo {
+        padding: 15px;
+    }
+
+    .painel {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .card-valor {
+        font-size: 22px;
+    }
+
+    .filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .campo.full {
+        grid-column: auto;
+    }
+
+    .responsaveis-box {
+        grid-template-columns: 1fr;
+    }
+
+    .dia {
+        min-height: 90px;
+        padding: 4px;
+    }
+
+    .dia-semana {
+        font-size: 10px;
+        padding: 7px 2px;
+    }
+
+    .evento {
+        font-size: 9px;
+        padding: 4px;
+    }
+
+    .evento-servico,
+    .evento-responsavel {
+        display: none;
+    }
+
+    .calendario-topo {
+        padding: 12px;
+    }
+
+    .calendario-topo h2 {
+        font-size: 16px;
+    }
+
+}
+
+/* ================================
+   SEM SERVIÇOS
+================================ */
+
+.sem-eventos {
+    color: #aaa;
+    font-size: 10px;
+}
+.excluido {
+    background: #6b7280;
+    color: white;
+    text-decoration: line-through;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     TOPO
+========================================== -->
+
+<header class="topo">
+
+
+<div class="titulo">
+
+    <h1>📅 Agenda de Serviços</h1>
+
+    <span>
+        Programação de serviços e equipes
+    </span>
+
+</div>
+
+<button class="btn-novo" onclick="novoAgendamento()">
+    ➕ Novo Serviço
+</button>
+
+
+</header>
+
+<div class="container">
+
+<!-- ==========================================
+     PAINEL
+========================================== -->
+
+<section class="painel">
+
+
+<div class="card">
+
+    <div class="card-titulo">
+        SERVIÇOS HOJE
+    </div>
+
+    <div
+        class="card-valor"
+        id="totalHoje"
+    >
+        0
+    </div>
+
+    <div class="card-info">
+        Serviços programados para hoje
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-titulo">
+        EM ANDAMENTO
+    </div>
+
+    <div
+        class="card-valor"
+        id="totalAndamento"
+    >
+        0
+    </div>
+
+    <div class="card-info">
+        Serviços em execução
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-titulo">
+        PRÓXIMOS SERVIÇOS
+    </div>
+
+    <div
+        class="card-valor"
+        id="totalProximos"
+    >
+        0
+    </div>
+
+    <div class="card-info">
+        Próximos 30 dias
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-titulo">
+        HORAS AGENDADAS
+    </div>
+
+    <div
+        class="card-valor"
+        id="totalHoras"
+    >
+        0
+    </div>
+
+    <div class="card-info">
+        Total previsto
+    </div>
+
+</div>
+
+
+</section>
+
+<!-- ==========================================
+     FILTROS
+========================================== -->
+
+<section class="filtros">
+
+
+<div class="filtro">
+
+    <label>Empresa</label>
+
+    <input
+        type="text"
+        id="filtroEmpresa"
+        placeholder="Digite a empresa..."
+        oninput="aplicarFiltros()"
+    >
+
+</div>
+
+
+<div class="filtro">
+
+    <label>Responsável</label>
+
+    <select
+        id="filtroResponsavel"
+        onchange="aplicarFiltros()"
+    >
+
+        <option value="">
+            Todos
+        </option>
+
+        <option value="Altair">
+            Altair
+        </option>
+
+        <option value="Daniel">
+            Daniel
+        </option>
+
+        <option value="Mariza">
+            Mariza
+        </option>
+
+        <option value="Guilherme">
+            Guilherme
+        </option>
+
+        <option value="Josué">
+            Josué
+        </option>
+
+        <option value="Juliana">
+            Juliana
+        </option>
+
+        <option value="Júlio">
+            Júlio
+        </option>
+
+        <option value="Mayara">
+            Mayara
+        </option>
+
+        <option value="Robson">
+            Robson
+        </option>
+
+        <option value="Samuel">
+            Samuel
+        </option>
+
+    </select>
+
+</div>
+
+
+<div class="filtro">
+
+    <label>Status</label>
+
+    <select
+        id="filtroStatus"
+        onchange="aplicarFiltros()"
+    >
+
+        <option value="">
+            Todos
+        </option>
+
+        <option value="Agendado">
+            Agendado
+        </option>
+
+        <option value="Em andamento">
+            Em andamento
+        </option>
+
+        <option value="Concluído">
+            Concluído
+        </option>
+
+        <option value="Cancelado">
+            Cancelado
+        </option>
+        <option value="Excluído">
+            Excluído
+        </option>
+
+    </select>
+
+</div>
+
+
+<div class="filtro">
+
+    <label>Estadia</label>
+
+    <select
+        id="filtroEstadia"
+        onchange="aplicarFiltros()"
+    >
+
+        <option value="">
+            Todas
+        </option>
+
+        <option value="Sim">
+            Com estadia
+        </option>
+
+        <option value="Não">
+            Sem estadia
+        </option>
+
+    </select>
+
+</div>
+
+
+<button
+    class="btn-limpar"
+    onclick="limparFiltros()"
+>
+    🔄 Limpar filtros
+</button>
+
+
+</section>
+
+<!-- ==========================================
+     CALENDÁRIO
+========================================== -->
+
+<section class="calendario">
+
+
+<div class="calendario-topo">
+
+    <div class="navegacao">
+
+        <button onclick="mesAnterior()">
+            ◀
+        </button>
+
+        <button onclick="irParaHoje()">
+            Hoje
+        </button>
+
+        <button onclick="mesProximo()">
+            ▶
+        </button>
+
+    </div>
+
+    <h2 id="mesAno">
+        Setembro 2026
+    </h2>
+
+    <div></div>
+
+</div>
+
+
+<div class="dias-semana">
+
+    <div class="dia-semana">DOM</div>
+    <div class="dia-semana">SEG</div>
+    <div class="dia-semana">TER</div>
+    <div class="dia-semana">QUA</div>
+    <div class="dia-semana">QUI</div>
+    <div class="dia-semana">SEX</div>
+    <div class="dia-semana">SÁB</div>
+
+</div>
+
+
+<div
+    class="grade"
+    id="gradeCalendario"
+></div>
+
+
+</section>
+
+</div>
+
+<!-- ==========================================
+     MODAL
+========================================== -->
+
+<div
+    class="modal"
+    id="modalAgenda"
+>
+
+<div class="modal-conteudo">
+
+
+<div class="modal-cabecalho">
+
+    <h2 id="tituloModal">
+        Novo Serviço
+    </h2>
+
+    <button
+        class="fechar"
+        onclick="fecharModal()"
+    >
+        ×
+    </button>
+
+</div>
+
+
+<div class="modal-corpo">
+
+    <form id="formAgenda">
+
+        <input
+            type="hidden"
+            id="agendaId"
+        >
+
+
+        <div class="form-grid">
+
+            <!-- DATA INICIAL -->
+
+            <div class="campo">
+
+                <label>
+                    📅 Data inicial *
+                </label>
+
+                <input
+                    type="date"
+                    id="dataInicial"
+                    required
+                >
+
+            </div>
+
+
+            <!-- DATA FINAL -->
+
+            <div class="campo">
+
+                <label>
+                    📅 Data final *
+                </label>
+
+                <input
+                    type="date"
+                    id="dataFinal"
+                    required
+                >
+
+            </div>
+
+
+            <!-- EMPRESA -->
+
+            <div class="campo full">
+
+                <label>
+                    🏢 Empresa / Cliente *
+                </label>
+
+                <input
+                    type="text"
+                    id="empresa"
+                    placeholder="Nome da empresa ou cliente"
+                    required
+                >
+
+            </div>
+
+
+            <!-- SERVIÇO -->
+
+            <div class="campo full">
+
+                <label>
+                    🔧 Serviço a realizar *
+                </label>
+
+                <input
+                    type="text"
+                    id="servico"
+                    placeholder="Descreva o serviço"
+                    required
+                >
+
+            </div>
+
+
+            <!-- RESPONSÁVEIS -->
+
+            <div class="campo full">
+
+                <label>
+                    👷 Quem vai realizar?
+                </label>
+
+                <div class="responsaveis-box">
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Altair" class="responsavel">
+                        Altair
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Daniel" class="responsavel">
+                        Daniel
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Mariza" class="responsavel">
+                        Mariza
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Guilherme" class="responsavel">
+                        Guilherme
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Josué" class="responsavel">
+                        Josué
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Juliana" class="responsavel">
+                        Juliana
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Júlio" class="responsavel">
+                        Júlio
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Mayara" class="responsavel">
+                        Mayara
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Robson" class="responsavel">
+                        Robson
+                    </label>
+
+                    <label class="funcionario">
+                        <input type="checkbox" value="Samuel" class="responsavel">
+                        Samuel
+                    </label>
+
+                </div>
+
+                <div
+                    class="selecionados"
+                    id="responsaveisSelecionados"
+                >
+                    Nenhum responsável selecionado.
+                </div>
+
+            </div>
+
+
+            <!-- HORAS -->
+
+            <div class="campo">
+
+                <label>
+                    ⏱️ Horas de mão de obra por dia *
+                </label>
+
+                <input
+                    type="number"
+                    id="horasDia"
+                    min="0"
+                    max="24"
+                    step="0.5"
+                    value="8"
+                    required
+                >
+
+            </div>
+
+
+            <!-- TOTAL -->
+
+            <div class="campo">
+
+                <label>
+                    ⏱️ Total de horas
+                </label>
+
+                <input
+                    type="text"
+                    id="totalHorasFormulario"
+                    readonly
+                    value="8 horas"
+                >
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="campo">
+
+                <label>
+                    🚦 Status
+                </label>
+
+                <select id="status">
+
+                    <option value="Agendado">
+                        🟡 Agendado
+                    </option>
+
+                    <option value="Em andamento">
+                        🔵 Em andamento
+                    </option>
+
+                    <option value="Concluído">
+                        🟢 Concluído
+                    </option>
+
+                    <option value="Cancelado">
+                        🔴 Cancelado
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ESTADIA -->
+
+            <div class="campo full">
+
+                <div class="estadia-area">
+
+                    <label>
+                        🏨 Terá estadia?
+                    </label>
+
+                    <div class="estadia-opcoes">
+
+                        <label>
+                            <input
+                                type="radio"
+                                name="estadia"
+                                value="Não"
+                                checked
+                                onchange="mostrarEstadia()"
+                            >
+                            Não
+                        </label>
+
+                        <label>
+                            <input
+                                type="radio"
+                                name="estadia"
+                                value="Sim"
+                                onchange="mostrarEstadia()"
+                            >
+                            Sim
+                        </label>
+
+                    </div>
+
+
+                    <div id="dadosEstadia">
+
+                        <div class="form-grid">
+
+                            <div class="campo">
+
+                                <label>
+                                    📍 Local da estadia
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="localEstadia"
+                                    placeholder="Cidade / endereço"
+                                >
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    🏨 Hotel
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="hotel"
+                                    placeholder="Nome do hotel"
+                                >
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    📅 Entrada
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="entradaEstadia"
+                                >
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label>
+                                    📅 Saída
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="saidaEstadia"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- OBSERVAÇÃO -->
+
+            <div class="campo full">
+
+                <label>
+                    📝 Observações
+                </label>
+
+                <textarea
+                    id="observacoes"
+                    placeholder="Informações adicionais..."
+                ></textarea>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="modal-rodape">
+
+    <button
+        class="btn btn-excluir"
+        id="btnExcluir"
+        onclick="excluirAgendamento()"
+    >
+        🗑️ Excluir
+    </button>
+
+
+    <div class="botoes-direita">
+
+        <button
+            class="btn btn-cancelar"
+            onclick="fecharModal()"
+        >
+            Cancelar
+        </button>
+
+        <button
+            class="btn btn-salvar"
+            onclick="salvarAgendamento()"
+        >
+            💾 Salvar
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+</div>
+
+<!-- ==========================================
+     LOADING
+========================================== -->
+
+<div
+    class="loading"
+    id="loading"
+>
+
+
+<div class="loading-box">
+    ⏳ Aguarde...
+</div>
+
+
+</div>
+ <script src="config.js"></script>
+<script>
+
+/* =================================================
+   CONFIGURAÇÃO
+================================================= */
+
+
+    
+   
+    
+    const API_URL = window.CONFIG.API_URL;
+   
+/* =================================================
+   VARIÁVEIS
+================================================= */
+
+let agenda = [];
+
+let dataAtual = dataHojeSaoPaulo();
+
+
+/* =================================================
+   INICIALIZAÇÃO
+================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        configurarEventos();
+
+        carregarAgenda();
+
+    }
+);
+
+
+/* =================================================
+   EVENTOS
+================================================= */
+
+function configurarEventos() {
+
+    document
+        .querySelectorAll(".responsavel")
+        .forEach(
+            checkbox => {
+
+                checkbox.addEventListener(
+                    "change",
+                    atualizarResponsaveis
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById("dataInicial")
+        .addEventListener(
+            "change",
+            calcularTotalHoras
+        );
+
+
+    document
+        .getElementById("dataFinal")
+        .addEventListener(
+            "change",
+            calcularTotalHoras
+        );
+
+
+    document
+        .getElementById("horasDia")
+        .addEventListener(
+            "input",
+            calcularTotalHoras
+        );
+
+}
+
+
+/* =================================================
+   API
+================================================= */
+
+async function chamarAPI(action, dados = {}) {
+
+    let url =
+        API_URL +
+        "?action=" +
+        encodeURIComponent(action);
+
+    Object.keys(dados).forEach(
+        chave => {
+
+            if (
+                dados[chave] !== undefined &&
+                dados[chave] !== null
+            ) {
+
+                url +=
+                    "&" +
+                    encodeURIComponent(chave) +
+                    "=" +
+                    encodeURIComponent(dados[chave]);
+
+            }
+
+        }
+    );
+
+
+    const resposta =
+        await fetch(url);
+
+
+    if (!resposta.ok) {
+
+        throw new Error(
+            "Erro HTTP " +
+            resposta.status
+        );
+
+    }
+
+
+    return await resposta.json();
+
+}
+
+
+/* =================================================
+   CARREGAR AGENDA
+================================================= */
+
+async function carregarAgenda() {
+
+    mostrarLoading(true);
+
+    try {
+
+        const resultado =
+            await chamarAPI(
+                "listaragenda"
+            );
+
+
+        if (
+            resultado &&
+            resultado.success === false
+        ) {
+
+            throw new Error(
+                resultado.erro ||
+                "Erro ao carregar agenda"
+            );
+
+        }
+
+
+        agenda =
+            Array.isArray(resultado)
+                ? resultado
+                : (
+                    resultado.agenda ||
+                    resultado.dados ||
+                    []
+                );
+
+
+        aplicarFiltros();
+
+    }
+    catch (erro) {
+
+        console.error(erro);
+
+        alert(
+            "Não foi possível carregar a agenda.\n\n" +
+            erro.message
+        );
+
+        agenda = [];
+
+        renderizarCalendario();
+
+        atualizarPainel();
+
+    }
+    finally {
+
+        mostrarLoading(false);
+
+    }
+
+}
+
+
+/* =================================================
+   CALENDÁRIO
+================================================= */
+
+function renderizarCalendario() {
+
+    const ano =
+        dataAtual.getFullYear();
+
+    const mes =
+        dataAtual.getMonth();
+
+
+    const primeiroDia =
+        new Date(
+            ano,
+            mes,
+            1
+        );
+
+
+    const ultimoDia =
+        new Date(
+            ano,
+            mes + 1,
+            0
+        );
+
+
+    const inicioSemana =
+        primeiroDia.getDay();
+
+
+    const totalDias =
+        ultimoDia.getDate();
+
+
+    const totalCelulas =
+        Math.ceil(
+            (inicioSemana + totalDias) / 7
+        ) * 7;
+
+
+    const grade =
+        document.getElementById(
+            "gradeCalendario"
+        );
+
+
+    grade.innerHTML = "";
+
+
+    const nomeMes =
+        dataAtual.toLocaleDateString(
+            "pt-BR",
+            {
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+
+    document.getElementById(
+        "mesAno"
+    ).textContent = nomeMes;
+
+
+    for (
+        let i = 0;
+        i < totalCelulas;
+        i++
+    ) {
+
+        const numero =
+            i - inicioSemana + 1;
+
+
+        const data =
+            new Date(
+                ano,
+                mes,
+                numero
+            );
+
+
+        const dia =
+            document.createElement("div");
+
+
+        dia.className = "dia";
+
+
+        if (
+            data.getMonth() !== mes
+        ) {
+
+            dia.classList.add(
+                "outro-mes"
+            );
+
+        }
+
+
+        const hoje =
+    dataHojeSaoPaulo();
+
+
+        if (
+            data.getFullYear() === hoje.getFullYear() &&
+            data.getMonth() === hoje.getMonth() &&
+            data.getDate() === hoje.getDate()
+        ) {
+
+            dia.classList.add(
+                "hoje"
+            );
+
+        }
+
+
+        const numeroElemento =
+            document.createElement("div");
+
+
+        numeroElemento.className =
+            "numero-dia";
+
+
+        numeroElemento.textContent =
+            data.getDate();
+
+
+        if (
+            data.getFullYear() === hoje.getFullYear() &&
+            data.getMonth() === hoje.getMonth() &&
+            data.getDate() === hoje.getDate()
+        ) {
+
+            numeroElemento.classList.add(
+                "hoje-numero"
+            );
+
+        }
+
+
+        dia.appendChild(
+            numeroElemento
+        );
+
+
+        const dataString =
+            formatarData(data);
+
+
+        const eventos =
+            agenda.filter(
+                item =>
+                    dataDentroDoPeriodo(
+                        dataString,
+                        item.dataInicial,
+                        item.dataFinal
+                    )
+            );
+
+
+        eventos.forEach(
+            evento => {
+
+                const elemento =
+                    criarEvento(
+                        evento
+                    );
+
+
+                dia.appendChild(
+                    elemento
+                );
+
+            }
+        );
+
+
+        dia.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target === dia ||
+                    event.target === numeroElemento
+                ) {
+
+                    novoAgendamento(
+                        dataString
+                    );
+
+                }
+
+            }
+        );
+
+
+        grade.appendChild(dia);
+
+    }
+
+}
+
+
+/* =================================================
+   CRIAR EVENTO
+================================================= */
+
+function criarEvento(item) {
+
+    const div =
+        document.createElement("div");
+
+
+    const classe =
+        obterClasseStatus(
+            item.status
+        );
+
+
+    div.className =
+        "evento " +
+        classe;
+
+
+    const responsaveis =
+        obterResponsaveisTexto(
+            item.responsaveis
+        );
+
+
+    div.innerHTML = `
+
+        <div class="evento-empresa">
+            ${escapeHtml(item.empresa || "")}
+        </div>
+
+        <div class="evento-servico">
+            🔧 ${escapeHtml(item.servico || "")}
+        </div>
+
+        <div class="evento-responsavel">
+            👷 ${escapeHtml(responsaveis)}
+        </div>
+
+    `;
+
+
+    div.addEventListener(
+        "click",
+        event => {
+
+            event.stopPropagation();
+
+            editarAgendamento(
+                item
+            );
+
+        }
+    );
+
+
+    return div;
+
+}
+
+
+/* =================================================
+   STATUS
+================================================= */
+
+function obterClasseStatus(status) {
+
+    switch (
+        normalizarTexto(status)
+    ) {
+
+        case "em andamento":
+            return "emandamento";
+
+        case "concluído":
+        case "concluido":
+            return "concluido";
+
+        case "cancelado":
+            return "cancelado";
+
+        case "excluído":
+        case "excluido":
+            return "excluido";
+
+        default:
+            return "agendado";
+
+    }
+
+}
+
+
+/* =================================================
+   NOVO AGENDAMENTO
+================================================= */
+
+function novoAgendamento(
+    data = ""
+) {
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Novo Serviço";
+
+
+    document.getElementById(
+        "agendaId"
+    ).value = "";
+
+
+    document.getElementById(
+        "formAgenda"
+    ).reset();
+
+
+    document.getElementById(
+        "horasDia"
+    ).value = 8;
+
+
+    document.getElementById(
+        "status"
+    ).value = "Agendado";
+
+
+    if (data) {
+
+        document.getElementById(
+            "dataInicial"
+        ).value = data;
+
+
+        document.getElementById(
+            "dataFinal"
+        ).value = data;
+
+    }
+    else {
+
+        const hoje =
+    formatarData(
+        dataHojeSaoPaulo()
+    );
+
+
+        document.getElementById(
+            "dataInicial"
+        ).value = hoje;
+
+
+        document.getElementById(
+            "dataFinal"
+        ).value = hoje;
+
+    }
+
+
+    document
+        .querySelectorAll(".responsavel")
+        .forEach(
+            c => c.checked = false
+        );
+
+
+    document.querySelector(
+        'input[name="estadia"][value="Não"]'
+    ).checked = true;
+
+
+    mostrarEstadia();
+
+    atualizarResponsaveis();
+
+    calcularTotalHoras();
+
+
+    document.getElementById(
+        "btnExcluir"
+    ).style.display = "none";
+
+
+    abrirModal();
+
+}
+
+
+/* =================================================
+   EDITAR
+================================================= */
+
+function editarAgendamento(
+    item
+) {
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Editar Serviço";
+
+
+    document.getElementById(
+        "agendaId"
+    ).value =
+        item.id || "";
+
+
+    document.getElementById(
+        "dataInicial"
+    ).value =
+        converterDataInput(
+            item.dataInicial
+        );
+
+
+    document.getElementById(
+        "dataFinal"
+    ).value =
+        converterDataInput(
+            item.dataFinal
+        );
+
+
+    document.getElementById(
+        "empresa"
+    ).value =
+        item.empresa || "";
+
+
+    document.getElementById(
+        "servico"
+    ).value =
+        item.servico || "";
+
+
+    document.getElementById(
+        "horasDia"
+    ).value =
+        item.horasDia || 8;
+
+
+    document.getElementById(
+        "status"
+    ).value =
+        item.status || "Agendado";
+
+
+    document.getElementById(
+        "localEstadia"
+    ).value =
+        item.localEstadia || "";
+
+
+    document.getElementById(
+        "hotel"
+    ).value =
+        item.hotel || "";
+
+
+    document.getElementById(
+        "entradaEstadia"
+    ).value =
+        converterDataInput(
+            item.entradaEstadia
+        );
+
+
+    document.getElementById(
+        "saidaEstadia"
+    ).value =
+        converterDataInput(
+            item.saidaEstadia
+        );
+
+
+    document.getElementById(
+        "observacoes"
+    ).value =
+        item.observacoes || "";
+
+
+    const estadia =
+        normalizarTexto(
+            item.estadia
+        );
+
+
+    document.querySelector(
+        'input[name="estadia"][value="Sim"]'
+    ).checked =
+        estadia === "sim";
+
+
+    document.querySelector(
+        'input[name="estadia"][value="Não"]'
+    ).checked =
+        estadia !== "sim";
+
+
+    const lista =
+        String(
+            item.responsaveis || ""
+        )
+        .split(",")
+        .map(
+            nome =>
+                nome.trim()
+        )
+        .filter(Boolean);
+
+
+    document
+        .querySelectorAll(".responsavel")
+        .forEach(
+            checkbox => {
+
+                checkbox.checked =
+                    lista.includes(
+                        checkbox.value
+                    );
+
+            }
+        );
+
+
+    mostrarEstadia();
+
+    atualizarResponsaveis();
+
+    calcularTotalHoras();
+
+
+    document.getElementById(
+        "btnExcluir"
+    ).style.display = "block";
+
+
+    abrirModal();
+
+}
+
+
+/* =================================================
+   SALVAR
+================================================= */
+
+async function salvarAgendamento() {
+
+    const form =
+        document.getElementById(
+            "formAgenda"
+        );
+
+
+    if (!form.reportValidity()) {
+        return;
+    }
+
+
+    const dataInicial =
+        document.getElementById(
+            "dataInicial"
+        ).value;
+
+
+    const dataFinal =
+        document.getElementById(
+            "dataFinal"
+        ).value;
+
+
+    if (
+        !dataInicial ||
+        !dataFinal
+    ) {
+
+        alert(
+            "Informe as datas."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        dataFinal < dataInicial
+    ) {
+
+        alert(
+            "A data final não pode ser anterior à data inicial."
+        );
+
+        return;
+
+    }
+
+
+    const responsaveis =
+        Array.from(
+            document.querySelectorAll(
+                ".responsavel:checked"
+            )
+        )
+        .map(
+            checkbox =>
+                checkbox.value
+        );
+
+
+    if (
+        responsaveis.length === 0
+    ) {
+
+        if (
+            !confirm(
+                "Nenhum responsável foi selecionado.\n\nDeseja continuar mesmo assim?"
+            )
+        ) {
+
+            return;
+
+        }
+
+    }
+
+
+    const estadia =
+        document.querySelector(
+            'input[name="estadia"]:checked'
+        )?.value || "Não";
+
+
+    const dados = {
+
+        id:
+            document.getElementById(
+                "agendaId"
+            ).value,
+
+        dataInicial,
+
+        dataFinal,
+
+        empresa:
+            document.getElementById(
+                "empresa"
+            ).value.trim(),
+
+        servico:
+            document.getElementById(
+                "servico"
+            ).value.trim(),
+
+        responsaveis:
+            responsaveis.join(", "),
+
+        estadia,
+
+        localEstadia:
+            document.getElementById(
+                "localEstadia"
+            ).value.trim(),
+
+        hotel:
+            document.getElementById(
+                "hotel"
+            ).value.trim(),
+
+        entradaEstadia:
+            document.getElementById(
+                "entradaEstadia"
+            ).value,
+
+        saidaEstadia:
+            document.getElementById(
+                "saidaEstadia"
+            ).value,
+
+        horasDia:
+            document.getElementById(
+                "horasDia"
+            ).value,
+
+        totalHoras:
+            calcularQuantidadeHoras(),
+
+        observacoes:
+            document.getElementById(
+                "observacoes"
+            ).value.trim(),
+
+        status:
+            document.getElementById(
+                "status"
+            ).value
+
+    };
+
+
+    mostrarLoading(true);
+
+
+    try {
+
+        const id =
+            document.getElementById(
+                "agendaId"
+            ).value;
+
+
+        const action =
+            id
+                ? "editaragenda"
+                : "salvaragenda";
+
+
+        const resultado =
+            await chamarAPI(
+                action,
+                dados
+            );
+
+
+        if (
+            resultado &&
+            resultado.success === false
+        ) {
+
+            throw new Error(
+                resultado.erro ||
+                "Erro ao salvar."
+            );
+
+        }
+
+
+        fecharModal();
+
+
+        await carregarAgenda();
+
+
+        alert(
+            id
+                ? "Serviço atualizado com sucesso!"
+                : "Serviço cadastrado com sucesso!"
+        );
+
+    }
+    catch (erro) {
+
+        console.error(erro);
+
+        alert(
+            "Erro ao salvar o serviço:\n\n" +
+            erro.message
+        );
+
+    }
+    finally {
+
+        mostrarLoading(false);
+
+    }
+
+}
+
+
+/* =================================================
+   EXCLUIR
+================================================= */
+
+async function excluirAgendamento() {
+
+    const id =
+        document.getElementById(
+            "agendaId"
+        ).value;
+
+
+    if (!id) {
+        return;
+    }
+
+
+    if (
+        !confirm(
+            "Tem certeza que deseja excluir este serviço?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    mostrarLoading(true);
+
+
+    try {
+
+        const resultado =
+            await chamarAPI(
+                "excluiragenda",
+                {
+                    id
+                }
+            );
+
+
+        if (
+            resultado &&
+            resultado.success === false
+        ) {
+
+            throw new Error(
+                resultado.erro ||
+                "Erro ao excluir."
+            );
+
+        }
+
+
+        fecharModal();
+
+
+        await carregarAgenda();
+
+
+        alert(
+            "Serviço excluído com sucesso!"
+        );
+
+    }
+    catch (erro) {
+
+        console.error(erro);
+
+        alert(
+            "Erro ao excluir:\n\n" +
+            erro.message
+        );
+
+    }
+    finally {
+
+        mostrarLoading(false);
+
+    }
+
+}
+
+
+/* =================================================
+   HORAS
+================================================= */
+
+function calcularQuantidadeHoras() {
+
+    const inicio =
+        document.getElementById(
+            "dataInicial"
+        ).value;
+
+    const fim =
+        document.getElementById(
+            "dataFinal"
+        ).value;
+
+    const horas =
+        parseFloat(
+            document.getElementById(
+                "horasDia"
+            ).value
+        ) || 0;
+
+    if (!inicio || !fim) {
+        return horas;
+    }
+
+    const d1 =
+        converterDataDate(inicio);
+
+    const d2 =
+        converterDataDate(fim);
+
+    if (!d1 || !d2) {
+        return horas;
+    }
+
+    const inicioDia =
+        new Date(
+            d1.getFullYear(),
+            d1.getMonth(),
+            d1.getDate()
+        );
+
+    const fimDia =
+        new Date(
+            d2.getFullYear(),
+            d2.getMonth(),
+            d2.getDate()
+        );
+
+    const dias =
+        Math.floor(
+            (
+                fimDia.getTime() -
+                inicioDia.getTime()
+            ) / 86400000
+        ) + 1;
+
+    return Math.max(dias, 1) * horas;
+
+}
+function calcularTotalHoras() {
+
+    const total =
+        calcularQuantidadeHoras();
+
+
+    document.getElementById(
+        "totalHorasFormulario"
+    ).value =
+        formatarHoras(total);
+
+}
+
+
+function formatarHoras(valor) {
+
+    const numero =
+        Number(valor) || 0;
+
+
+    if (
+        Number.isInteger(numero)
+    ) {
+
+        return numero + " horas";
+
+    }
+
+
+    return numero
+        .toFixed(1)
+        .replace(".", ",") +
+        " horas";
+
+}
+
+
+/* =================================================
+   RESPONSÁVEIS
+================================================= */
+
+function atualizarResponsaveis() {
+
+    const selecionados =
+        Array.from(
+            document.querySelectorAll(
+                ".responsavel:checked"
+            )
+        )
+        .map(
+            checkbox =>
+                checkbox.value
+        );
+
+
+    document.getElementById(
+        "responsaveisSelecionados"
+    ).textContent =
+        selecionados.length
+            ? "Selecionados: " +
+              selecionados.join(", ")
+            : "Nenhum responsável selecionado.";
+
+}
+
+
+/* =================================================
+   ESTADIA
+================================================= */
+
+function mostrarEstadia() {
+
+    const valor =
+        document.querySelector(
+            'input[name="estadia"]:checked'
+        )?.value;
+
+
+    const area =
+        document.getElementById(
+            "dadosEstadia"
+        );
+
+
+    if (valor === "Sim") {
+
+        area.classList.add(
+            "visivel"
+        );
+
+    }
+    else {
+
+        area.classList.remove(
+            "visivel"
+        );
+
+    }
+
+}
+
+
+/* =================================================
+   FILTROS
+================================================= */
+
+function aplicarFiltros() {
+
+    const empresa =
+        normalizarTexto(
+            document.getElementById(
+                "filtroEmpresa"
+            ).value
+        );
+
+
+    const responsavel =
+        document.getElementById(
+            "filtroResponsavel"
+        ).value;
+
+
+    const status =
+        document.getElementById(
+            "filtroStatus"
+        ).value;
+
+
+    const estadia =
+        document.getElementById(
+            "filtroEstadia"
+        ).value;
+
+
+    const filtrados =
+    agenda.filter(
+        item => {
+
+            // ==========================================
+// SERVIÇOS EXCLUÍDOS
+// ==========================================
+
+const statusItem = normalizarTexto(item.status);
+
+// Se o filtro for "Excluído", mostrar somente excluídos
+if (status === "Excluído") {
+    return (
+        (statusItem === "excluído" || statusItem === "excluido") &&
+        (!empresa || normalizarTexto(item.empresa).includes(empresa)) &&
+        (!responsavel || String(item.responsaveis || "").includes(responsavel)) &&
+        (!estadia || item.estadia === estadia)
+    );
+}
+
+// Quando o filtro não for "Excluído",
+// os serviços excluídos continuam escondidos
+if (
+    statusItem === "excluído" ||
+    statusItem === "excluido"
+) {
+    return false;
+}
+
+            const empresaItem =
+                normalizarTexto(
+                    item.empresa
+                );
+
+
+            const responsaveisItem =
+                String(
+                    item.responsaveis || ""
+                );
+
+
+            const passouEmpresa =
+                !empresa ||
+                empresaItem.includes(
+                    empresa
+                );
+
+
+            const passouResponsavel =
+                !responsavel ||
+                responsaveisItem.includes(
+                    responsavel
+                );
+
+
+            const passouStatus =
+                !status ||
+                normalizarTexto(item.status) ===
+                normalizarTexto(status);
+
+
+            const passouEstadia =
+                !estadia ||
+                item.estadia === estadia;
+
+
+            return (
+                passouEmpresa &&
+                passouResponsavel &&
+                passouStatus &&
+                passouEstadia
+            );
+
+        }
+    );
+
+
+    renderizarCalendarioLista(
+        filtrados
+    );
+
+    atualizarPainel(
+        filtrados
+    );
+
+}
+
+
+/* =================================================
+   CALENDÁRIO COM LISTA FILTRADA
+================================================= */
+
+function renderizarCalendarioLista(
+    lista
+) {
+
+    const backup =
+        agenda;
+
+
+    agenda =
+        lista;
+
+
+    renderizarCalendario();
+
+
+    agenda =
+        backup;
+
+}
+
+
+/* =================================================
+   LIMPAR FILTROS
+================================================= */
+
+function limparFiltros() {
+
+    document.getElementById(
+        "filtroEmpresa"
+    ).value = "";
+
+
+    document.getElementById(
+        "filtroResponsavel"
+    ).value = "";
+
+
+    document.getElementById(
+        "filtroStatus"
+    ).value = "";
+
+
+    document.getElementById(
+        "filtroEstadia"
+    ).value = "";
+
+
+    aplicarFiltros();
+
+}
+
+
+/* =================================================
+   PAINEL
+================================================= */
+
+function atualizarPainel(
+    lista = agenda
+) {
+
+    const hoje =
+    formatarData(
+        dataHojeSaoPaulo()
+    );
+
+
+    const totalHoje =
+        lista.filter(
+            item =>
+                dataDentroDoPeriodo(
+                    hoje,
+                    item.dataInicial,
+                    item.dataFinal
+                ) &&
+                normalizarTexto(
+                    item.status
+                ) !== "cancelado"
+        ).length;
+
+
+    const totalAndamento =
+        lista.filter(
+            item =>
+                normalizarTexto(
+                    item.status
+                ) === "em andamento"
+        ).length;
+
+
+    const agora =
+    dataHojeSaoPaulo();
+
+
+    const limite =
+        new Date();
+
+
+    limite.setDate(
+        limite.getDate() + 30
+    );
+
+
+    const totalProximos =
+        lista.filter(
+            item => {
+
+                const data =
+                    converterDataDate(
+                        item.dataInicial
+                    );
+
+
+                return (
+                    data >= inicioDoDia(agora) &&
+                    data <= fimDoDia(limite) &&
+                    normalizarTexto(
+                        item.status
+                    ) !== "cancelado"
+                );
+
+            }
+        ).length;
+
+
+    const totalHoras =
+        lista.reduce(
+            (
+                soma,
+                item
+            ) => {
+
+                return soma +
+                    (
+                        Number(
+                            item.totalHoras
+                        ) || calcularHorasItem(
+                            item
+                        )
+                    );
+
+            },
+            0
+        );
+
+
+    document.getElementById(
+        "totalHoje"
+    ).textContent =
+        totalHoje;
+
+
+    document.getElementById(
+        "totalAndamento"
+    ).textContent =
+        totalAndamento;
+
+
+    document.getElementById(
+        "totalProximos"
+    ).textContent =
+        totalProximos;
+
+
+    document.getElementById(
+        "totalHoras"
+    ).textContent =
+        formatarHoras(
+            totalHoras
+        );
+
+}
+
+
+/* =================================================
+   CALCULAR HORAS ITEM
+================================================= */
+
+function calcularHorasItem(item) {
+
+    const inicio =
+        converterDataDate(
+            item.dataInicial
+        );
+
+
+    const fim =
+        converterDataDate(
+            item.dataFinal
+        );
+
+
+    const horas =
+        Number(
+            item.horasDia
+        ) || 0;
+
+
+    if (
+        !inicio ||
+        !fim
+    ) {
+
+        return horas;
+
+    }
+
+
+    const dias =
+        Math.floor(
+            (
+                inicioDoDia(fim) -
+                inicioDoDia(inicio)
+            ) /
+            86400000
+        ) + 1;
+
+
+    return dias * horas;
+
+}
+
+
+/* =================================================
+   NAVEGAÇÃO
+================================================= */
+
+function mesAnterior() {
+
+    dataAtual.setMonth(
+        dataAtual.getMonth() - 1
+    );
+
+
+    aplicarFiltros();
+
+}
+
+
+function mesProximo() {
+
+    dataAtual.setMonth(
+        dataAtual.getMonth() + 1
+    );
+
+
+    aplicarFiltros();
+
+}
+
+
+function irParaHoje() {
+
+    dataAtual =
+        dataHojeSaoPaulo();
+
+    aplicarFiltros();
+
+}
+
+
+/* =================================================
+   MODAL
+================================================= */
+
+function abrirModal() {
+
+    document
+        .getElementById(
+            "modalAgenda"
+        )
+        .classList.add(
+            "ativo"
+        );
+
+}
+
+
+function fecharModal() {
+
+    document
+        .getElementById(
+            "modalAgenda"
+        )
+        .classList.remove(
+            "ativo"
+        );
+
+}
+
+
+document.getElementById(
+    "modalAgenda"
+).addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            event.target === this
+        ) {
+
+            fecharModal();
+
+        }
+
+    }
+);
+
+
+/* =================================================
+   DATAS
+================================================= */
+
+function formatarData(
+    data
+) {
+
+    const ano =
+        data.getFullYear();
+
+
+    const mes =
+        String(
+            data.getMonth() + 1
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    const dia =
+        String(
+            data.getDate()
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    return (
+        ano +
+        "-" +
+        mes +
+        "-" +
+        dia
+    );
+
+}
+/* =================================================
+   DATAS - BRASIL / SÃO PAULO
+================================================= */
+
+function dataHojeSaoPaulo() {
+
+    const agora = new Date();
+
+    const partes = new Intl.DateTimeFormat(
+        "en-CA",
+        {
+            timeZone: "America/Sao_Paulo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }
+    ).formatToParts(agora);
+
+    const ano =
+        partes.find(p => p.type === "year").value;
+
+    const mes =
+        partes.find(p => p.type === "month").value;
+
+    const dia =
+        partes.find(p => p.type === "day").value;
+
+    return new Date(
+        Number(ano),
+        Number(mes) - 1,
+        Number(dia),
+        12,
+        0,
+        0
+    );
+
+}
+
+
+/* =================================================
+   DATAS
+================================================= */
+
+function formatarData(data) {
+
+    if (!data) {
+        return "";
+    }
+
+    const ano =
+        data.getFullYear();
+
+    const mes =
+        String(
+            data.getMonth() + 1
+        ).padStart(2, "0");
+
+    const dia =
+        String(
+            data.getDate()
+        ).padStart(2, "0");
+
+    return (
+        ano +
+        "-" +
+        mes +
+        "-" +
+        dia
+    );
+}
+
+
+/* =================================================
+   DATA HOJE - SÃO PAULO
+================================================= */
+
+function dataHojeSaoPaulo() {
+
+    const agora =
+        new Date();
+
+    const partes =
+        new Intl.DateTimeFormat(
+            "en-CA",
+            {
+                timeZone: "America/Sao_Paulo",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }
+        ).formatToParts(agora);
+
+    const ano =
+        partes.find(
+            p => p.type === "year"
+        ).value;
+
+    const mes =
+        partes.find(
+            p => p.type === "month"
+        ).value;
+
+    const dia =
+        partes.find(
+            p => p.type === "day"
+        ).value;
+
+    return new Date(
+        Number(ano),
+        Number(mes) - 1,
+        Number(dia),
+        12,
+        0,
+        0
+    );
+}
+
+
+/* =================================================
+   CONVERTER DATA PARA INPUT
+================================================= */
+
+function converterDataInput(valor) {
+
+    if (!valor) {
+        return "";
+    }
+
+    const texto =
+        String(valor).trim();
+
+    // Já está no formato yyyy-MM-dd
+    if (
+        /^\d{4}-\d{2}-\d{2}$/.test(texto)
+    ) {
+        return texto;
+    }
+
+    const data =
+        converterDataDate(valor);
+
+    return data
+        ? formatarData(data)
+        : "";
+}
+
+
+/* =================================================
+   CONVERTER DATA
+================================================= */
+
+function converterDataDate(valor) {
+
+    if (!valor) {
+        return null;
+    }
+
+    const texto =
+        String(valor).trim();
+
+
+    // ==========================================
+    // yyyy-MM-dd
+    // ==========================================
+
+    if (
+        /^\d{4}-\d{2}-\d{2}$/.test(texto)
+    ) {
+
+        const partes =
+            texto.split("-");
+
+        return new Date(
+            Number(partes[0]),
+            Number(partes[1]) - 1,
+            Number(partes[2]),
+            12,
+            0,
+            0
+        );
+    }
+
+
+    // ==========================================
+    // dd/MM/yyyy
+    // ==========================================
+
+    if (
+        /^\d{2}\/\d{2}\/\d{4}$/.test(texto)
+    ) {
+
+        const partes =
+            texto.split("/");
+
+        return new Date(
+            Number(partes[2]),
+            Number(partes[1]) - 1,
+            Number(partes[0]),
+            12,
+            0,
+            0
+        );
+    }
+
+
+    // ==========================================
+    // OUTROS FORMATOS
+    // ==========================================
+
+    const data =
+        new Date(valor);
+
+    if (
+        isNaN(data.getTime())
+    ) {
+        return null;
+    }
+
+    return data;
+}
+/* =================================================
+   PERÍODO
+================================================= */
+
+function dataDentroDoPeriodo(
+    data,
+    inicio,
+    fim
+) {
+
+    const d =
+        converterDataDate(
+            data
+        );
+
+
+    const i =
+        converterDataDate(
+            inicio
+        );
+
+
+    const f =
+        converterDataDate(
+            fim
+        );
+
+
+    if (
+        !d ||
+        !i ||
+        !f
+    ) {
+
+        return false;
+
+    }
+
+
+    return (
+        inicioDoDia(d) <= fimDoDia(f) &&
+        fimDoDia(d) >= inicioDoDia(i)
+    );
+
+}
+
+
+function inicioDoDia(
+    data
+) {
+
+    const d =
+        new Date(data);
+
+
+    d.setHours(
+        0,
+        0,
+        0,
+        0
+    );
+
+
+    return d;
+
+}
+
+
+function fimDoDia(
+    data
+) {
+
+    const d =
+        new Date(data);
+
+
+    d.setHours(
+        23,
+        59,
+        59,
+        999
+    );
+
+
+    return d;
+
+}
+
+
+/* =================================================
+   RESPONSÁVEIS TEXTO
+================================================= */
+
+function obterResponsaveisTexto(
+    valor
+) {
+
+    if (!valor) {
+        return "Sem responsável";
+    }
+
+
+    return String(
+        valor
+    );
+
+}
+
+
+/* =================================================
+   NORMALIZAR TEXTO
+================================================= */
+
+function normalizarTexto(
+    texto
+) {
+
+    return String(
+        texto || ""
+    )
+    .trim()
+    .toLowerCase();
+
+}
+
+
+/* =================================================
+   ESCAPE HTML
+================================================= */
+
+function escapeHtml(
+    texto
+) {
+
+    return String(
+        texto || ""
+    )
+    .replace(
+        /&/g,
+        "&amp;"
+    )
+    .replace(
+        /</g,
+        "&lt;"
+    )
+    .replace(
+        />/g,
+        "&gt;"
+    )
+    .replace(
+        /"/g,
+        "&quot;"
+    )
+    .replace(
+        /'/g,
+        "&#039;"
+    );
+
+}
+
+
+/* =================================================
+   LOADING
+================================================= */
+
+function mostrarLoading(
+    mostrar
+) {
+
+    document
+        .getElementById(
+            "loading"
+        )
+        .classList.toggle(
+            "ativo",
+            mostrar
+        );
+
+}
+
+</script>
+
+</body>
+</html>
