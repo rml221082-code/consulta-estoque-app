@@ -1,0 +1,954 @@
+html
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Robô WhatsApp - Hidrauman</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f3f5;
+    color: #222;
+}
+
+/* =====================================================
+   TOPO
+===================================================== */
+
+.topo {
+    background: #121111;
+    color: white;
+    padding: 18px 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+.topo h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.topo span {
+    color: #bbb;
+    font-size: 13px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bolinha {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #999;
+}
+
+.bolinha.online {
+    background: #19b94b;
+    box-shadow: 0 0 8px rgba(25,185,75,.8);
+}
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+/* =====================================================
+   PESQUISA
+===================================================== */
+
+.pesquisa {
+    display: flex;
+    gap: 10px;
+}
+
+.pesquisa input {
+    flex: 1;
+
+    height: 48px;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    padding: 0 15px;
+
+    font-size: 16px;
+    outline: none;
+}
+
+.pesquisa input:focus {
+    border-color: #1b5500;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+
+    padding: 0 22px;
+
+    background: #1b5500;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #267500;
+}
+
+/* =====================================================
+   MENSAGEM
+===================================================== */
+
+.mensagem {
+    display: none;
+
+    margin-top: 15px;
+
+    padding: 14px;
+
+    border-radius: 8px;
+}
+
+.erro {
+    background: #ffe5e5;
+    color: #a00000;
+}
+
+.info {
+    background: #e9f4ff;
+    color: #07538a;
+}
+
+/* =====================================================
+   RESULTADO
+===================================================== */
+
+#resultado {
+    display: none;
+}
+
+.cliente {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.cliente-topo {
+    background: #1b5500;
+    color: white;
+
+    padding: 18px;
+}
+
+.cliente-topo h3 {
+    margin: 0 0 5px;
+    font-size: 21px;
+}
+
+.cliente-topo small {
+    opacity: .85;
+}
+
+.dados {
+    padding: 18px;
+}
+
+.linha {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+
+    gap: 10px;
+
+    padding: 11px 0;
+
+    border-bottom: 1px solid #eee;
+}
+
+.linha:last-child {
+    border-bottom: none;
+}
+
+.rotulo {
+    font-weight: bold;
+    color: #555;
+}
+
+.valor {
+    word-break: break-word;
+}
+
+/* =====================================================
+   MAPA
+===================================================== */
+
+.mapa {
+    display: inline-block;
+
+    margin-top: 18px;
+
+    background: #1b5500;
+    color: white;
+
+    text-decoration: none;
+
+    padding: 12px 18px;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+}
+
+.mapa:hover {
+    background: #267500;
+}
+
+/* =====================================================
+   WHATSAPP
+===================================================== */
+
+.whatsapp {
+    background: #f7f7f7;
+
+    border: 1px solid #ddd;
+
+    border-radius: 10px;
+
+    padding: 18px;
+}
+
+.mensagem-whatsapp {
+    background: #dcf8c6;
+
+    padding: 12px 15px;
+
+    border-radius: 10px;
+
+    margin-top: 10px;
+
+    line-height: 1.5;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 700px) {
+
+    .topo {
+        padding: 15px;
+    }
+
+    .topo h1 {
+        font-size: 19px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .pesquisa {
+        flex-direction: column;
+    }
+
+    .pesquisa .btn {
+        height: 46px;
+    }
+
+    .linha {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     TOPO
+===================================================== -->
+
+<header class="topo">
+
+    <div>
+
+        <h1>🤖 Robô Hidrauman</h1>
+
+        <span>
+            Consulta de clientes
+        </span>
+
+    </div>
+
+
+    <div class="status">
+
+        <div
+            id="bolinhaStatus"
+            class="bolinha">
+        </div>
+
+        <span id="textoStatus">
+            Aguardando
+        </span>
+
+    </div>
+
+</header>
+
+
+
+<div class="container">
+
+
+<!-- =====================================================
+     CONSULTA
+===================================================== -->
+
+<div class="card">
+
+    <h2>
+        🔎 Consultar cliente
+    </h2>
+
+
+    <div class="pesquisa">
+
+        <input
+            type="text"
+            id="campoBusca"
+            placeholder="Digite empresa, fantasia ou nome..."
+            autocomplete="off"
+        >
+
+
+        <button
+            class="btn"
+            onclick="consultarCliente()"
+        >
+            🔎 Pesquisar
+        </button>
+
+    </div>
+
+
+    <div
+        id="mensagemErro"
+        class="mensagem erro">
+    </div>
+
+
+    <div
+        id="mensagemInfo"
+        class="mensagem info">
+    </div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     RESULTADO
+===================================================== -->
+
+<div
+    class="card"
+    id="resultado"
+>
+
+    <h2>
+        📍 Dados do cliente
+    </h2>
+
+
+    <div class="cliente">
+
+
+        <div class="cliente-topo">
+
+            <h3 id="empresa">
+                —
+            </h3>
+
+            <small>
+
+                ID:
+                <strong id="idCliente">
+                    —
+                </strong>
+
+            </small>
+
+        </div>
+
+
+        <div class="dados">
+
+
+            <div class="linha">
+
+                <div class="rotulo">
+                    Empresa
+                </div>
+
+                <div
+                    class="valor"
+                    id="empresaDados">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="linha">
+
+                <div class="rotulo">
+                    Fantasia
+                </div>
+
+                <div
+                    class="valor"
+                    id="fantasia">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="linha">
+
+                <div class="rotulo">
+                    Nome
+                </div>
+
+                <div
+                    class="valor"
+                    id="nome">
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="linha">
+
+                <div class="rotulo">
+                    Telefone
+                </div>
+
+                <div
+                    class="valor"
+                    id="telefone">
+                    —
+                </div>
+
+            </div>
+
+
+            <a
+                id="linkMapa"
+                class="mapa"
+                href="#"
+                target="_blank"
+                style="display:none;"
+            >
+
+                📍 Abrir localização no Google Maps
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     COMO FUNCIONARÁ NO WHATSAPP
+===================================================== -->
+
+<div class="card">
+
+    <div class="whatsapp">
+
+        <h3>
+            📱 Futuro atendimento pelo WhatsApp
+        </h3>
+
+
+        <p>
+            Quando o WhatsApp estiver conectado,
+            o cliente poderá escrever:
+        </p>
+
+
+        <div class="mensagem-whatsapp">
+
+            <strong>Cliente:</strong><br>
+
+            endereço Raimundo
+
+        </div>
+
+
+        <p>
+            O robô vai identificar
+            <strong>Raimundo</strong>,
+            consultar a aba
+            <strong>ENDEREÇO</strong>
+            e responder.
+        </p>
+
+
+        <div class="mensagem-whatsapp">
+
+            <strong>🤖 Robô:</strong>
+
+            <br><br>
+
+            📍 <strong>RAIMUNDO SOLDA</strong>
+
+            <br>
+
+            ID: 1
+
+            <br>
+
+            Fantasia: RAIMUNDO
+
+            <br>
+
+            Nome: RAIMUNDO
+
+            <br>
+
+            Telefone: —
+
+            <br><br>
+
+            📍 Abrir localização no Google Maps
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<script src="config.js"></script>
+    <script>
+    const API_URL = window.CONFIG.API_URL;
+    
+
+
+
+/* ==========================================================
+   ELEMENTOS
+========================================================== */
+
+const campoBusca =
+    document.getElementById("campoBusca");
+
+const resultado =
+    document.getElementById("resultado");
+
+const mensagemErro =
+    document.getElementById("mensagemErro");
+
+const mensagemInfo =
+    document.getElementById("mensagemInfo");
+
+const bolinhaStatus =
+    document.getElementById("bolinhaStatus");
+
+const textoStatus =
+    document.getElementById("textoStatus");
+
+
+
+/* ==========================================================
+   ENTER
+========================================================== */
+
+campoBusca.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            consultarCliente();
+
+        }
+
+    }
+);
+
+
+
+/* ==========================================================
+   STATUS
+========================================================== */
+
+function status(texto, online = false) {
+
+    textoStatus.textContent = texto;
+
+    if (online) {
+
+        bolinhaStatus.classList.add("online");
+
+    } else {
+
+        bolinhaStatus.classList.remove("online");
+
+    }
+
+}
+
+
+
+/* ==========================================================
+   MENSAGENS
+========================================================== */
+
+function limparMensagens() {
+
+    mensagemErro.style.display = "none";
+
+    mensagemInfo.style.display = "none";
+
+    mensagemErro.textContent = "";
+
+    mensagemInfo.textContent = "";
+
+}
+
+
+
+/* ==========================================================
+   CONSULTAR
+========================================================== */
+
+async function consultarCliente() {
+
+    limparMensagens();
+
+    resultado.style.display = "none";
+
+
+    const busca =
+        campoBusca.value.trim();
+
+
+    if (!busca) {
+
+        mensagemErro.textContent =
+            "Digite o nome, empresa ou fantasia do cliente.";
+
+        mensagemErro.style.display =
+            "block";
+
+        campoBusca.focus();
+
+        return;
+
+    }
+
+
+    if (
+        !API_URL ||
+        API_URL === "COLE_AQUI_SUA_URL_DA_API"
+    ) {
+
+        mensagemErro.textContent =
+            "Configure primeiro a URL da API.";
+
+        mensagemErro.style.display =
+            "block";
+
+        return;
+
+    }
+
+
+    try {
+
+        status("Consultando...");
+
+
+        /*
+         * Primeiro buscamos todos os clientes
+         * da aba ENDEREÇO.
+         */
+
+        const url =
+            API_URL +
+            "?action=listarfornecedor";
+
+
+        const resposta =
+            await fetch(url);
+
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                "Erro HTTP " +
+                resposta.status
+            );
+
+        }
+
+
+        const lista =
+            await resposta.json();
+
+
+        /*
+         * Normaliza texto:
+         * remove acentos e coloca em maiúsculo.
+         */
+
+        const normalizar = texto => {
+
+            return String(texto || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toUpperCase()
+                .trim();
+
+        };
+
+
+        const termo =
+            normalizar(busca);
+
+
+        /*
+         * Procura em:
+         *
+         * EMPRESA
+         * FANTASIA
+         * NOME
+         */
+
+        const encontrados =
+            lista.filter(cliente => {
+
+                return (
+
+                    normalizar(cliente.empresa)
+                        .includes(termo)
+
+                    ||
+
+                    normalizar(cliente.fantasia)
+                        .includes(termo)
+
+                    ||
+
+                    normalizar(cliente.nome)
+                        .includes(termo)
+
+                );
+
+            });
+
+
+        /*
+         * Nenhum cliente.
+         */
+
+        if (encontrados.length === 0) {
+
+            mensagemErro.textContent =
+                "Nenhum cliente encontrado para: " +
+                busca;
+
+            mensagemErro.style.display =
+                "block";
+
+            status("Não encontrado");
+
+            return;
+
+        }
+
+
+        /*
+         * Se houver vários resultados,
+         * mostramos o primeiro por enquanto.
+         */
+
+        const cliente =
+            encontrados[0];
+
+
+        mostrarCliente(cliente);
+
+
+        status("Conectado", true);
+
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao consultar:",
+            erro
+        );
+
+
+        mensagemErro.textContent =
+            "Erro ao conectar com a API: " +
+            erro.message;
+
+
+        mensagemErro.style.display =
+            "block";
+
+
+        status("Erro na API");
+
+    }
+
+}
+
+
+
+/* ==========================================================
+   MOSTRAR CLIENTE
+========================================================== */
+
+function mostrarCliente(cliente) {
+
+    resultado.style.display =
+        "block";
+
+
+    document.getElementById(
+        "empresa"
+    ).textContent =
+        cliente.empresa || "Cliente";
+
+
+    document.getElementById(
+        "idCliente"
+    ).textContent =
+        cliente.id || "—";
+
+
+    document.getElementById(
+        "empresaDados"
+    ).textContent =
+        cliente.empresa || "—";
+
+
+    document.getElementById(
+        "fantasia"
+    ).textContent =
+        cliente.fantasia || "—";
+
+
+    document.getElementById(
+        "nome"
+    ).textContent =
+        cliente.nome || "—";
+
+
+    document.getElementById(
+        "telefone"
+    ).textContent =
+        cliente.tel || "—";
+
+
+    const mapa =
+        document.getElementById(
+            "linkMapa"
+        );
+
+
+    if (cliente.mapa) {
+
+        mapa.href =
+            cliente.mapa;
+
+        mapa.style.display =
+            "inline-block";
+
+    } else {
+
+        mapa.href = "#";
+
+        mapa.style.display =
+            "none";
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>
+
