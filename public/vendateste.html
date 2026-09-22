@@ -1,231 +1,742 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Lembretes - Vencimentos do Dia</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
-      padding: 20px;
-    }
-    .container {
-      max-width: 1100px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-    }
-    h1 { color: #1e40af; }
-    .info {
-      background: #fff7cc;
-      padding: 10px 15px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-    th, td {
-      padding: 10px;
-      text-align: left;
-      border-bottom: 1px solid #ddd;
-    }
-    th { background: #f0f2f5; }
-    .btn {
-      padding: 12px 24px;
-      font-size: 16px;
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      color: white;
-    }
-    .btn-enviar { background: #16a34a; }
-    .btn-enviar:hover { background: #15803d; }
-    .alerta {
-      padding: 15px;
-      margin: 15px 0;
-      border-radius: 6px;
-      display: none;
-    }
-    .sucesso { background: #e6f7ea; color: #166534; }
-    .erro { background: #ffe5e5; color: #b30000; }
-  </style>
+<meta charset="UTF-8"/>
+<title>Entrada de Notas</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+font-family:'Segoe UI',Arial,sans-serif;
+background:#f4f6f8;
+padding:20px
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:#fff;
+padding:25px;
+border-radius:10px;
+box-shadow:0 6px 18px rgba(0,0,0,.08)
+}
+
+h1{margin-bottom:20px}
+
+label{
+font-weight:600;
+margin-top:12px;
+display:block
+}
+
+input,select,textarea{
+width:100%;
+padding:8px 10px;
+margin-top:4px;
+border:1px solid #ccc;
+border-radius:6px
+}
+
+textarea{resize:vertical}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px
+}
+
+button{
+margin-top:20px;
+background:#0078d4;
+color:#fff;
+border:none;
+padding:12px 18px;
+border-radius:6px;
+cursor:pointer;
+font-size:15px;
+font-weight:600
+}
+
+button:hover{
+background:#005a9e
+}
+
+button:disabled{
+background:#999;
+cursor:not-allowed
+}
+
+.toggle-container{
+display:flex;
+align-items:center;
+gap:10px;
+margin-top:15px;
+}
+
+.toggle{
+position:relative;
+width:50px;
+height:26px;
+}
+
+.toggle input{
+opacity:0;
+width:0;
+height:0;
+}
+
+.slider{
+position:absolute;
+cursor:pointer;
+top:0;
+left:0;
+right:0;
+bottom:0;
+background:#ccc;
+transition:.3s;
+border-radius:30px;
+}
+
+.slider:before{
+position:absolute;
+content:"";
+height:20px;
+width:20px;
+left:3px;
+bottom:3px;
+background:white;
+transition:.3s;
+border-radius:50%;
+box-shadow:0 2px 5px rgba(0,0,0,.3);
+}
+
+.toggle input:checked + .slider{
+background:#ff3b3b;
+}
+
+.toggle input:checked + .slider:before{
+transform:translateX(24px);
+}
+
+.toggle-text{
+font-weight:600;
+font-size:14px;
+}
+/* Tela de processamento */
+.loading-overlay{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+.loading-overlay.show{
+  display: flex;
+}
+
+.spinner{
+  width: 60px;
+  height: 60px;
+  border: 6px solid #e0e0e0;
+  border-top: 6px solid #0078d4;
+  border-radius: 50%;
+  animation: girar 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+.loading-text{
+  font-size: 20px;
+  font-weight: bold;
+  color: #0078d4;
+}
+
+@keyframes girar{
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.data-com-dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.data-com-dia input {
+  flex: 1;
+}
+
+.dia-semana {
+  min-width: 110px;
+  font-weight: 600;
+  color: #1b5500;
+  white-space: nowrap;
+}
+</style>
 </head>
+
 <body>
+
 <div class="container">
-  <h1>📧 Lembretes de Vencimentos do Dia</h1>
-  <div class="info">
-    Este sistema verifica todas as parcelas que vencem <strong>hoje</strong> e envia por email.
+
+<h1>Entrada de Notas</h1>
+
+<form id="formNota">
+
+<label>Empresa</label>
+<select id="empresa" required>
+<option value="">Selecione</option>
+<option>HIDRAUMAN</option>
+<option>HIDRAUFLEX</option>
+</select>
+
+<div class="row">
+
+<div>
+  <label>Data de Compra</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="dataCompra" required>
+    <span id="dia-dataCompra" class="dia-semana"></span>
   </div>
+</div>
 
-  <button class="btn btn-enviar" onclick="verificarEEnviar()">
-    📤 Verificar e Enviar Lembrete do Dia
-  </button>
+<div>
+<label>Nº da Nota</label>
+<input type="text" id="numeroNota" required inputmode="numeric">
+</div>
 
-  <div id="alerta" class="alerta"></div>
+</div>
 
-  <h2>Parcelas de hoje:</h2>
-  <table id="tabela">
-    <thead>
-      <tr>
-        <th>Empresa</th>
-        <th>Nota</th>
-        <th>Fornecedor</th>
-        <th>Parcela</th>
-        <th>Valor</th>
-        <th>Vencimento</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+<label>Fornecedor</label>
+<input type="text" id="fornecedor"required>
+
+<div class="row">
+
+<div>
+<label>Valor Total</label>
+<input type="text" id="valorTotal"required>
+<label>Valor Frete</label>
+<input type="text" id="valorFrete">
+</div>
+
+<div>
+<label>Quantidade de Parcelas</label>
+<input type="number" id="qtdParcelas" min="1" max="10">
+</div>
+
+</div>
+
+<div class="row">
+
+<div>
+<label>Valor Parcela 1</label>
+<input type="text" id="valorParcela1">
+</div>
+
+<div>
+  <label>Vencimento 1</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento1">
+    <span id="dia-vencimento1" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 2</label>
+<input type="text" id="valorParcela2">
+</div>
+
+<div>
+<label>Vencimento 2</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento2">
+    <span id="dia-vencimento2" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 3</label>
+<input type="text" id="valorParcela3">
+</div>
+
+<div>
+  <label>Vencimento 3</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento3">
+    <span id="dia-vencimento3" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 4</label>
+<input type="text" id="valorParcela4">
+</div>
+
+<div>
+<label>Vencimento 4</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento4">
+    <span id="dia-vencimento4" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 5</label>
+<input type="text" id="valorParcela5">
+</div>
+
+<div>
+<label>Vencimento 5</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento5">
+    <span id="dia-vencimento5" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 6</label>
+<input type="text" id="valorParcela6">
+</div>
+
+<div>
+  <label>Vencimento 6</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento6">
+    <span id="dia-vencimento6" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 7</label>
+<input type="text" id="valorParcela7">
+</div>
+
+<div>
+<label>Vencimento 7</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento7">
+    <span id="dia-vencimento7" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 8</label>
+<input type="text" id="valorParcela8">
+</div>
+
+<div>
+<label>Vencimento 8</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento8">
+    <span id="dia-vencimento8" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 9</label>
+<input type="text" id="valorParcela9">
+</div>
+
+<div>
+<label>Vencimento 9</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento9">
+    <span id="dia-vencimento9" class="dia-semana"></span>
+  </div>
+</div>
+
+<div>
+<label>Valor Parcela 10</label>
+<input type="text" id="valorParcela10">
+</div>
+
+<div>
+<label>Vencimento 10</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento10">
+    <span id="dia-vencimento10" class="dia-semana"></span>
+  </div>
+</div>
+
+</div>
+
+<label>Quem solicitou</label>
+
+<select id="solicitante">
+
+<option value="">Selecione</option>
+<option>Altair</option>
+<option>Daniel</option>
+<option>Duarte</option>
+<option>Guilherme</option>
+<option>Josué</option>
+<option>Juliana</option>
+<option>Júlio</option>
+<option>Mayara</option>
+<option>Robson</option>
+<option>Samuel</option>
+
+</select>
+
+<div class="toggle-container">
+<label class="toggle">
+<input type="checkbox" id="emergencial">
+<span class="slider"></span>
+</label>
+<span class="toggle-text">Emergencial</span>
+</div>
+
+<label>Observações</label>
+
+<textarea id="obs" rows="3"></textarea>
+
+<label>Nota Fiscal (PDF)</label>
+<input type="file" id="pdf" accept="application/pdf">
+
+<button id="btnSalvar" type="submit">Salvar Nota</button>
+
+</form>
+
 </div>
 
 <script src="config.js"></script>
-<script>
-const API_URL = window.CONFIG.API_URL;
+    <script>
+    const API_URL = window.CONFIG.API_URL;
+    </script>
+                <script>
+const campoNota = document.getElementById("numeroNota");
 
-function hoje() {
-  const h = new Date();
-  return new Date(h.getFullYear(), h.getMonth(), h.getDate());
-}
-
-function adicionarDias(data, dias) {
-  const resultado = new Date(data);
-  resultado.setDate(resultado.getDate() + dias);
-  return resultado;
-}
-
-function converterDataBR(data) {
-  if (!data) return null;
-  if (data instanceof Date) return new Date(data.getFullYear(), data.getMonth(), data.getDate());
-  
-  if (typeof data === "string") {
-    data = data.trim();
-    if (data.includes("/")) {
-      const [dia, mes, ano] = data.split("/");
-      return new Date(Number(ano), Number(mes)-1, Number(dia));
-    }
-    if (data.includes("-")) {
-      const [ano, mes, dia] = data.split("-");
-      return new Date(Number(ano), Number(mes)-1, Number(dia));
-    }
+// 🔒 BLOQUEIA DIGITAÇÃO
+campoNota.addEventListener("keypress", (e) => {
+  if (!/[0-9]/.test(e.key)) {
+    e.preventDefault();
   }
-  return null;
-}
+});
 
-async function verificarEEnviar() {
-  const alerta = document.getElementById("alerta");
-  alerta.style.display = "none";
+// 🔒 BLOQUEIA COLAR ERRADO
+campoNota.addEventListener("paste", (e) => {
+  const texto = (e.clipboardData || window.clipboardData).getData("text");
 
-  try {
-    const res = await fetch(API_URL + "?action=listarnotasfiscais");
-    const json = await res.json();
-    const dados = json.rows || [];
-
-    console.log("Total de notas carregadas:", dados.length); // Para debug
-
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-
-    
-
-    let parcelasProximas = [];
-
-    dados.forEach(n => {
-      // Aceita ATIVO ou CANCELADO (para debug)
-      // if (n.status !== "ATIVO") return;   // ← Comentei temporariamente
-
-      for (let i = 1; i <= 10; i++) {
-        const statusPagamento = String(n["pagamento" + i] || "").trim().toUpperCase();
-        if (statusPagamento === "PAGO") continue;
-
-        let vencStr = n["vencimento" + i];
-        if (!vencStr) continue;
-
-        // Converter data (suporta vários formatos)
-        let dataVenc = null;
-        if (vencStr instanceof Date || typeof vencStr === "string") {
-          dataVenc = new Date(vencStr);
-        }
-
-        if (!dataVenc || isNaN(dataVenc.getTime())) continue;
-
-        dataVenc.setHours(0, 0, 0, 0);
-
-        const amanha = new Date(hoje);
-amanha.setDate(amanha.getDate() + 1);
-
-if (dataVenc.getTime() === amanha.getTime()) {
-          parcelasProximas.push({
-            empresa: n.empresa || "",
-            nota: n.numeroNota || "",
-            fornecedor: n.fornecedor || "",
-            parcela: i,
-            valor: Number(n["valorParcela" + i] || 0),
-            vencimento: vencStr,
-            dataObj: dataVenc
-          });
-        }
-      }
-    });
-
-    // Ordena por data
-    parcelasProximas.sort((a, b) => a.dataObj - b.dataObj);
-
-    // Preenche tabela
-    const tbody = document.querySelector("#tabela tbody");
-    tbody.innerHTML = "";
-
-    if (parcelasProximas.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">
-        Nenhuma parcela vence hoje.
-      </td></tr>`;
-      mostrarAlerta("Nenhuma parcela vence hoje.", "sucesso");
-      return;
-    }
-
-    parcelasProximas.forEach(p => {
-      const dataFormat = p.dataObj.toLocaleDateString('pt-BR');
-      tbody.innerHTML += `
-        <tr>
-          <td>${p.empresa}</td>
-          <td>${p.nota}</td>
-          <td>${p.fornecedor}</td>
-          <td>${p.parcela}</td>
-          <td>R$ ${p.valor.toFixed(2)}</td>
-          <td>${dataFormat}</td>
-        </tr>`;
-    });
-
-    // Envia email
-    const sendRes = await fetch(API_URL + "?action=enviarlembretedia");
-
-
-    const sendJson = await sendRes.json();
-
-    if (sendJson.success) {
-      mostrarAlerta(`✅ Lembrete enviado! ${parcelasProximas.length} parcela(s) encontradas.`, "sucesso");
-    } else {
-      mostrarAlerta("Email enviado, mas com erro: " + (sendJson.erro || ""), "erro");
-    }
-
-  } catch (err) {
-    console.error(err);
-    mostrarAlerta("Erro ao carregar dados: " + err.message, "erro");
+  if (!/^\d+$/.test(texto)) {
+    e.preventDefault();
   }
+});
+
+// 🔒 LIMPEZA FINAL (garantia)
+campoNota.addEventListener("input", () => {
+  campoNota.value = campoNota.value.replace(/\D/g, "");
+});
+function moedaParaNumero(v){
+return Number(v.replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,''))
 }
 
-function mostrarAlerta(msg, tipo) {
-  const alerta = document.getElementById("alerta");
-  alerta.textContent = msg;
-  alerta.className = `alerta ${tipo}`;
-  alerta.style.display = "block";
-  setTimeout(() => alerta.style.display = "none", 8000);
+function formatarMoeda(campo){
+
+campo.addEventListener("input",()=>{
+
+let v=campo.value.replace(/\D/g,'')
+
+v=(v/100).toFixed(2)+''
+
+v=v.replace(".",",")
+
+v=v.replace(/\B(?=(\d{3})+(?!\d))/g,".")
+
+campo.value="R$ "+v
+
+})
+
 }
+async function verificarDuplicata(){
+
+try{
+
+const res = await fetch(API_URL,{
+  method:'POST',
+  body:new URLSearchParams({
+    action:'listarnotasfiscais'
+  })
+});
+
+const r = await res.json();
+
+if(!r.rows) return false;
+
+const nota = numeroNota.value.trim();
+const fornecedorTxt = fornecedor.value.trim().toUpperCase();
+
+return r.rows.some(n =>
+  String(n.numeroNota).trim() === nota &&
+  String(n.fornecedor).trim().toUpperCase() === fornecedorTxt
+);
+
+}catch(err){
+console.error("Erro duplicata:", err);
+return false;
+}
+
+}
+function mostrarDiaSemana(campoId) {
+
+  const campo = document.getElementById(campoId);
+  const resultado = document.getElementById("dia-" + campoId);
+
+  if (!campo || !resultado) return;
+
+  if (!campo.value) {
+    resultado.textContent = "";
+    return;
+  }
+
+  const partes = campo.value.split("-");
+
+  const data = new Date(
+    Number(partes[0]),
+    Number(partes[1]) - 1,
+    Number(partes[2])
+  );
+
+  const dias = [
+    "Domingo",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado"
+  ];
+
+  resultado.textContent = dias[data.getDay()];
+}
+// ==================================================
+// MOSTRAR DIA DA SEMANA NAS DATAS
+// ==================================================
+
+document.getElementById("dataCompra").addEventListener("change", function() {
+  mostrarDiaSemana("dataCompra");
+});
+
+for (let i = 1; i <= 10; i++) {
+
+  const campo = document.getElementById("vencimento" + i);
+
+  if (campo) {
+    campo.addEventListener("change", function() {
+      mostrarDiaSemana("vencimento" + i);
+    });
+  }
+
+}
+function normalizarData(data) {
+  if (!data) return "";
+
+  // se for formato ISO (com T)
+  if (data.includes("T")) {
+    const d = new Date(data);
+
+    return d.toLocaleDateString("pt-BR", {
+      timeZone: "America/Sao_Paulo"
+    }).split("/").reverse().join("-");
+  }
+
+  // remove hora se vier com espaço
+  data = data.split(" ")[0];
+
+  // formato yyyy-mm-dd
+  if (data.includes("-")) {
+    return data;
+  }
+
+  // formato dd/mm/yyyy
+  if (data.includes("/")) {
+    const [dia, mes, ano] = data.split("/");
+    return `${ano}-${mes.padStart(2,'0')}-${dia.padStart(2,'0')}`;
+  }
+
+  return data;
+}
+function calcularParcelas(){
+
+const total=moedaParaNumero(valorTotal.value)
+const qtd=parseInt(qtdParcelas.value)
+
+if(!total||!qtd)return
+
+const valor=total/qtd
+
+for(let i=1;i<=10;i++){
+
+const campo=document.getElementById("valorParcela"+i)
+
+if(i<=qtd){
+
+campo.value=new Intl.NumberFormat('pt-BR',{
+style:'currency',
+currency:'BRL'
+}).format(valor)
+
+}else{
+campo.value=""
+}
+
+}
+
+}
+
+formatarMoeda(valorTotal)
+formatarMoeda(valorFrete)
+for(let i=1;i<=10;i++){
+formatarMoeda(document.getElementById("valorParcela"+i))
+}
+
+valorTotal.addEventListener("blur",calcularParcelas)
+
+qtdParcelas.addEventListener("blur", () => {
+
+  if(!qtdParcelas.value || Number(qtdParcelas.value) < 1){
+    qtdParcelas.value = 1;
+  }
+
+  calcularParcelas();
+
+});
+document.getElementById('formNota').addEventListener('submit',async e=>{
+
+e.preventDefault()
+
+// 🔎 VERIFICA DUPLICATA
+if(await verificarDuplicata()){
+  alert("⚠️ Essa nota já foi cadastrada para esse fornecedor!");
+  return;
+}
+
+const btn=document.getElementById("btnSalvar")
+
+btn.disabled=true
+btn.innerText="Salvando..."
+
+document.getElementById("loadingOverlay").classList.add("show");
+
+const file=document.getElementById('pdf').files[0]
+
+let arquivo=null
+
+if(file){
+
+const base64=await toBase64(file)
+
+arquivo=JSON.stringify({
+nome:file.name,
+tipo:file.type,
+dados:base64
+})
+
+}
+
+const form=new FormData()
+
+form.append('action','salvarNotaFiscal')
+form.append('empresa',empresa.value)
+function corrigirDataBrasil(data){
+  if(!data) return "";
+
+  // força meio-dia pra não voltar o dia
+  return data + "T12:00:00";
+}
+
+form.append('dataCompra', corrigirDataBrasil(dataCompra.value))
+form.append('numeroNota',numeroNota.value)
+form.append('fornecedor',fornecedor.value)
+form.append('valorTotal',moedaParaNumero(valorTotal.value))
+form.append('valorFrete', moedaParaNumero(valorFrete.value || "0"))
+form.append('qtdParcelas',qtdParcelas.value)
+
+for(let i=1;i<=10;i++){
+
+form.append('valorParcela'+i,moedaParaNumero(document.getElementById('valorParcela'+i).value))
+form.append(
+  'vencimento'+i,
+  corrigirDataBrasil(document.getElementById('vencimento'+i).value)
+) 
+
+}
+
+form.append('solicitante',solicitante.value)
+form.append('emergencial',emergencial.checked?'SIM':'NAO')
+form.append('obs',obs.value)
+
+if(arquivo){
+form.append('arquivo',arquivo)
+}
+
+try{
+
+const res=await fetch(API_URL,{
+method:'POST',
+body:form
+})
+
+const r=await res.json()
+
+if(r.success){
+
+alert('Nota salva com sucesso')
+e.target.reset()
+
+}else{
+
+alert('Erro: '+r.erro)
+
+}
+
+}catch(err){
+
+alert("Erro ao enviar")
+
+}
+document.getElementById("loadingOverlay").classList.remove("show");
+btn.disabled=false
+btn.innerText="Salvar Nota"
+
+})
+
+function toBase64(file){
+
+return new Promise(res=>{
+
+const r=new FileReader()
+
+r.onload=e=>res(e.target.result.split(',')[1])
+
+r.readAsDataURL(file)
+
+})
+
+}
+
 </script>
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Processando...</div>
+</div>
 </body>
+
 </html>

@@ -163,6 +163,22 @@ font-size:14px;
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+.data-com-dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.data-com-dia input {
+  flex: 1;
+}
+
+.dia-semana {
+  min-width: 110px;
+  font-weight: 600;
+  color: #1b5500;
+  white-space: nowrap;
+}
 </style>
 </head>
 
@@ -184,8 +200,12 @@ font-size:14px;
 <div class="row">
 
 <div>
-<label>Data de Compra</label>
-<input type="date" id="dataCompra" required>
+  <label>Data de Compra</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="dataCompra" required>
+    <span id="dia-dataCompra" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -222,8 +242,12 @@ font-size:14px;
 </div>
 
 <div>
-<label>Vencimento 1</label>
-<input type="date" id="vencimento1">
+  <label>Vencimento 1</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento1">
+    <span id="dia-vencimento1" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -233,7 +257,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 2</label>
-<input type="date" id="vencimento2">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento2">
+    <span id="dia-vencimento2" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -242,8 +270,12 @@ font-size:14px;
 </div>
 
 <div>
-<label>Vencimento 3</label>
-<input type="date" id="vencimento3">
+  <label>Vencimento 3</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento3">
+    <span id="dia-vencimento3" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -253,7 +285,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 4</label>
-<input type="date" id="vencimento4">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento4">
+    <span id="dia-vencimento4" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -263,7 +299,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 5</label>
-<input type="date" id="vencimento5">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento5">
+    <span id="dia-vencimento5" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -272,8 +312,12 @@ font-size:14px;
 </div>
 
 <div>
-<label>Vencimento 6</label>
-<input type="date" id="vencimento6">
+  <label>Vencimento 6</label>
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento6">
+    <span id="dia-vencimento6" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -283,7 +327,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 7</label>
-<input type="date" id="vencimento7">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento7">
+    <span id="dia-vencimento7" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -293,7 +341,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 8</label>
-<input type="date" id="vencimento8">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento8">
+    <span id="dia-vencimento8" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -303,7 +355,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 9</label>
-<input type="date" id="vencimento9">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento9">
+    <span id="dia-vencimento9" class="dia-semana"></span>
+  </div>
 </div>
 
 <div>
@@ -313,7 +369,11 @@ font-size:14px;
 
 <div>
 <label>Vencimento 10</label>
-<input type="date" id="vencimento10">
+
+  <div class="data-com-dia">
+    <input type="date" id="vencimento10">
+    <span id="dia-vencimento10" class="dia-semana"></span>
+  </div>
 </div>
 
 </div>
@@ -434,7 +494,57 @@ return false;
 }
 
 }
+function mostrarDiaSemana(campoId) {
 
+  const campo = document.getElementById(campoId);
+  const resultado = document.getElementById("dia-" + campoId);
+
+  if (!campo || !resultado) return;
+
+  if (!campo.value) {
+    resultado.textContent = "";
+    return;
+  }
+
+  const partes = campo.value.split("-");
+
+  const data = new Date(
+    Number(partes[0]),
+    Number(partes[1]) - 1,
+    Number(partes[2])
+  );
+
+  const dias = [
+    "Domingo",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado"
+  ];
+
+  resultado.textContent = dias[data.getDay()];
+}
+// ==================================================
+// MOSTRAR DIA DA SEMANA NAS DATAS
+// ==================================================
+
+document.getElementById("dataCompra").addEventListener("change", function() {
+  mostrarDiaSemana("dataCompra");
+});
+
+for (let i = 1; i <= 10; i++) {
+
+  const campo = document.getElementById("vencimento" + i);
+
+  if (campo) {
+    campo.addEventListener("change", function() {
+      mostrarDiaSemana("vencimento" + i);
+    });
+  }
+
+}
 function normalizarData(data) {
   if (!data) return "";
 
@@ -588,8 +698,20 @@ const r=await res.json()
 
 if(r.success){
 
-alert('Nota salva com sucesso')
-e.target.reset()
+  alert('Nota salva com sucesso')
+
+  e.target.reset()
+
+  // Limpa os dias da semana
+  document.getElementById("dia-dataCompra").textContent = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const dia = document.getElementById("dia-vencimento" + i);
+
+    if (dia) {
+      dia.textContent = "";
+    }
+  }
 
 }else{
 
