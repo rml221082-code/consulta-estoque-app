@@ -1568,6 +1568,8 @@ ${nf ? `<div class="linha"><strong>NF:</strong> <span>${nf}</span></div>` : ''}
                         <p><b>Quantidade:</b> ${p.QUANTIDADE || '0'}</p>
                         <p><b>Caixa:</b> ${p.CAIXA || ''}</p>
                         <p><b>Valor:</b> ${dinheiro(p.VALOR_VENDA)}</p>
+                        <p><b>Ult. Data:</b> ${p.ULTIMA_DATA || '—'}</p>
+
 
 
                     </div>
@@ -3126,6 +3128,7 @@ html, body {
     }, 2000);
 }
 // ==================== IMPRIMIR TODAS AS ETIQUETAS ====================
+
 function imprimirTodasEtiquetas() {
     if (carrinho.length === 0) {
         mostrarAlerta("Carrinho vazio!");
@@ -3134,164 +3137,461 @@ function imprimirTodasEtiquetas() {
 
     let htmlCompleto = `
     <!DOCTYPE html>
-    <html><head><meta charset="UTF-8">
-    <title>Etiquetas de Estoque - HidrauMan</title>
-    <style>
-       @page {
-    size: 150mm 100mm;
-    margin: 0;
-}
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Etiquetas de Estoque - HidrauMan</title>
 
-html, body {
-    width: 150mm;
-    height: 100mm;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
+        <style>
 
-.etiqueta {
-    width: 150mm;
-    height: 100mm;
-    padding: 4mm;
-    box-sizing: border-box;
-    border: 1px solid #000;
-    page-break-after: always;
-    page-break-inside: avoid;
-    overflow: hidden;
-}
+        /* ==========================================
+           PAPEL 100 X 150 MM - VERTICAL
+           ========================================== */
 
-.header {
-    display: flex;
-    align-items: center;
-    border-bottom: 2px solid #000;
-    padding-bottom: 4px;
-    margin-bottom: 6px;
-}
+        @page {
+            size: 100mm 150mm portrait;
+            margin: 0;
+        }
 
-.logo {
-    width: 180px;
-    height: auto;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 6px;
-}
+        html,
+        body {
+            width: 100mm;
+            height: 150mm;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
 
-th,
-td {
-    border: 1px solid #000;
-    padding: 8px;
-    font-size: 18px;
-}
+        /* ==========================================
+           FOLHA COMPLETA
+           100mm largura x 150mm altura
+           ========================================== */
 
-.produto-cell {
-    min-height: 70px;
-    font-size: 22px;
-    font-weight: bold;
-    line-height: 1.3;
-}
+        .folha {
+            width: 100mm;
+            height: 150mm;
+            display: flex;
+            flex-direction: column;
+            page-break-after: always;
+            break-after: page;
+            overflow: hidden;
+        }
 
-.nf-row {
-    margin: 6px 0;
-}
+        /* ==========================================
+           CADA ETIQUETA
+           100mm largura x 50mm altura
+           ========================================== */
 
-.nf-input{
-    width:100%;
-    min-height:8mm;
-    padding:2mm;
-    font-size:18px;
-    border:1px solid #000;
-    resize:none;       /* impede redimensionamento manual */
-    overflow:hidden;   /* esconde a barra de rolagem */
-    box-sizing:border-box;
-    font-family:Arial, sans-serif;
-}
-}
+        .etiqueta {
+            width: 100mm;
+            height: 50mm;
+            min-height: 50mm;
+            max-height: 50mm;
 
-.barcode {
-    text-align: center;
-    margin-top: 6px;
-}
+            padding: 2mm 3mm;
 
-.barcode img {
-    width: 100%;
-    height: 100px;
-    object-fit: contain;
-}
+            border: 1px solid #000;
 
-/* Não imprimir o placeholder */
-@media print {
-    .nf-input::placeholder,
-    .nf-input::-webkit-input-placeholder,
-    .nf-input::-moz-placeholder,
-    .nf-input:-ms-input-placeholder {
-        color: transparent;
-    }
-}
-    </style>
-    </head><body>`;
+            overflow: hidden;
 
-    carrinho.forEach((p) => {
+            flex-shrink: 0;
+
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* ==========================================
+           CABEÇALHO
+           ========================================== */
+
+        .header {
+            display: flex;
+            align-items: center;
+
+            width: 100%;
+
+            border-bottom: 1px solid #000;
+
+            padding-bottom: 1mm;
+            margin-bottom: 1mm;
+
+            height: 10mm;
+        }
+
+        .logo {
+            width: 40mm;
+            max-width: 40mm;
+            max-height: 8mm;
+
+            object-fit: contain;
+        }
+
+        .empresa {
+            margin-left: 2mm;
+
+            font-size: 6px;
+
+            line-height: 1.1;
+        }
+
+        /* ==========================================
+           TABELA
+           ========================================== */
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            margin-bottom: 1mm;
+
+            table-layout: fixed;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+
+            padding: 1mm;
+
+            font-size: 8px;
+
+            line-height: 1.05;
+        }
+
+        th {
+            font-size: 8px;
+
+            padding: 0.8mm;
+        }
+
+        /* ==========================================
+           PRODUTO
+           ========================================== */
+
+        .produto-cell {
+            height: 9mm;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            line-height: 1.05;
+
+            overflow: hidden;
+
+            word-wrap: break-word;
+        }
+
+        .quantidade-cell {
+            width: 25%;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            text-align: center;
+        }
+
+        /* ==========================================
+           OBSERVAÇÃO
+           ========================================== */
+
+        .nf-row {
+            display: flex;
+
+            align-items: center;
+
+            width: 100%;
+
+            height: 7mm;
+        }
+
+        .nf-row strong {
+            font-size: 8px;
+
+            margin-right: 2mm;
+        }
+
+        .nf-input {
+            flex: 1;
+
+            width: 100%;
+
+            height: 6mm;
+
+            min-height: 6mm;
+            max-height: 6mm;
+
+            padding: 1mm;
+
+            font-size: 8px;
+
+            border: 1px solid #000;
+
+            resize: none;
+
+            overflow: hidden;
+
+            font-family: Arial, sans-serif;
+        }
+
+        /* ==========================================
+           IMPRESSÃO
+           ========================================== */
+
+        @media print {
+
+            @page {
+                size: 100mm 150mm portrait;
+                margin: 0;
+            }
+
+            html,
+            body {
+                width: 100mm;
+                height: 150mm;
+
+                margin: 0;
+                padding: 0;
+            }
+
+            .folha {
+                width: 100mm;
+                height: 150mm;
+
+                display: flex;
+                flex-direction: column;
+
+                page-break-after: always;
+                break-after: page;
+
+                overflow: hidden;
+            }
+
+            .etiqueta {
+                width: 100mm;
+                height: 50mm;
+
+                min-height: 50mm;
+                max-height: 50mm;
+
+                page-break-inside: avoid;
+                break-inside: avoid;
+
+                overflow: hidden;
+            }
+
+            .nf-input::placeholder {
+                color: transparent;
+            }
+        }
+
+        </style>
+    </head>
+
+    <body>
+    `;
+
+
+    // ==========================================
+    // CRIA UMA FOLHA A CADA 3 ETIQUETAS
+    // ==========================================
+
+    carrinho.forEach((p, index) => {
+
+        // Abre uma nova folha a cada 3 etiquetas
+        if (index % 3 === 0) {
+            htmlCompleto += `
+                <div class="folha">
+            `;
+        }
+
+
         const qtd = p.qtdVenda || 1;
-        let nome = (p.PRODUTO || "Produto").replace(/"/g, '&quot;');
-        let idProduto = String(p.ID_PRODUTO || "0").trim();
+
+
+        let nome = (p.PRODUTO || "Produto")
+            .replace(/"/g, '&quot;');
+
+
+        let idProduto = String(
+            p.ID_PRODUTO || "0"
+        ).trim();
+
 
         const idFormatado = idProduto.padStart(10, "0");
+
+
         let codigoBarra = "789" + idFormatado;
 
+
         htmlCompleto += `
+
         <div class="etiqueta">
+
+            <!-- CABEÇALHO -->
+
             <div class="header">
-    <img src="https://i.imgur.com/a1VnROU.png" class="logo" alt="HidrauMan">
-    <div style="margin-left:15px; font-size:15px; line-height:1.15;">
-        <strong>HIDRAUMAN SERV HIDRA E PNEU LTDA</strong><br>
-        R PASTOR ABILIO HONORIO PEDROMO 351<br>
-        13187-172 HORTOLANDIA<br>
-        Tel: (19) 22226220
-    </div>
-</div>
-            
+
+                <img
+                    src="https://i.imgur.com/a1VnROU.png"
+                    class="logo"
+                    alt="HidrauMan"
+                >
+
+                <div class="empresa">
+
+                    <strong>
+                        HIDRAUMAN SERV HIDRA E PNEU LTDA
+                    </strong><br>
+
+                    R PASTOR ABILIO HONORIO PEDROMO 351<br>
+
+                    13187-172 HORTOLANDIA<br>
+
+                    Tel: (19) 22226220
+
+                </div>
+
+            </div>
+
+
+            <!-- TABELA DO PRODUTO -->
+
             <table>
-                <tr><th colspan="2">DESCRIÇÃO PRODUTO</th></tr>
+
                 <tr>
-                    <td><strong>QUANTIDADE</strong></td>
-                    <td><strong>PRODUTO</strong></td>
+
+                    <th colspan="2">
+                        DESCRIÇÃO PRODUTO
+                    </th>
+
                 </tr>
+
+
                 <tr>
-                    <td contenteditable="true" style="width:25%;">${qtd}</td>
-                    <td contenteditable="true" class="produto-cell">${nome}</td>
+
+                    <td style="width:25%;">
+                        <strong>QUANTIDADE</strong>
+                    </td>
+
+                    <td>
+                        <strong>PRODUTO</strong>
+                    </td>
+
                 </tr>
+
+
+                <tr>
+
+                    <td class="quantidade-cell">
+                        ${qtd}
+                    </td>
+
+                    <td class="produto-cell">
+                        ${nome}
+                    </td>
+
+                </tr>
+
             </table>
-            
+
+
+            <!-- OBSERVAÇÃO -->
+
             <div class="nf-row">
-    <strong>Obs:</strong>
-    <textarea
-    class="nf-input"
-    placeholder=""
-    rows="1"
-    onfocus="this.dataset.ph=this.placeholder; this.placeholder='';"
-    onblur="if(this.value==='') this.placeholder=this.dataset.ph;"
-    oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px';">
-</textarea>
-</div>
-            
-            
-        </div>`;
+
+                <strong>
+                    Obs:
+                </strong>
+
+                <textarea
+                    class="nf-input"
+                    rows="1"
+                    onfocus="this.dataset.ph=this.placeholder; this.placeholder='';"
+                    onblur="if(this.value==='') this.placeholder=this.dataset.ph;"
+                    oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px';"
+                ></textarea>
+
+            </div>
+
+        </div>
+
+        `;
+
+
+        // ==========================================
+        // FECHA A FOLHA DEPOIS DE 3 ETIQUETAS
+        // ==========================================
+
+        if (
+            index % 3 === 2 ||
+            index === carrinho.length - 1
+        ) {
+
+            htmlCompleto += `
+                </div>
+            `;
+
+        }
+
     });
 
-    htmlCompleto += `</body></html>`;
+
+    htmlCompleto += `
+    </body>
+    </html>
+    `;
+
+
+    // ==========================================
+    // ABRE JANELA DE IMPRESSÃO
+    // ==========================================
 
     const printWindow = window.open('', '_blank');
-    printWindow.document.write(htmlCompleto);
+
+
+    if (!printWindow) {
+
+        mostrarAlerta(
+            "Não foi possível abrir a janela de impressão. Verifique o bloqueador de pop-ups."
+        );
+
+        return;
+    }
+
+
+    printWindow.document.open();
+
+
+    printWindow.document.write(
+        htmlCompleto
+    );
+
+
     printWindow.document.close();
+
+
+    // ==========================================
+    // IMPRIMIR
+    // ==========================================
+
     setTimeout(() => {
+
         printWindow.focus();
-        //printWindow.print();
-    }, 1200);
+
+        printWindow.print();
+
+    }, 1000);
+
 }
+
+
             </script>
 
             <div id="spinnerVenda" style="
