@@ -1568,7 +1568,7 @@ ${nf ? `<div class="linha"><strong>NF:</strong> <span>${nf}</span></div>` : ''}
                         <p><b>Quantidade:</b> ${p.QUANTIDADE || '0'}</p>
                         <p><b>Caixa:</b> ${p.CAIXA || ''}</p>
                         <p><b>Valor:</b> ${dinheiro(p.VALOR_VENDA)}</p>
-                        <p><b>Ult. Data:</b> ${p.ULTIMA_DATA || '—'}</p>
+                        <p><b>Última compra:</b> ${p.ULTIMA_COMPRA ? new Date(p.ULTIMA_COMPRA).toLocaleDateString('pt-BR') : '—'}</p>
 
 
 

@@ -129,6 +129,89 @@
     margin-top:10px;
   }
 
+
+  /* ===== MENU LATERAL - IGUAL AO VENDA.HTML ===== */
+  .header-left{
+    display:flex;
+    align-items:center;
+    gap:15px;
+  }
+
+  #btnMenu{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    white-space:nowrap;
+  }
+
+  #btnMenu:hover{background:#1d4ed8;}
+
+  #fundoMenu{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    z-index:9998;
+  }
+
+  #menuLateral{
+    position:fixed;
+    top:0;
+    left:-280px;
+    width:260px;
+    height:100%;
+    background:#0f172a;
+    transition:.3s;
+    z-index:10001;
+    box-shadow:4px 0 15px rgba(0,0,0,.3);
+    overflow-y:auto;
+  }
+
+  #menuLateral.aberto{left:0;}
+  #fundoMenu.aberto{display:block;}
+
+  .menuHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px;
+    color:white;
+    font-size:20px;
+    border-bottom:1px solid #334155;
+  }
+
+  .menuHeader button{
+    background:none;
+    border:none;
+    color:white;
+    cursor:pointer;
+    font-size:22px;
+  }
+
+  #menuLateral a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:16px 22px;
+    transition:.2s;
+  }
+
+  #menuLateral a:hover{
+    background:#2563eb;
+    padding-left:30px;
+  }
+
+  #menuLateral hr{
+    border:0;
+    border-top:1px solid #334155;
+    margin:8px 12px;
+  }
+
   /* ===== RESPONSIVO ===== */
   @media (max-width: 700px){
 
@@ -156,10 +239,44 @@
 
   <header>
     <div class="header-top">
-      <h2>Retirada</h2>
+      <div class="header-left">
+        <button id="btnMenu" type="button" onclick="abrirMenu()">☰ Menu</button>
+        <h2>Retirada</h2>
+      </div>
       <div id="userBox"></div>
     </div>
   </header>
+
+  <!-- Fundo escuro do menu -->
+  <div id="fundoMenu" onclick="fecharMenu()"></div>
+
+  <!-- Menu lateral igual ao venda.html -->
+  <nav id="menuLateral">
+    <div class="menuHeader">
+      <span>📋 Menu Principal</span>
+      <button type="button" onclick="fecharMenu()">✖</button>
+    </div>
+
+    <a href="index.html">🏠 Menu Principal</a>
+    <hr>
+
+    <a href="pedidosdecompras.html">🛒 Pedido de Compra</a>
+    <a href="retiradademercadoria.html">📥 Retirada de Mercadoria</a>
+    <a href="entrada.html">📦 Entrada de Mercadoria</a>
+    <a href="inventario.html">📋 Inventário</a>
+    <hr>
+
+    <a href="controlefiscal.html">🧾 Controle Fiscal</a>
+    <a href="entradanotas.html">🧾 Entrada de Notas</a>
+    <a href="relatoriofiscal.html">📊 Relatório Fiscal</a>
+    <hr>
+
+    <a href="endereco.html">📍 Endereços de Fornecedores</a>
+    <a href="controledeveiculo.html">🚚 Controle de Veículos</a>
+    <hr>
+
+    <a href="admin.html">⚙️ Administração</a>
+  </nav>
 
   <div class="container">
 
@@ -261,6 +378,17 @@
 criarUserBox(user);
 carregar();
   });
+
+  /* MENU LATERAL - MESMA FUNÇÃO DO VENDA.HTML */
+  function abrirMenu(){
+    document.getElementById("menuLateral").classList.add("aberto");
+    document.getElementById("fundoMenu").classList.add("aberto");
+  }
+
+  function fecharMenu(){
+    document.getElementById("menuLateral").classList.remove("aberto");
+    document.getElementById("fundoMenu").classList.remove("aberto");
+  }
 
   /* USER BOX */
   function criarUserBox(user){

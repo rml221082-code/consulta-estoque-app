@@ -429,6 +429,113 @@ td {
     border-top:1px solid #334155;
     margin:8px 15px;
 }
+[class^="status-"] {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-weight: bold;
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.status-pedido { background: #dbeafe; color: #1d4ed8; }
+.status-pendente { background: #fef3c7; color: #92400e; }
+.status-comprado { background: #dbeafe; color: #1e40af; }
+.status-recebido { background: #d1fae5; color: #065f46; }
+.status-separado { background: #ede9fe; color: #5b21b6; }
+.status-enviado { background: #dcfce7; color: #166534; }
+
+/* Centralizar o conteúdo da tabela de pedidos */
+#tabelaPedidos th,
+#tabelaPedidos td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Centralizar campos e botões */
+#tabelaPedidos td select,
+#tabelaPedidos td input,
+#tabelaPedidos td button {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Centralizar a área de observação */
+#tabelaPedidos .observacao-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#tabelaPedidos .observacao-editor textarea {
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#tabelaPedidos .observacao-editor button {
+    display: block;
+}
+
+/* Centralizar a seleção de status */
+#tabelaPedidos .status-editor {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+#tabelaPedidos .status-editor select,
+#tabelaPedidos .status-editor button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Centralizar somente a coluna Status */
+#tabelaPedidos th:nth-child(7),
+#tabelaPedidos td:nth-child(7) {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Centralizar o texto interno do status */
+#tabelaPedidos td:nth-child(7) span,
+#tabelaPedidos td:nth-child(7) div,
+#tabelaPedidos td:nth-child(7) strong,
+#tabelaPedidos td:nth-child(7) b {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* Botões de filtro de status */
+.filtro-status {
+    background: #eeeeee;
+    color: #333333;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+/* Status selecionado */
+.filtro-status.ativo {
+    background: #1b5500 !important;
+    color: #ffffff !important;
+    border: 2px solid #123800 !important;
+    box-shadow: 0 0 0 3px rgba(27, 85, 0, 0.20);
+    transform: scale(1.04);
+}
+
+/* Efeito ao passar o mouse */
+.filtro-status:hover {
+    filter: brightness(0.92);
+}
+
+</style>
 </style>
 </head>
 <body>
@@ -509,7 +616,7 @@ td {
 
         let usuarioLogado = null;
         let mostrarEntregues = false;
-        let filtroStatus = "PENDENTE"; // padrão
+        let filtroStatus = "TODOS"; // padrão
         let buscaTexto = "";
         let filtroData = "";
         let filtroEmergencial = false;
@@ -541,13 +648,11 @@ td {
         } else {
         usuarioLogado = doc.data();
 
-        const tipo = (usuarioLogado.tipo || "").toLowerCase();
+        const tipoUsuario = (usuarioLogado.tipo || "").toLowerCase();
 
-// ✅ variável GLOBAL (IMPORTANTE)
-window.podeEditar = (tipo === "admin" || tipo === "administrativo");
-// ✅ DEFINE PERMISSÃO GLOBAL
-window.podeEditar = (tipo === "admin" || tipo === "administrativo");
-
+window.podeEditar =
+  tipoUsuario === "admin" ||
+  tipoUsuario === "administrativo";
 // ❌ NÃO BLOQUEIA MAIS FUNCIONÁRIO
 // apenas deixa ele sem permissão de edição
     }
@@ -675,10 +780,35 @@ justify-content:center;
 ">
 
   <!-- STATUS -->
-  <button type="button" onclick="filtrarStatus('PENDENTE')" id="btnPendente">🟡 Pendente</button>
-  <button type="button" onclick="filtrarStatus('COMPRADO')" id="btnComprado">🔵 Comprado</button>
-  <button type="button" onclick="filtrarStatus('ENTREGUE')" id="btnEntregue">🟢 Entregue</button>
-  <button type="button" onclick="filtrarStatus('TODOS')" id="btnTodos">📋 Todos</button>
+
+<button class="filtro-status" data-status="PEDIDO">
+  📦 Pedido
+</button>
+
+<button class="filtro-status" data-status="PENDENTE">
+  🟡 Pendente
+</button>
+
+<button class="filtro-status" data-status="COMPRADO">
+  🛒 Comprado
+</button>
+
+<button class="filtro-status" data-status="RECEBIDO">
+  📥 Recebido
+</button>
+
+<button class="filtro-status" data-status="SEPARADO">
+  📋 Separado
+</button>
+
+<button class="filtro-status" data-status="ENVIADO">
+  🚚 Enviado
+</button>
+
+<button class="filtro-status" data-status="TODOS">
+  📋 Todos
+</button>
+
 
   <!-- BUSCA -->
   <input type="text" placeholder="🔍 Buscar..." oninput="buscarTexto(this.value)">
@@ -747,9 +877,11 @@ function preencherKitByPass(){
 
   form.pedido.value = "KIT BY PASS";
 }
-function filtrarStatus(status){
+function filtrarStatus(status) {
   filtroStatus = status;
+
   atualizarBotoes();
+
   renderTabela();
 }
 
@@ -771,19 +903,27 @@ function toggleEmergencial(){
 
   renderTabela();
 }
-function atualizarBotoes(){
 
-  const ids = ["btnPendente","btnComprado","btnEntregue","btnTodos"];
+function atualizarBotoes() {
 
-  ids.forEach(id => {
-    document.getElementById(id).style.background = "#ccc";
+  document.querySelectorAll(".filtro-status").forEach(botao => {
+
+    const statusBotao = botao.dataset.status;
+
+    if (statusBotao === filtroStatus) {
+
+      botao.classList.add("ativo");
+
+    } else {
+
+      botao.classList.remove("ativo");
+
+    }
+
   });
 
-  if(filtroStatus === "PENDENTE") document.getElementById("btnPendente").style.background = "#f1c40f";
-  if(filtroStatus === "COMPRADO") document.getElementById("btnComprado").style.background = "#3498db";
-  if(filtroStatus === "ENTREGUE") document.getElementById("btnEntregue").style.background = "#2ecc71";
-  if(filtroStatus === "TODOS") document.getElementById("btnTodos").style.background = "#1f6feb";
 }
+
 function logout(){
   localStorage.removeItem("usuarioLogado");
   window.location.href = "login.html";
@@ -821,93 +961,110 @@ function formatarDataISO(data){
 
 
 // ===== AÇÕES =====
-function comprar(linha){
-  fetch(API_URL,{
-    method:"POST",
-    body:new URLSearchParams({
-  action:"marcarcomprado",
-  linha:linha,
-  tipo: usuarioLogado?.tipo || ""
-})
-  }).then(()=>carregarPedidos());
-}
 
-function entregar(linha){
-  fetch(API_URL,{
-    method:"POST",
-    body:new URLSearchParams({
-  action:"marcarentregue",
-  linha:linha,
-  tipo: usuarioLogado?.tipo || ""
-})
-  }).then(()=>carregarPedidos());
-}
-
-function salvarPrevisao(linha, data){
-
-  fetch(API_URL,{
-    method:"POST",
-    body:new URLSearchParams({
-      action:"salvarprevisao",
-      linha:linha,
-      previsao: data || "", // permite limpar
-      tipo: usuarioLogado?.tipo || ""
-    })
-  })
-  .then(() => {
-
-    // só muda status se tiver data
-    if(data){
-      return fetch(API_URL,{
-        method:"POST",
-        body:new URLSearchParams({
-          action:"marcarcomprado",
-          linha:linha,
-          tipo: usuarioLogado?.tipo || ""
-        })
-      });
-    }
-
-  })
-  .then(() => carregarPedidos());
-
-}
-// ===== CARREGAR PEDIDOS =====
-async function carregarPedidos(){
-
-  const tbody = document.getElementById("tbodyPedidos");
-
-  tbody.innerHTML = `
-    <tr>
-      <td colspan="9">Carregando...</td>
-    </tr>
-  `;
-
-  try{
-
-    const res = await fetch(API_URL + "?action=listarpedidos");
-    const resJson = await res.json();
-
-    const dados = Array.isArray(resJson)
-      ? resJson
-      : (resJson.rows || resJson.dados || []);
-
-    dadosGlobal = dados;
-
-    renderTabela();
-    atualizarContadores();
-
-  }catch(err){
-
-    console.error(err);
-
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="9">Erro ao carregar pedidos</td>
-      </tr>
-    `;
+async function avancarStatus(linha, statusAtual) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
   }
 
+  const fluxo = [
+    "PEDIDO",
+    "PENDENTE",
+    "COMPRADO",
+    "RECEBIDO",
+    "SEPARADO",
+    "ENVIADO"
+  ];
+
+  const indice = fluxo.indexOf(
+    String(statusAtual || "").toUpperCase().trim()
+  );
+
+  if (indice < 0 || indice >= fluxo.length - 1) {
+    alert("Este pedido já chegou ao último status.");
+    return;
+  }
+
+  const proximoStatus = fluxo[indice + 1];
+
+  if (!confirm(`Avançar o pedido de ${statusAtual} para ${proximoStatus}?`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: proximoStatus,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert(json.aviso || `Status atualizado para ${proximoStatus}.`);
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível alterar o status."));
+    }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao atualizar o status.");
+  }
+}
+
+async function salvarPrevisao(linha, data) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarprevisaopedido2",
+        linha: String(linha),
+        previsao: data || "",
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Previsão salva.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar a previsão."));
+    }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a previsão.");
+  }
+}
+
+// ===== CARREGAR PEDIDOS =====
+async function carregarPedidos() {
+  const tbody = document.getElementById("tbodyPedidos");
+  tbody.innerHTML = '<tr><td colspan="9">Carregando...</td></tr>';
+
+  try {
+    const res = await fetch(API_URL + "?action=listarpedidos2");
+    const resultado = await res.json();
+
+    console.log("Resposta da API de pedidos 2:", resultado);
+
+    dadosGlobal = Array.isArray(resultado)
+      ? resultado
+      : (resultado.rows || resultado.dados || []);
+
+    renderTabela();
+
+  } catch (erro) {
+    console.error("Erro ao carregar pedidos 2:", erro);
+    tbody.innerHTML =
+      '<tr><td colspan="9">Erro ao consultar a API.</td></tr>';
+  }
 }
 // ===== SALVAR FORM =====
 function quebrarLinha(texto, limite = 65){
@@ -922,25 +1079,20 @@ function quebrarLinha(texto, limite = 65){
 
   return resultado;
 }
-function renderTabela(){
 
+function renderTabela() {
   const tbody = document.getElementById("tbodyPedidos");
   tbody.innerHTML = "";
 
   let filtrados = dadosGlobal;
 
   if (filtroStatus !== "TODOS") {
-    filtrados = filtrados.filter(p => {
-      const status = (p.status || "")
-        .toString()
-        .trim()
-        .toUpperCase();
-
-      return status === filtroStatus;
-    });
+    filtrados = filtrados.filter(p =>
+      String(p.status || "").toUpperCase().trim() === filtroStatus
+    );
   }
 
-  if(buscaTexto){
+  if (buscaTexto) {
     filtrados = filtrados.filter(p =>
       String(p.funcionario || "").toLowerCase().includes(buscaTexto) ||
       String(p.pedido || "").toLowerCase().includes(buscaTexto) ||
@@ -948,31 +1100,129 @@ function renderTabela(){
     );
   }
 
-  if(filtroData){
+  if (filtroData) {
     filtrados = filtrados.filter(p =>
       formatarDataISO(p.previsao) === filtroData
     );
   }
 
-  if(filtroEmergencial){
-    filtrados = filtrados.filter(p => p.emergencial === "SIM");
+  if (filtroEmergencial) {
+    filtrados = filtrados.filter(p =>
+      String(p.emergencial || "").toUpperCase() === "SIM"
+    );
   }
 
-  if(filtrados.length === 0){
+  if (!filtrados.length) {
     tbody.innerHTML = `
-      <tr>
-        <td colspan="9">Nenhum resultado</td>
-      </tr>
+      <tr><td colspan="9">Nenhum pedido encontrado.</td></tr>
     `;
     return;
   }
 
-  // 🔥 MOBILE
-  if(window.innerWidth <= 768){
+  const fluxo = [
+    "PEDIDO", "PENDENTE", "COMPRADO",
+    "RECEBIDO", "SEPARADO", "ENVIADO"
+  ];
 
+ 
+function botaoStatus(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase();
+
+ 
+const etapas = [
+  { status: "PEDIDO",   texto: "📦 PEDIDO (Robson)" },
+  { status: "PENDENTE", texto: "🟡 PENDENTE (Juliana)" },
+  { status: "COMPRADO", texto: "🛒 COMPRADO (Robson)" },
+  { status: "RECEBIDO", texto: "📥 RECEBIDO (Robson)" },
+  { status: "SEPARADO", texto: "📋 SEPARADO (Mayara)" },
+  { status: "ENVIADO",  texto: "🚚 ENVIADO (Robson)" }
+];
+
+
+  if (!window.podeEditar) {
+    return `<span>${textoSeguro(statusAtual)}</span>`;
+  }
+
+  return `
+    <div class="status-editor" style="min-width:180px">
+      <label style="display:block;margin-bottom:5px;font-weight:bold">
+        Próximo status:
+      </label>
+
+      <select class="select-proximo-status"
+        style="width:100%;padding:8px;border-radius:5px">
+        
+${etapas.map(etapa => `
+  <option value="${etapa.status}"
+    ${etapa.status === statusAtual ? "selected" : ""}>
+    ${etapa.texto}
+  </option>
+`).join("")}
+
+      </select>
+
+      <button type="button"
+        style="margin-top:7px;width:100%;padding:8px;
+               background:#1f6feb;color:white;border:0;
+               border-radius:5px;cursor:pointer"
+        onclick="alterarStatusDireto(${Number(p.linha)}, this)">
+        Confirmar status
+      </button>
+    </div>
+  `;
+}
+
+
+
+  function campoPrevisao(p) {
+    const valor = formatarDataISO(p.previsao);
+
+    return window.podeEditar
+      ? `<input type="date" value="${valor}"
+          onchange="salvarPrevisao(${Number(p.linha)}, this.value)">`
+      : `<input type="date" value="${valor}" disabled>`;
+  }
+
+function campoObservacao(p) {
+  const observacao = textoSeguro(p.observacao || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${observacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:180px;box-sizing:border-box"
+        placeholder="Digite a observação do pedido...">${observacao}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarObservacaoCampo(${Number(p.linha)}, this)">
+        💾 Salvar observação
+      </button>
+    </div>
+  `;
+}
+
+  function classeStatus(status) {
+    return "status-" + String(status || "pedido")
+      .toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  function textoSeguro(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  if (window.innerWidth <= 768) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" style="padding:0;border:none;background:none;">
+        <td colspan="9" style="padding:0;border:none;background:none">
           <div id="cardsPedidos"></div>
         </td>
       </tr>
@@ -981,198 +1231,176 @@ function renderTabela(){
     const cards = document.getElementById("cardsPedidos");
 
     filtrados.forEach(p => {
+      const status = String(p.status || "PEDIDO").toUpperCase().trim();
 
-      const status = (p.status || "")
-        .toString()
-        .trim()
-        .toUpperCase();
-
-      let classeStatus =
-        status === "PENDENTE" ? "status-pendente" :
-        status === "COMPRADO" ? "status-comprado" :
-        "status-entregue";
-
-      let textoStatus =
-        status === "PENDENTE" ? "🟡 PENDENTE" :
-        status === "COMPRADO" ? "🔵 COMPRADO" :
-        "🟢 ENTREGUE";
-
-      cards.innerHTML += `
+      cards.insertAdjacentHTML("beforeend", `
         <div class="pedido-card ${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
-
           <div class="pedido-topo">
-            <div class="pedido-funcionario">
-              👤 ${p.funcionario || ""}
-            </div>
-
-            <div class="${classeStatus}">
-              ${textoStatus}
-            </div>
+            <div class="pedido-funcionario">👤 ${textoSeguro(p.funcionario)}</div>
+            <span class="${classeStatus(status)}">${textoSeguro(status)}</span>
           </div>
-
-          <div class="pedido-item">
-            <b>📅 Data:</b><br>
-            ${p.dataHora || ""}
-          </div>
-
-          <div class="pedido-item">
-            <b>🏢 Departamento:</b><br>
-            ${p.departamento || ""}
-          </div>
-
-          <div class="pedido-item" style="
-  white-space:pre-wrap;
-  word-break:break-word;
-  overflow-wrap:break-word;
-">
-  <b>📝 Observação:</b><br>
-  ${p.observacao || ""}
-</div>
-
-          <div class="pedido-item">
-            <b>📦 Pedido:</b><br>
-            ${p.pedido || ""}
-          </div>
-
-          <div class="pedido-item">
-            <b>🚨 Emergencial:</b><br>
-            ${p.emergencial === "SIM" ? "SIM" : "NÃO"}
-          </div>
-
-          <div class="pedido-item">
-            <b>📆 Previsão:</b><br>
-
-            ${
-              podeEditar
-              ? `<input type="date"
-                  value="${formatarDataISO(p.previsao)}"
-                  onchange="salvarPrevisao(${p.linha}, this.value)">`
-              : `<input type="date"
-                  value="${formatarDataISO(p.previsao)}"
-                  disabled>`
-            }
-          </div>
-
-          <div class="pedido-acoes">
-
-            ${
-              podeEditar
-                ? (
-                    status === "PENDENTE"
-                      ? `<button onclick="comprar(${p.linha})">
-                          🛒 Comprar
-                        </button>`
-                      : status === "COMPRADO"
-                      ? `<button onclick="entregar(${p.linha})">
-                          📦 Entregar
-                        </button>`
-                      : `<span style="color:green;font-weight:bold;">
-                          ✔ Finalizado
-                        </span>`
-                  )
-                : `<span style="color:#999;">🔒 Sem permissão</span>`
-            }
-
-          </div>
-
+          <div class="pedido-item"><b>📅 Data:</b><br>${textoSeguro(p.dataHora)}</div>
+          <div class="pedido-item"><b>🏢 Departamento:</b><br>${textoSeguro(p.departamento)}</div>
+          <div class="pedido-item"><b>📦 Pedido:</b><br>${textoSeguro(p.pedido)}</div>
+          <div class="pedido-item"><b>📝 Observação:</b><br>${campoObservacao(p)}</div>
+          <div class="pedido-item"><b>🚨 Emergencial:</b> ${p.emergencial === "SIM" ? "SIM" : "NÃO"}</div>
+          <div class="pedido-item"><b>📆 Previsão:</b><br>${campoPrevisao(p)}</div>
+          <div class="pedido-acoes">${botaoStatus(p)}</div>
         </div>
-      `;
+      `);
     });
 
     return;
   }
 
-  // 🔥 DESKTOP NORMAL
   filtrados.forEach(p => {
+    const status = String(p.status || "PEDIDO").toUpperCase().trim();
 
-    const status = (p.status || "")
-      .toString()
-      .trim()
-      .toUpperCase();
-
-    tbody.innerHTML += `
+    tbody.insertAdjacentHTML("beforeend", `
       <tr class="${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
-        <td>${p.dataHora}</td>
-        <td>${p.funcionario || ""}</td>
-        <td>${p.departamento || ""}</td>
-        <td>${p.pedido|| ""}</td>
-        <td style="
-  white-space:pre-wrap;
-  word-break:break-word;
-  overflow-wrap:break-word;
-  max-width:300px;
-">
-  ${p.observacao || ""}
-</td>
-        
-        <td>${p.emergencial === "SIM" ? "🚨SIM🚨" : "NÃO"}</td>
-
-        <td class="${
-          status === "PENDENTE" ? "status-pendente" :
-          status === "COMPRADO" ? "status-comprado" :
-          "status-entregue"
-        }">
-
-          ${
-            status === "PENDENTE" ? "🟡 PENDENTE" :
-            status === "COMPRADO" ? "🔵 COMPRADO" :
-            "🟢 ENTREGUE"
-          }
-
-        </td>
-
-        <td>
-          ${
-            podeEditar
-            ? `<input type="date"
-                value="${formatarDataISO(p.previsao)}"
-                onchange="salvarPrevisao(${p.linha}, this.value)">`
-            : `<input type="date"
-                value="${formatarDataISO(p.previsao)}"
-                disabled>`
-          }
-        </td>
-
-        <td>
-          ${
-            podeEditar
-              ? (
-                  status === "PENDENTE"
-                    ? `<button onclick="comprar(${p.linha})">🛒 Comprar</button>`
-                    : status === "COMPRADO"
-                    ? `<button onclick="entregar(${p.linha})">📦 Entregar</button>`
-                    : `<span style="color:green;">✔ Finalizado</span>`
-                )
-              : `<span style="color:#999;">🔒</span>`
-          }
-        </td>
+        <td>${textoSeguro(p.dataHora)}</td>
+        <td>${textoSeguro(p.funcionario)}</td>
+        <td>${textoSeguro(p.departamento)}</td>
+        <td>${textoSeguro(p.pedido)}</td>
+        <td style="min-width:220px">${campoObservacao(p)}</td>
+        <td>${p.emergencial === "SIM" ? "🚨 SIM" : "NÃO"}</td>
+        <td class="${classeStatus(status)}">${textoSeguro(status)}</td>
+        <td>${campoPrevisao(p)}</td>
+        <td>${botaoStatus(p)}</td>
       </tr>
-    `;
+    `);
   });
-};
-function atualizarContadores(){
-
-  const totalP = dadosGlobal.filter(
-    p => (p.status || "").toUpperCase().trim() === "PENDENTE"
-  ).length;
-
-  const totalC = dadosGlobal.filter(
-    p => (p.status || "").toUpperCase().trim() === "COMPRADO"
-  ).length;
-
-  const totalE = dadosGlobal.filter(
-    p => (p.status || "").toUpperCase().trim() === "ENTREGUE"
-  ).length;
-
-  document.getElementById("btnPendente").innerText =
-    `🟡 Pendente (${totalP})`;
-
-  document.getElementById("btnComprado").innerText =
-    `🔵 Comprado (${totalC})`;
-
-  document.getElementById("btnEntregue").innerText =
-    `🟢 Entregue (${totalE})`;
 }
+async function alterarStatusDireto(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
+  }
+
+  const editor = botao.closest(".status-editor");
+  const select = editor?.querySelector(".select-proximo-status");
+
+  if (!select) {
+    alert("Selecione o status desejado.");
+    return;
+  }
+
+  const status = select.value;
+
+  if (!confirm(`Deseja alterar o pedido diretamente para "${status}"?`)) {
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const resposta = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: status,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const resultado = await resposta.json();
+
+    if (resultado.success) {
+      alert("Status atualizado para " + status + "!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (resultado.erro || "Não foi possível atualizar."));
+      botao.disabled = false;
+      botao.innerText = "Confirmar status";
+    }
+  } catch (erro) {
+    console.error("Erro ao alterar status:", erro);
+    alert("Erro de conexão ao atualizar o status.");
+    botao.disabled = false;
+    botao.innerText = "Confirmar status";
+  }
+}
+
+
+async function salvarObservacaoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a observação.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo de observação não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarobservacaopedido2",
+        linha: String(linha),
+        observacao: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Observação salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar observação";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a observação. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar observação";
+  }
+}
+
+function atualizarContadores() {
+  const contagens = {
+    PENDENTE: 0,
+    COMPRADO: 0,
+    ENTREGUE: 0
+  };
+
+  dadosGlobal.forEach(p => {
+    const status = String(p.status || "").toUpperCase().trim();
+
+    if (Object.prototype.hasOwnProperty.call(contagens, status)) {
+      contagens[status]++;
+    }
+  });
+
+  const botoes = {
+    PENDENTE: ["btnPendente", `🟡 Pendente (${contagens.PENDENTE})`],
+    COMPRADO: ["btnComprado", `🔵 Comprado (${contagens.COMPRADO})`],
+    ENTREGUE: ["btnEntregue", `🟢 Entregue (${contagens.ENTREGUE})`]
+  };
+
+  Object.values(botoes).forEach(([id, texto]) => {
+    const botao = document.getElementById(id);
+
+    if (botao) {
+      botao.innerText = texto;
+    }
+  });
+}
+
 function abrirMenu(){
     document.getElementById("menuLateral").classList.add("aberto");
     document.getElementById("fundoMenu").classList.add("aberto");
@@ -1182,17 +1410,21 @@ function fecharMenu(){
     document.getElementById("menuLateral").classList.remove("aberto");
     document.getElementById("fundoMenu").classList.remove("aberto");
 }
-document.getElementById("formPedidos").addEventListener("submit", async (e) => {
 
+document.getElementById("formPedidos").addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  try {
+  if (!usuarioLogado) {
+    alert("Aguarde o carregamento do usuário logado.");
+    return;
+  }
 
+  try {
     const form = e.target;
 
     const dados = {
-      action: "salvarpedido",
-      funcionario: usuarioLogado?.nome || "Sem nome",
+      action: "salvarpedido2",
+      funcionario: usuarioLogado.nome || "Sem nome",
       departamento: form.departamento.value,
       pedido: form.pedido.value,
       observacao: form.observacao.value,
@@ -1206,33 +1438,40 @@ document.getElementById("formPedidos").addEventListener("submit", async (e) => {
 
     const json = await res.json();
 
-    console.log(json);
-
     if (json.success) {
-
-      alert("Pedido salvo com sucesso!");
-
+      alert("Pedido de teste salvo com sucesso!\nStatus inicial: PEDIDO");
       form.reset();
-
-      carregarPedidos();
-
+      await carregarPedidos();
     } else {
-
       alert("Erro: " + (json.erro || "Falha ao salvar"));
-
     }
 
   } catch (erro) {
-
     console.error(erro);
-    alert("Erro ao enviar pedido.");
-
+    alert("Erro ao enviar pedido. Verifique a API.");
   }
+});
+// ======================================
+// EVENTOS DOS BOTÕES DE FILTRO
+// ======================================
+
+document.querySelectorAll(".filtro-status").forEach(botao => {
+
+  botao.addEventListener("click", function() {
+
+    const status = this.dataset.status;
+
+    filtrarStatus(status);
+
+  });
 
 });
+
+// Inicializa o botão selecionado
+atualizarBotoes();
 // ===== INICIAR =====
 carregarPedidos();
-atualizarBotoes();
+
 </script>
 
 </body>
