@@ -1039,6 +1039,93 @@ button:hover {
 
 }
 
+
+
+/* =========================================================
+   CONTROLE DE TROCA DE ÓLEO
+========================================================= */
+.controle-oleo {
+    margin-top: 25px;
+    border: 2px solid #1b5e20;
+    background: #fff;
+    padding: 15px;
+}
+.controle-oleo-titulo {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px;
+    margin-bottom: 15px;
+    background: #e8f5e9;
+    border: 1px solid #1b5e20;
+}
+.oleo-campos {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(130px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.oleo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.oleo-campo label {
+    font-size: 12px;
+    font-weight: bold;
+}
+.oleo-campo input,
+.oleo-campo select {
+    width: 100%;
+    height: 38px;
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 14px;
+}
+.oleo-fixo {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #f3f3f3;
+    font-weight: bold;
+    color: #1b5e20;
+}
+.oleo-acoes {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+.btn-salvar-oleo {
+    background: #1b5e20;
+    color: white;
+}
+#statusOleo {
+    text-align: center;
+    margin-top: 12px;
+    min-height: 20px;
+    font-weight: bold;
+}
+@media (max-width: 900px) {
+    .oleo-campos {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+    }
+}
+@media (max-width: 480px) {
+    .oleo-campos {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    .controle-oleo { display: none !important; }
+}
+
 </style>
 
 </head>
@@ -1210,6 +1297,76 @@ button:hover {
 
     <div id="status"></div>
 
+
+
+    <!-- =====================================================
+         CONTROLE DE TROCA DE ÓLEO
+    ====================================================== -->
+    <div class="controle-oleo">
+        <div class="controle-oleo-titulo">
+            🛢️ CONTROLE DE TROCA DE ÓLEO
+        </div>
+
+        <div class="oleo-campos">
+            <!-- DATA fica oculta e é preenchida automaticamente antes de salvar. -->
+            <input type="hidden" id="dataOleo">
+
+            <div class="oleo-campo">
+                <label for="veiculoOleo">VEÍCULO</label>
+                <select id="veiculoOleo">
+                    <option value="FOX">FOX</option>
+                    <option value="FORD KA">FORD KA</option>
+                    <option value="SAVEIRO">SAVEIRO</option>
+                    <option value="STRADA">STRADA</option>
+                </select>
+            </div>
+
+            <div class="oleo-campo">
+                <label for="condutorOleo">CONDUTOR</label>
+                <select id="condutorOleo" required>
+                    <option value="">Selecione</option>
+                    <option value="Altair">Altair</option>
+                    <option value="Daniel">Daniel</option>
+                    <option value="Mariza">Mariza</option>
+                    <option value="Gabriel">Gabriel</option>
+                    <option value="Guilherme">Guilherme</option>
+                    <option value="Josué">Josué</option>
+                    <option value="Juliana">Juliana</option>
+                    <option value="Júlio">Júlio</option>
+                    <option value="Mayara">Mayara</option>
+                    <option value="Robson">Robson</option>
+                    <option value="Samuel">Samuel</option>
+                </select>
+            </div>
+
+            <!-- HORA fica oculta e permanece em branco no registro. -->
+            <input type="hidden" id="horaOleo" value="">
+
+            <div class="oleo-campo">
+                <label for="kmAtualOleo">KM ATUAL</label>
+                <input type="number" id="kmAtualOleo" min="0" step="1" placeholder="KM atual">
+            </div>
+
+            <!-- REGISTRO fica oculto, mas é gravado no campo origemDestino. -->
+            <input type="hidden" id="registroOleo" value="TROCA DE ÓLEO">
+
+            <div class="oleo-campo">
+                <label for="proximaTrocaOleo">PREVISÃO PRÓXIMA TROCA</label>
+                <input type="number" id="proximaTrocaOleo" min="0" step="1" placeholder="KM previsto">
+            </div>
+        </div>
+
+        <div class="oleo-acoes">
+            <button type="button" class="btn-salvar-oleo" onclick="salvarTrocaOleo()">
+                💾 SALVAR TROCA DE ÓLEO
+            </button>
+            <button type="button" class="btn-limpar" onclick="limparFormularioOleo()">
+                🗑️ LIMPAR
+            </button>
+        </div>
+
+        <div id="statusOleo"></div>
+    </div>
 
     <!-- =====================================================
          CONSULTA DE REGISTROS
@@ -2694,6 +2851,125 @@ function imprimirConsulta() {
 }
 
 
+
+
+/* =========================================================
+   CONTROLE DE TROCA DE ÓLEO
+   Reutiliza a mesma API/ação e os campos da tabela atual.
+========================================================= */
+
+function dataLocalHoje() {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
+function iniciarFormularioOleo() {
+    document.getElementById("dataOleo").value = dataLocalHoje();
+}
+
+async function salvarTrocaOleo() {
+    const status = document.getElementById("statusOleo");
+
+    const data = document.getElementById("dataOleo").value;
+    const veiculo = document.getElementById("veiculoOleo").value;
+    const condutor = document.getElementById("condutorOleo").value.trim();
+    const horaSaida = document.getElementById("horaOleo").value;
+    const kmAtual = document.getElementById("kmAtualOleo").value;
+    const proximaTroca = document.getElementById("proximaTrocaOleo").value;
+
+    if (!data) {
+        alert("Preencha a DATA.");
+        return;
+    }
+    if (!condutor) {
+        alert("Selecione o CONDUTOR.");
+        return;
+    }
+    if (kmAtual === "" || Number(kmAtual) < 0) {
+        alert("Informe o KM ATUAL.");
+        return;
+    }
+    if (proximaTroca === "" || Number(proximaTroca) < 0) {
+        alert("Informe a PREVISÃO DA PRÓXIMA TROCA.");
+        return;
+    }
+    if (Number(proximaTroca) <= Number(kmAtual)) {
+        alert("A previsão da próxima troca deve ser maior que o KM atual.");
+        return;
+    }
+
+    // Mapeamento para os mesmos campos já utilizados pelo controle de veículo.
+    const registro = {
+        data: data,
+        veiculo: veiculo,
+        condutor: condutor,
+        horaSaida: horaSaida,
+        kmSaida: kmAtual,
+        combustivelSaida: "",
+        origemDestino: document.getElementById("registroOleo").value,
+        kmChegada: proximaTroca,
+        combustivelChegada: "",
+        assinatura: ""
+    };
+
+    try {
+        status.textContent = "⏳ Salvando troca de óleo...";
+        status.className = "status-carregando";
+
+        const parametros = new URLSearchParams();
+        parametros.append("action", "controleveiculo2");
+        parametros.append("registros", JSON.stringify([registro]));
+
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            body: parametros
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Erro HTTP: " + resposta.status);
+        }
+
+        const resultado = await resposta.json();
+
+        if (!resultado.success) {
+            throw new Error(resultado.erro || "Não foi possível salvar a troca de óleo.");
+        }
+
+        status.textContent = "✅ " + (resultado.mensagem || "Troca de óleo registrada com sucesso!");
+        status.className = "status-sucesso";
+
+        document.getElementById("kmAtualOleo").value = "";
+        document.getElementById("proximaTrocaOleo").value = "";
+        document.getElementById("horaOleo").value = "";
+        document.getElementById("condutorOleo").value = "";
+        document.getElementById("dataOleo").value = dataLocalHoje();
+
+        // Atualiza a consulta existente para mostrar o novo registro.
+        if (typeof buscarRegistros === "function") {
+            buscarRegistros();
+        }
+
+    } catch (erro) {
+        console.error("Erro ao salvar troca de óleo:", erro);
+        status.textContent = "❌ Erro ao salvar: " + erro.message;
+        status.className = "status-erro";
+        alert("Erro ao salvar a troca de óleo:\n\n" + erro.message);
+    }
+}
+
+function limparFormularioOleo() {
+    document.getElementById("dataOleo").value = dataLocalHoje();
+    document.getElementById("condutorOleo").value = "";
+    document.getElementById("horaOleo").value = "";
+    document.getElementById("kmAtualOleo").value = "";
+    document.getElementById("proximaTrocaOleo").value = "";
+    document.getElementById("statusOleo").textContent = "";
+}
+
+
 /* =========================================================
    INICIAR
 ========================================================= */
@@ -2705,6 +2981,8 @@ window.addEventListener(
         adicionarLinha();
 
         adicionarLinha();
+
+        iniciarFormularioOleo();
 
     }
 );

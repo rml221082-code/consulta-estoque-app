@@ -1,3316 +1,2994 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
 
 <head>
 
 <meta charset="UTF-8">
 
-<title>Entrada de Produtos</title>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
-<link rel="icon" type="image/png" href="https://i.imgur.com/PQgJbGG.png">
+<title>Controle de Utilização de Veículo</title>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
 <style>
 
+/* =========================================================
+   CONFIGURAÇÃO GERAL
+========================================================= */
+
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f2f2f2;
+    color: #000;
 }
 
-/* ==================================================
-   SIDEBAR
-================================================== */
+.container {
+    max-width: 1600px;
+    margin: auto;
 
-#sidebar {
-  position: fixed;
-  left: 0;
-  top: 110px;
-  bottom: 0;
-  width: 220px;
-  background: #fff;
-  border-right: 1px solid #ccc;
-  padding: 15px;
-  overflow-y: auto;
-  height: calc(100vh - 110px);
+    background: #fff;
+
+    padding: 20px;
+
+    border: 1px solid #ccc;
 }
 
-#categorias a {
-  display: block;
-  padding: 10px;
-  margin-bottom: 4px;
-  text-decoration: none;
-  color: #222;
-  border-radius: 6px;
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.titulo {
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 22px;
+
+    font-weight: bold;
+
+    border: 2px solid #000;
+
+    padding: 10px;
 }
 
-#categorias a:hover,
-#categorias a.ativo {
-  background: #1b5500;
-  color: #fff;
+
+/* =========================================================
+   VEÍCULO
+========================================================= */
+
+.veiculo {
+
+    border-left: 2px solid #000;
+
+    border-right: 2px solid #000;
+
+    border-bottom: 2px solid #000;
+
+    padding: 8px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
 }
 
-/* ==================================================
-   HEADER
-================================================== */
 
-header {
-  background: #1b5500;
-  color: #fff;
-  padding: 10px 20px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
+.veiculo select {
+
+    width: 220px;
+
+    padding: 7px;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    border: 1px solid #777;
+
+    border-radius: 4px;
+
 }
 
-.header-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 1.4rem;
+
+/* =========================================================
+   TABELA
+========================================================= */
+
+.tabela-wrapper {
+
+    overflow-x: auto;
+
 }
 
-.acoes {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.acoes button {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-#btnMenuPrincipal {
-  background: #fff;
-  color: #1b5500;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#novoProdutoBtn {
-  background: #fff;
-  color: #1b5500;
-  font-weight: bold;
-}
-
-#carrinhoBtn {
-  background: #e3e701;
-  border: none;
-  padding: 12px;
-  color: #000;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.header-busca {
-  margin-top: 10px;
-}
-
-.header-busca input {
-  width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  border: none;
-  font-size: 16px;
-}
-
-/* ==================================================
-   USUÁRIO
-================================================== */
-
-#userBox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255,255,255,.12);
-  padding: 5px 8px;
-  border-radius: 30px;
-  color: #fff;
-  margin-top: 8px;
-  width: fit-content;
-}
-
-#userFoto {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #fff;
-}
-
-#userNome {
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 1.1;
-}
-
-#userTipo {
-  font-size: 10px;
-  opacity: .85;
-  text-transform: capitalize;
-}
-
-#userBox button {
-  border: none;
-  border-radius: 5px;
-  padding: 6px 9px;
-  background: #fff;
-  color: #b00020;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#btnAdmin {
-  margin-top: 8px;
-}
-
-/* ==================================================
-   MAIN
-================================================== */
-
-main {
-  margin-left: 240px;
-  padding: 130px 30px 30px;
-}
-
-#produtos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
-}
-
-/* ==================================================
-   CARD
-================================================== */
-
-.card {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 3px 8px rgba(0,0,0,.1);
-  overflow: hidden;
-}
-
-.card img {
-  width: 100%;
-  height: 180px;
-  object-fit: contain;
-  object-position: center;
-  background: #fff;
-  cursor: pointer;
-  display: block;
-}
-
-.card .info {
-  padding: 12px;
-}
-
-.btn-add {
-  width: 100%;
-  padding: 12px;
-  border: none;
-  background: #1b5500;
-  color: #fff;
-  cursor: pointer;
-}
-
-.btn-etiqueta {
-  margin-top: 5px;
-  background: #0066cc;
-  color: white;
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 0 0 14px 14px;
-  cursor: pointer;
-}
-
-/* ==================================================
-   MODAL CARRINHO
-================================================== */
-
-#modalCarrinho {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.7);
-  justify-content: center;
-  align-items: center;
-  z-index: 5000;
-}
-
-#boxCarrinho {
-  background: #fff;
-  width: 95%;
-  max-width: 1200px;
-  padding: 20px;
-  border-radius: 10px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
 
 table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: fixed;
+
 }
+
 
 th,
 td {
-  border: 1px solid #ccc;
-  padding: 6px;
-  text-align: center;
+
+    border: 1px solid #000;
+
+    text-align: center;
+
+    vertical-align: middle;
+
 }
+
 
 th {
-  background: #eee;
+
+    background: #e9e9e9;
+
+    font-size: 11px;
+
+    height: 45px;
+
 }
 
-input[type=number] {
-  width: 90px;
+
+td {
+
+    height: 75px;
+
+    padding: 4px;
+
 }
 
-.total-geral {
-  margin-top: 10px;
-  text-align: right;
-  font-size: 18px;
-  font-weight: bold;
+
+/* =========================================================
+   COLUNAS
+========================================================= */
+
+.col-data {
+    width: 9%;
 }
+
+.col-condutor {
+    width: 12%;
+}
+
+.col-hora {
+    width: 8%;
+}
+
+.col-km {
+    width: 8%;
+}
+
+.col-comb {
+    width: 17%;
+}
+
+.col-destino {
+    width: 16%;
+}
+
+.col-km-chegada {
+    width: 8%;
+}
+
+.col-rodados {
+    width: 7%;
+}
+
+.col-comb-chegada {
+    width: 17%;
+}
+
+.col-assinatura {
+    width: 9%;
+}
+
+.col-acoes {
+    width: 7%;
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select {
+
+    width: 100%;
+
+    height: 34px;
+
+    border: 1px solid #aaa;
+
+    padding: 5px;
+
+    font-size: 13px;
+
+    text-align: center;
+
+    border-radius: 3px;
+
+}
+
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    outline: 2px solid #888;
+
+}
+
+
+/* =========================================================
+   DESTINO
+========================================================= */
+
+.destino {
+
+    width: 100%;
+
+    min-height: 55px;
+
+    resize: vertical;
+
+    border: 1px solid #aaa;
+
+    padding: 6px;
+
+    font-family: Arial;
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   COMBUSTÍVEL 0 A 10
+========================================================= */
+
+.combustivel {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 2px;
+
+    flex-wrap: nowrap;
+
+    width: 100%;
+
+}
+
+
+.combustivel label {
+
+    cursor: pointer;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    font-size: 8px;
+
+    min-width: 15px;
+
+}
+
+
+.combustivel input {
+
+    display: none;
+
+}
+
+
+.nivel {
+
+    width: 14px;
+
+    height: 14px;
+
+    border: 1.5px solid #000;
+
+    border-radius: 50%;
+
+    display: block;
+
+    background: #fff;
+
+}
+
+
+.combustivel input:checked + .nivel {
+    box-shadow: inset 0 0 0 3px #fff;
+}
+/* =========================================================
+   COR DO COMBUSTÍVEL CONFORME PORCENTAGEM
+========================================================= */
+
+.nivel {
+    transition: background-color 0.25s ease,
+                transform 0.15s ease;
+}
+
+.combustivel label:has(input:checked) .nivel {
+    transform: scale(1.15);
+}
+
+/* 0% - vermelho */
+.combustivel label:nth-child(1):has(input:checked) .nivel {
+    background: #d32f2f;
+}
+
+/* 10% */
+.combustivel label:nth-child(2):has(input:checked) .nivel {
+    background: #e53935;
+}
+
+/* 20% */
+.combustivel label:nth-child(3):has(input:checked) .nivel {
+    background: #f4511e;
+}
+
+/* 30% */
+.combustivel label:nth-child(4):has(input:checked) .nivel {
+    background: #fb8c00;
+}
+
+/* 40% */
+.combustivel label:nth-child(5):has(input:checked) .nivel {
+    background: #fbc02d;
+}
+
+/* 50% - amarelo */
+.combustivel label:nth-child(6):has(input:checked) .nivel {
+    background: #fdd835;
+}
+
+/* 60% */
+.combustivel label:nth-child(7):has(input:checked) .nivel {
+    background: #c0ca33;
+}
+
+/* 70% */
+.combustivel label:nth-child(8):has(input:checked) .nivel {
+    background: #7cb342;
+}
+
+/* 80% */
+.combustivel label:nth-child(9):has(input:checked) .nivel {
+    background: #43a047;
+}
+
+/* 90% */
+.combustivel label:nth-child(10):has(input:checked) .nivel {
+    background: #2e7d32;
+}
+
+/* 100% - verde */
+.combustivel label:nth-child(11):has(input:checked) .nivel {
+    background: #1b5e20;
+}
+
+.combustivel-legenda {
+
+    font-size: 8px;
+
+    margin-top: 2px;
+
+}
+/* =========================================================
+   PORCENTAGEM DO COMBUSTÍVEL NA CONSULTA
+========================================================= */
+
+.porcentagem-combustivel {
+    font-weight: bold;
+    transition: color 0.25s ease;
+}
+
+/* 0% */
+.porcentagem-combustivel.nivel-0 {
+    color: #d32f2f;
+}
+
+/* 10% */
+.porcentagem-combustivel.nivel-1 {
+    color: #e53935;
+}
+
+/* 20% */
+.porcentagem-combustivel.nivel-2 {
+    color: #f4511e;
+}
+
+/* 30% */
+.porcentagem-combustivel.nivel-3 {
+    color: #fb8c00;
+}
+
+/* 40% */
+.porcentagem-combustivel.nivel-4 {
+    color: #f9a825;
+}
+
+/* 50% */
+.porcentagem-combustivel.nivel-5 {
+    color: #fbc02d;
+}
+
+/* 60% */
+.porcentagem-combustivel.nivel-6 {
+    color: #c0ca33;
+}
+
+/* 70% */
+.porcentagem-combustivel.nivel-7 {
+    color: #7cb342;
+}
+
+/* 80% */
+.porcentagem-combustivel.nivel-8 {
+    color: #43a047;
+}
+
+/* 90% */
+.porcentagem-combustivel.nivel-9 {
+    color: #2e7d32;
+}
+
+/* 100% */
+.porcentagem-combustivel.nivel-10 {
+    color: #1b5e20;
+}
+
+/* =========================================================
+   KM RODADOS
+========================================================= */
+
+.km-rodados {
+
+    font-weight: bold;
+
+    font-size: 13px;
+
+    background: #f3f3f3;
+
+}
+
+
+.km-rodados.erro {
+
+    color: #c00000;
+
+}
+
+
+/* =========================================================
+   ASSINATURA
+========================================================= */
+
+.assinatura {
+
+    width: 100%;
+
+    height: 55px;
+
+    border: none;
+
+    border-bottom: 1px solid #000;
+
+    resize: none;
+
+    text-align: center;
+
+    font-family: cursive;
+
+    font-size: 15px;
+
+}
+
+
+/* =========================================================
+   BOTÕES
+========================================================= */
+
+.botoes {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    flex-wrap: wrap;
+
+}
+
 
 button {
-  cursor: pointer;
+
+    border: none;
+
+    padding: 12px 20px;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    border-radius: 5px;
+
 }
 
-.tabela-scroll {
-  max-height: 400px;
-  overflow-y: auto;
-  margin-top: 10px;
+
+button:hover {
+
+    opacity: 0.9;
+
 }
 
-.tabela-scroll thead th {
-  position: sticky;
-  top: 0;
-  background: #eee;
-  z-index: 2;
+
+.btn-adicionar {
+
+    background: #2e7d32;
+
+    color: white;
+
 }
 
-/* ==================================================
-   MENU LATERAL
-================================================== */
 
-#fundoMenu {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.45);
-  z-index: 3999;
+.btn-salvar {
+
+    background: #00897b;
+
+    color: white;
+
 }
 
-#fundoMenu.aberto {
-  display: block;
+
+.btn-imprimir {
+
+    background: #1565c0;
+
+    color: white;
+
 }
 
-#menuLateral {
-  position: fixed;
-  top: 0;
-  left: -310px;
-  width: 300px;
-  height: 100vh;
-  background: #fff;
-  z-index: 4000;
-  box-shadow: 4px 0 15px rgba(0,0,0,.25);
-  padding: 0 15px 20px;
-  overflow-y: auto;
-  transition: left .25s ease;
+
+.btn-limpar {
+
+    background: #757575;
+
+    color: white;
+
 }
 
-#menuLateral.aberto {
-  left: 0;
+
+.btn-excluir {
+
+    background: #c62828;
+
+    color: white;
+
+    padding: 6px 10px;
+
+    font-size: 10px;
+
 }
 
-.menuHeader {
-  position: sticky;
-  top: 0;
-  background: #1b5500;
-  color: #fff;
-  margin: 0 -15px 10px;
-  padding: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: bold;
-  z-index: 2;
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+#status {
+
+    text-align: center;
+
+    margin-top: 15px;
+
+    font-weight: bold;
+
+    min-height: 22px;
+
 }
 
-.menuHeader button {
-  background: transparent;
-  color: #fff;
-  border: none;
-  font-size: 20px;
+
+.status-sucesso {
+
+    color: #2e7d32;
+
 }
 
-#menuLateral a {
-  display: block;
-  color: #222;
-  text-decoration: none;
-  padding: 12px 10px;
-  border-radius: 7px;
-  margin: 3px 0;
-  font-weight: 500;
+
+.status-erro {
+
+    color: #c62828;
+
 }
 
-#menuLateral a:hover {
-  background: #e9f3e6;
-  color: #1b5500;
+
+.status-carregando {
+
+    color: #1565c0;
+
 }
 
-#menuLateral hr {
-  border: 0;
-  border-top: 1px solid #ddd;
-  margin: 10px 0;
+
+/* =========================================================
+   CONSULTA
+========================================================= */
+
+.consulta {
+
+    margin-top: 30px;
+
+    border: 2px solid #000;
+
+    background: #fff;
+
+    padding: 15px;
+
 }
 
-/* ==================================================
-   LOADER
-================================================== */
 
-#loaderEntrada {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.55);
-  z-index: 99999;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  color: #fff;
-  font-weight: bold;
-}
+.consulta-titulo {
 
-#loaderEntrada .loader {
-  width: 45px;
-  height: 45px;
-  border: 5px solid rgba(255,255,255,.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spinEntrada .8s linear infinite;
-  margin-bottom: 10px;
-}
+    font-size: 18px;
 
-@keyframes spinEntrada {
-  to {
-    transform: rotate(360deg);
-  }
-}
+    font-weight: bold;
 
-/* ==================================================
-   MODAL IMAGEM
-================================================== */
+    text-align: center;
 
-#modal img {
-  max-width: 95vw;
-  max-height: 90vh;
-  object-fit: contain;
-}
-
-/* ==================================================
-   MOBILE
-================================================== */
-
-@media(max-width:700px) {
-
-  .header-top {
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .acoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .acoes button {
-    margin-left: 0;
-  }
-
-  #userBox {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
-  }
-
-  #btnMenuPrincipal {
-    position: absolute;
-    left: 10px;
-    top: 8px;
-  }
-
-  .header-top > span {
-    margin-left: 55px;
-  }
-
-  #sidebar {
-    display: none;
-  }
-
-  main {
-    margin-left: 0;
-    padding: 180px 10px 30px;
-  }
-
-  #boxCarrinho {
-    width: 98%;
     padding: 10px;
-  }
 
-  .tabela-scroll {
+    border-bottom: 1px solid #000;
+
+    margin-bottom: 15px;
+
+}
+
+
+.filtros {
+
+    display: flex;
+
+    align-items: end;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    flex-wrap: wrap;
+
+}
+
+
+.filtro {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+
+.filtro label {
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.filtro input,
+.filtro select {
+
+    width: 180px;
+
+    height: 36px;
+
+    padding: 5px;
+
+    border: 1px solid #aaa;
+
+    border-radius: 4px;
+
+    font-size: 13px;
+
+}
+
+
+.filtro-botao {
+
+    display: flex;
+
+    align-items: end;
+
+}
+
+
+.btn-buscar {
+
+    background: #1565c0;
+
+    color: white;
+
+    height: 36px;
+
+}
+
+
+.resultado-consulta {
+
+    margin-top: 20px;
+
     overflow-x: auto;
-  }
 
-  table {
-    min-width: 900px;
-  }
+}
+
+
+.tabela-resultados {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: auto;
+
+}
+
+
+.tabela-resultados th {
+
+    background: #e9e9e9;
+
+    border: 1px solid #000;
+
+    padding: 8px;
+
+    font-size: 11px;
+
+    height: auto;
+
+}
+
+
+.tabela-resultados td {
+
+    border: 1px solid #000;
+
+    padding: 7px;
+
+    font-size: 11px;
+
+    height: auto;
+
+}
+
+
+.tabela-resultados tr:nth-child(even) {
+
+    background: #f7f7f7;
+
+}
+
+
+.km-total {
+
+    font-weight: bold;
+
+    text-align: right;
+
+    padding: 10px;
+
+    margin-top: 10px;
+
+    font-size: 15px;
+
+}
+
+
+.mensagem-consulta {
+
+    text-align: center;
+
+    padding: 20px;
+
+    color: #666;
+
+}
+
+
+.botoes-consulta {
+
+    display: flex;
+
+    justify-content: center;
+
+    margin-top: 15px;
+
+}
+
+
+/* =========================================================
+   IMPRESSÃO
+========================================================= */
+
+@page {
+
+    size: A4 landscape;
+
+    margin: 8mm;
+
+}
+
+
+@media print {
+
+    body {
+
+        background: white;
+
+        padding: 0;
+
+        margin: 0;
+
+    }
+
+
+    .container {
+
+        width: 100%;
+
+        max-width: none;
+
+        border: none;
+
+        padding: 0;
+
+    }
+
+
+    .botoes,
+    #status,
+    .col-acoes,
+    .btn-excluir,
+    .consulta {
+
+        display: none !important;
+
+    }
+
+
+    input,
+    textarea {
+
+        border: none !important;
+
+        outline: none !important;
+
+        background: transparent !important;
+
+    }
+
+
+    .veiculo select {
+
+        border: none;
+
+        appearance: none;
+
+        background: transparent;
+
+        font-size: 14px;
+
+    }
+
+
+    .titulo {
+
+        font-size: 18px;
+
+        padding: 7px;
+
+    }
+
+
+    .veiculo {
+
+        font-size: 14px;
+
+    }
+
+
+    th {
+
+        font-size: 8px;
+
+        height: 35px;
+
+    }
+
+
+    td {
+
+        height: 52px;
+
+        font-size: 9px;
+
+    }
+
+
+    .nivel {
+
+        width: 11px;
+
+        height: 11px;
+
+    }
+
+
+    .combustivel-legenda {
+
+        font-size: 6px;
+
+    }
+
+
+    .destino {
+
+        min-height: 30px;
+
+    }
+
+
+    .assinatura {
+
+        height: 35px;
+
+    }
+
+}
+
+
+/* =========================================================
+   IMPRESSÃO DA CONSULTA
+========================================================= */
+
+@media print {
+
+    body.imprimindo-consulta .container > *:not(.consulta) {
+
+        display: none !important;
+
+    }
+
+    body.imprimindo-consulta .consulta {
+
+        display: block !important;
+
+        border: none;
+
+        padding: 0;
+
+        margin: 0;
+
+    }
+
+    body.imprimindo-consulta .filtros,
+    body.imprimindo-consulta .botoes-consulta {
+
+        display: none !important;
+
+    }
+
+    body.imprimindo-consulta .consulta-titulo {
+
+        border: none;
+
+        margin-bottom: 10px;
+
+    }
+
+    body.imprimindo-consulta .resultado-consulta {
+
+        margin-top: 0;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   CONTROLE DE TROCA DE ÓLEO
+========================================================= */
+.controle-oleo {
+    margin-top: 25px;
+    border: 2px solid #1b5e20;
+    background: #fff;
+    padding: 15px;
+}
+.controle-oleo-titulo {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px;
+    margin-bottom: 15px;
+    background: #e8f5e9;
+    border: 1px solid #1b5e20;
+}
+.oleo-campos {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(130px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.oleo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.oleo-campo label {
+    font-size: 12px;
+    font-weight: bold;
+}
+.oleo-campo input,
+.oleo-campo select {
+    width: 100%;
+    height: 38px;
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 14px;
+}
+.oleo-fixo {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #f3f3f3;
+    font-weight: bold;
+    color: #1b5e20;
+}
+.oleo-acoes {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+.btn-salvar-oleo {
+    background: #1b5e20;
+    color: white;
+}
+#statusOleo {
+    text-align: center;
+    margin-top: 12px;
+    min-height: 20px;
+    font-weight: bold;
+}
+@media (max-width: 900px) {
+    .oleo-campos {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+    }
+}
+@media (max-width: 480px) {
+    .oleo-campos {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    .controle-oleo { display: none !important; }
 }
 
 </style>
 
 </head>
 
+
 <body>
 
-<!-- ==================================================
-     FUNDO DO MENU
-================================================== -->
 
-<div id="fundoMenu" onclick="fecharMenu()"></div>
+<div class="container">
 
-<!-- ==================================================
-     MENU LATERAL
-================================================== -->
 
-<nav id="menuLateral">
+    <!-- =====================================================
+         TÍTULO
+    ====================================================== -->
 
-  <div class="menuHeader">
+    <div class="titulo">
 
- 
-<span>📋 Menu Principal</span>
+        CONTROLE DE UTILIZAÇÃO DE VEÍCULO
 
-<button type="button" onclick="fecharMenu()">✖</button>
- 
+    </div>
 
-  </div>
 
-<a href="index.html">🏠 Menu Principal</a>
+    <!-- =====================================================
+         VEÍCULO
+    ====================================================== -->
 
-  <hr>
+    <div class="veiculo">
 
-<a href="pedidosdecompras.html">🛒 Pedido de Compra</a>
+        <span>Veículo:</span>
 
-<a href="retiradademercadoria.html">📥 Retirada de Mercadoria</a>
+        <select id="veiculo">
 
-<a href="entrada.html" onclick="fecharMenu()">📦 Entrada de Mercadoria</a>
+            <option value="FOX">
+                FOX
+            </option>
 
-<a href="inventario.html">📋 Inventário</a>
+            <option value="FORD KA">
+                FORD KA
+            </option>
 
-  <hr>
+            <option value="SAVEIRO">
+                SAVEIRO
+            </option>
 
-<a href="controlefiscal.html">🧾 Controle Fiscal</a>
+            <option value="STRADA">
+                STRADA
+            </option>
 
-<a href="entradanotas.html">🧾 Entrada de Notas</a>
+        </select>
 
-<a href="relatoriofiscal.html">📊 Relatório Fiscal</a>
+    </div>
 
-  <hr>
 
-<a href="endereco.html">📍 Endereços de Fornecedores</a>
+    <!-- =====================================================
+         TABELA
+    ====================================================== -->
 
-<a href="controledeveiculo.html">🚚 Controle de Veículos</a>
+    <div class="tabela-wrapper">
 
-  <hr>
+        <table>
 
-<a href="admin.html">⚙️ Administração</a>
+            <thead>
 
-</nav>
+                <tr>
 
-<!-- ==================================================
-     LOADER
-================================================== -->
+                    <th class="col-data">
+                        DATA
+                    </th>
 
-<div id="loaderEntrada">
+                    <th class="col-condutor">
+                        CONDUTOR
+                    </th>
 
-  <div class="loader"></div>
+                    <th class="col-hora">
+                        HORA<br>SAÍDA
+                    </th>
 
-  <p>Processando...</p>
+                    <th class="col-km">
+                        KM<br>SAÍDA
+                    </th>
+
+                    <th class="col-comb">
+                        COMBUSTÍVEL<br>SAÍDA
+                    </th>
+
+                    <th class="col-destino">
+                        ORIGEM / DESTINO
+                    </th>
+
+                    <th class="col-km-chegada">
+                        KM<br>CHEGADA
+                    </th>
+
+                    <th class="col-rodados">
+                        KM<br>RODADOS
+                    </th>
+
+                    <th class="col-comb-chegada">
+                        COMBUSTÍVEL<br>CHEGADA
+                    </th>
+
+                    <th class="col-assinatura">
+                        ASSINATURA
+                    </th>
+
+                    <th class="col-acoes">
+                        AÇÃO
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="corpoTabela">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTÕES
+    ====================================================== -->
+
+    <div class="botoes">
+
+
+        <button
+            class="btn-adicionar"
+            onclick="adicionarLinha()">
+
+            + ADICIONAR REGISTRO
+
+        </button>
+
+
+        <button
+            class="btn-salvar"
+            onclick="salvarRegistros()">
+
+            💾 SALVAR REGISTRO
+
+        </button>
+
+
+        <button
+            class="btn-imprimir"
+            onclick="window.print()">
+
+            🖨️ IMPRIMIR
+
+        </button>
+
+
+        <button
+            class="btn-limpar"
+            onclick="limparTabela()">
+
+            🗑️ LIMPAR
+
+        </button>
+
+
+    </div>
+
+
+    <div id="status"></div>
+
+
+
+    <!-- =====================================================
+         CONTROLE DE TROCA DE ÓLEO
+    ====================================================== -->
+    <div class="controle-oleo">
+        <div class="controle-oleo-titulo">
+            🛢️ CONTROLE DE TROCA DE ÓLEO
+        </div>
+
+        <div class="oleo-campos">
+            <!-- DATA fica oculta e é preenchida automaticamente antes de salvar. -->
+            <input type="hidden" id="dataOleo">
+
+            <div class="oleo-campo">
+                <label for="veiculoOleo">VEÍCULO</label>
+                <select id="veiculoOleo">
+                    <option value="FOX">FOX</option>
+                    <option value="FORD KA">FORD KA</option>
+                    <option value="SAVEIRO">SAVEIRO</option>
+                    <option value="STRADA">STRADA</option>
+                </select>
+            </div>
+
+            <div class="oleo-campo">
+                <label for="condutorOleo">CONDUTOR</label>
+                <select id="condutorOleo" required>
+                    <option value="">Selecione</option>
+                    <option value="Altair">Altair</option>
+                    <option value="Daniel">Daniel</option>
+                    <option value="Mariza">Mariza</option>
+                    <option value="Gabriel">Gabriel</option>
+                    <option value="Guilherme">Guilherme</option>
+                    <option value="Josué">Josué</option>
+                    <option value="Juliana">Juliana</option>
+                    <option value="Júlio">Júlio</option>
+                    <option value="Mayara">Mayara</option>
+                    <option value="Robson">Robson</option>
+                    <option value="Samuel">Samuel</option>
+                </select>
+            </div>
+
+            <!-- HORA fica oculta e permanece em branco no registro. -->
+            <input type="hidden" id="horaOleo" value="">
+
+            <div class="oleo-campo">
+                <label for="kmAtualOleo">KM ATUAL</label>
+                <input type="number" id="kmAtualOleo" min="0" step="1" placeholder="KM atual">
+            </div>
+
+            <!-- REGISTRO fica oculto, mas é gravado no campo origemDestino. -->
+            <input type="hidden" id="registroOleo" value="TROCA DE ÓLEO">
+
+            <div class="oleo-campo">
+                <label for="proximaTrocaOleo">PREVISÃO PRÓXIMA TROCA</label>
+                <input type="number" id="proximaTrocaOleo" min="0" step="1" placeholder="KM previsto">
+            </div>
+        </div>
+
+        <div class="oleo-acoes">
+            <button type="button" class="btn-salvar-oleo" onclick="salvarTrocaOleo()">
+                💾 SALVAR TROCA DE ÓLEO
+            </button>
+            <button type="button" class="btn-limpar" onclick="limparFormularioOleo()">
+                🗑️ LIMPAR
+            </button>
+        </div>
+
+        <div id="statusOleo"></div>
+    </div>
+
+    <!-- =====================================================
+         CONSULTA DE REGISTROS
+    ====================================================== -->
+
+    <div class="consulta">
+
+
+        <div class="consulta-titulo">
+
+            🔎 CONSULTAR REGISTROS DE UTILIZAÇÃO
+
+        </div>
+
+
+        <div class="filtros">
+
+
+            <!-- DATA INICIAL -->
+
+            <div class="filtro">
+
+                <label>
+                    Data inicial
+                </label>
+
+                <input
+                    type="date"
+                    id="dataInicial"
+                >
+
+            </div>
+
+
+            <!-- DATA FINAL -->
+
+            <div class="filtro">
+
+                <label>
+                    Data final
+                </label>
+
+                <input
+                    type="date"
+                    id="dataFinal"
+                >
+
+            </div>
+
+
+            <!-- VEÍCULO -->
+
+            <div class="filtro">
+
+                <label>
+                    Veículo
+                </label>
+
+                <select id="filtroVeiculo">
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option value="FOX">
+                        FOX
+                    </option>
+
+                    <option value="FORD KA">
+                        FORD KA
+                    </option>
+
+                    <option value="SAVEIRO">
+                        SAVEIRO
+                    </option>
+
+                    <option value="STRADA">
+                        STRADA
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- BOTÃO BUSCAR -->
+
+            <div class="filtro-botao">
+
+                <button
+                    class="btn-buscar"
+                    onclick="buscarRegistros()">
+
+                    🔎 BUSCAR
+
+                </button>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- RESULTADO -->
+
+        <div
+            id="resultadoConsulta"
+            class="resultado-consulta">
+
+            <div class="mensagem-consulta">
+
+                Informe o período e clique em BUSCAR.
+
+            </div>
+
+        </div>
+
+
+        <!-- IMPRIMIR -->
+
+        <div class="botoes-consulta">
+
+            <button
+                class="btn-imprimir"
+                onclick="imprimirConsulta()">
+
+                🖨️ IMPRIMIR RESULTADO
+
+            </button>
+
+        </div>
+
+
+    </div>
+
 
 </div>
 
-<!-- ==================================================
-     HEADER
-================================================== -->
 
-<header>
-
-  <div class="header-top">
-
- 
-<button
-  id="btnMenuPrincipal"
-  onclick="abrirMenu()">
-  ☰ Menu
-</button>
-
-<span>Entrada de Produtos</span>
-
-<div class="acoes">
-
-  <a
-    href="https://consulta-estoque-app.web.app/imagens.html"
-    target="_blank">
-
-    <button>
-      Inserir Imagens
-    </button>
-
-  </a>
-
-  <button
-    id="novoProdutoBtn"
-    onclick="abrirNovoProduto()">
-
-    ➕ Produto
-
-  </button>
-
-  <button
-    id="carrinhoBtn"
-    onclick="abrirCarrinho()">
-
-    🛒 Carrinho
-    (<span id="qtdCarrinho">0</span>)
-
-  </button>
-
-</div>
- 
-
-  </div>
-
-  <!-- USUÁRIO LOGADO -->
-
-  <div id="userBox">
-
- 
-<img
-  id="userFoto"
-  src="https://i.imgur.com/6VBx3io.png"
-  alt="Usuário">
-
-<div>
-
-  <div id="userNome">
-    Usuário
-  </div>
-
-  <div id="userTipo">
-    Carregando...
-  </div>
-
-</div>
-
-<button
-  type="button"
-  onclick="logout()">
-
-  Sair
-
-</button>
- 
-
-  </div>
-
-  <!-- ADMIN -->
-
-<button
- id="btnAdmin"
- type="button"
- onclick="window.location.href='admin.html'"
- style="
-   display:none;
-   background:#fff;
-   color:#1b5500;
-   border:none;
-   border-radius:6px;
-   padding:7px 10px;
-   font-weight:bold;
- ">
-
- 
-⚙️ Admin
- 
-
-  </button>
-
-  <!-- BUSCA -->
-
-  <div class="header-busca">
-
- 
-<input
-  id="busca"
-  placeholder="Buscar produto, Caixa ou Categoria..."
-  oninput="debounceBuscar()">
- 
-
-  </div>
-
-</header>
-
-<!-- ==================================================
-     CATEGORIAS
-================================================== -->
-
-<aside id="sidebar">
-
-  <h3>Categorias</h3>
-
-  <div id="categorias"></div>
-
-</aside>
-
-<!-- ==================================================
-     CONTEÚDO
-================================================== -->
-
-<main>
-
-  <div id="loading"></div>
-
-  <div id="erro" class="erro"></div>
-
-  <div id="produtos"></div>
-
-</main>
-
-<!-- ==================================================
-     MODAL CARRINHO
-================================================== -->
-
-<div id="modalCarrinho">
-
-  <div id="boxCarrinho">
-
- 
-<h2 style="text-align:center;">
-  Carrinho de Entrada
-</h2>
-
-<div class="tabela-scroll">
-
-  <table>
-
-    <thead>
-
-      <tr>
-
-        <th>CATEGORIA</th>
-
-        <th>Produto</th>
-
-        <th>Caixa</th>
-
-        <th>Qtd</th>
-
-        <th>Valor Compra</th>
-
-        <th>IPI %</th>
-
-        <th>ICMS %</th>
-
-        <th>VENDA %</th>
-
-        <th>Total</th>
-
-        <th>Ação</th>
-
-      </tr>
-
-    </thead>
-
-    <tbody id="listaCarrinho"></tbody>
-
-  </table>
-
-</div>
-
-<div class="total-geral">
-
-  Total Geral:
-
-  <span id="totalGeral">
-    R$ 0,00
-  </span>
-
-</div>
-
-<br>
-
-<button onclick="fecharCarrinho()">
-  Fechar
-</button>
-
-<button
-  onclick="salvarEntrada()"
-  style="
-    background:#0d6efd;
-    color:#fff;
-    padding:10px 20px;
-    border:none;
-  ">
-
-  SALVAR ENTRADA
-
-</button>
-
-<button
-  onclick="imprimirTodasEtiquetas()"
-  style="
-    background:#0d6efd;
-    color:#fff;
-    padding:10px 20px;
-    border:none;
-  ">
-
-  🏷️ Imprimir Todas as Etiquetas
-
-</button>
- 
-
-  </div>
-
-</div>
-
-<!-- ==================================================
-     CONFIG
-================================================== -->
+<!-- =========================================================
+     CONFIGURAÇÃO DA API
+========================================================= -->
 
 <script src="config.js"></script>
 
 <script>
 
-const API_URL = window.CONFIG.API_URL;
-
-let carrinho = [];
-
-let produtos = [];
-
-let produtosBase = [];
-
-let categoriaAtual = "";
-
-let timerBusca;
-
-let timerCarrinho;
+const API_URL =
+    window.CONFIG.API_URL;
 
 </script>
 
-<!-- ==================================================
-     FIREBASE / LOGIN
-================================================== -->
 
 <script>
 
-const firebaseConfig = {
+/* =========================================================
+   CONTADOR
+========================================================= */
 
-  apiKey: "AIzaSyCxrHKJhD7sY3msvUrDBbeNNvFeuYsAQuA",
+let contador = 0;
 
-  authDomain: "consulta-estoque-app.firebaseapp.com",
 
-  projectId: "consulta-estoque-app",
+/* =========================================================
+   CRIAR COMBUSTÍVEL 0 A 10
+========================================================= */
 
-  storageBucket: "consulta-estoque-app.firebasestorage.app",
+function criarCombustivel(nome) {
 
-  messagingSenderId: "1065893590092",
+    let html = `
+        <div class="combustivel">
+    `;
 
-  appId: "1:1065893590092:web:479ebc4a07cf66457430e9"
 
-};
+    for (let i = 0; i <= 10; i++) {
 
-firebase.initializeApp(firebaseConfig);
+        html += `
 
-const auth = firebase.auth();
+            <label title="Nível ${i}">
 
-const db = firebase.firestore();
+                <input
+                    type="radio"
+                    name="${nome}"
+                    value="${i}"
+                >
 
-let usuarioLogado = null;
+                <span class="nivel"></span>
 
-let loginVerificado = false;
+                <span class="combustivel-legenda">
+                    ${i}
+                </span>
 
-auth.onAuthStateChanged(async user => {
+            </label>
 
-  if (!user) {
+        `;
 
-    window.location.href = "login.html";
+    }
 
-    return;
 
-  }
+    html += `
+        </div>
+    `;
 
-  try {
 
-    const doc = await db
-      .collection("usuarios")
-      .doc(user.uid)
-      .get();
+    return html;
 
-    if (!doc.exists) {
+}
 
-      const novoUsuario = {
 
-        nome: user.displayName || "Usuário",
+/* =========================================================
+   ADICIONAR LINHA
+========================================================= */
 
-        email: user.email || "",
+function adicionarLinha() {
 
-        tipo: "funcionario",
+    contador++;
 
-        ativo: true,
 
-        nivel: 0
+    const tbody =
+        document.getElementById(
+            "corpoTabela"
+        );
 
-      };
 
-      await db
-        .collection("usuarios")
-        .doc(user.uid)
-        .set(novoUsuario);
+    const linha =
+        document.createElement("tr");
 
-      usuarioLogado = novoUsuario;
+
+    linha.id =
+        "linha_" + contador;
+
+
+    linha.innerHTML = `
+
+        <td>
+
+            <input
+                type="date"
+                class="data"
+            >
+
+        </td>
+
+
+        <td>
+
+            <select
+                class="condutor"
+                required
+            >
+
+                <option value="">
+                    Selecione
+                </option>
+
+                <option value="Altair">
+                    Altair
+                </option>
+
+                <option value="Daniel">
+                    Daniel
+                </option>
+
+                <option value="Mariza">
+                    Mariza
+                </option>
+                <option value="Gabriel">
+                    Gabriel
+                </option>
+
+                <option value="Guilherme">
+                    Guilherme
+                </option>
+
+                <option value="Josué">
+                    Josué
+                </option>
+
+                <option value="Juliana">
+                    Juliana
+                </option>
+
+                <option value="Júlio">
+                    Júlio
+                </option>
+
+                <option value="Mayara">
+                    Mayara
+                </option>
+
+                <option value="Robson">
+                    Robson
+                </option>
+
+                <option value="Samuel">
+                    Samuel
+                </option>
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="time"
+                class="hora"
+            >
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="number"
+                min="0"
+                step="1"
+                class="km-saida"
+                placeholder="KM"
+                oninput="calcularKM(this)"
+            >
+
+        </td>
+
+
+        <td>
+
+            ${criarCombustivel(
+                "comb_saida_" + contador
+            )}
+
+        </td>
+
+
+        <td>
+
+            <textarea
+                class="destino"
+                placeholder="Origem / Destino"
+            ></textarea>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="number"
+                min="0"
+                step="1"
+                class="km-chegada"
+                placeholder="KM"
+                oninput="calcularKM(this)"
+            >
+
+        </td>
+
+
+        <td class="km-rodados">
+
+            -
+
+        </td>
+
+
+        <td>
+
+            ${criarCombustivel(
+                "comb_chegada_" + contador
+            )}
+
+        </td>
+
+
+        <td>
+
+            <textarea
+                class="assinatura"
+                placeholder="Assinatura"
+            ></textarea>
+
+        </td>
+
+
+        <td class="col-acoes">
+
+            <button
+                class="btn-excluir"
+                onclick="excluirLinha('${linha.id}')">
+
+                EXCLUIR
+
+            </button>
+
+        </td>
+
+    `;
+
+
+    tbody.appendChild(linha);
+
+}
+
+
+/* =========================================================
+   CALCULAR KM
+========================================================= */
+
+function calcularKM(elemento) {
+
+    const linha =
+        elemento.closest("tr");
+
+
+    const kmSaida =
+        parseFloat(
+            linha.querySelector(
+                ".km-saida"
+            ).value
+        );
+
+
+    const kmChegada =
+        parseFloat(
+            linha.querySelector(
+                ".km-chegada"
+            ).value
+        );
+
+
+    const resultado =
+        linha.querySelector(
+            ".km-rodados"
+        );
+
+
+    if (
+        !isNaN(kmSaida) &&
+        !isNaN(kmChegada)
+    ) {
+
+        const km =
+            kmChegada - kmSaida;
+
+
+        if (km >= 0) {
+
+            resultado.textContent =
+                km.toLocaleString("pt-BR")
+                + " km";
+
+            resultado.classList.remove(
+                "erro"
+            );
+
+        } else {
+
+            resultado.textContent =
+                "ERRO";
+
+            resultado.classList.add(
+                "erro"
+            );
+
+        }
 
     } else {
 
-      usuarioLogado = doc.data();
+        resultado.textContent = "-";
+
+        resultado.classList.remove(
+            "erro"
+        );
 
     }
 
-    const tipo = String(
-      usuarioLogado.tipo || ""
-    )
-      .trim()
-      .toLowerCase();
+}
 
-    window.podeEditar =
-      tipo === "admin" ||
-      tipo === "administrativo";
 
-    if (usuarioLogado.ativo === false) {
+/* =========================================================
+   PEGAR COMBUSTÍVEL
+========================================================= */
 
-      alert(
-        "Seu acesso está aguardando liberação do administrador."
-      );
+function pegarCombustivel(linha, tipo) {
 
-      await auth.signOut();
+    const selecionado =
+        linha.querySelector(
+            `input[name^="comb_${tipo}_"]:checked`
+        );
 
-      window.location.href = "login.html";
 
-      return;
+    if (selecionado) {
+
+        return selecionado.value;
 
     }
 
-    /* =========================================
-       PREENCHER USUÁRIO NO CABEÇALHO
-    ========================================= */
 
-    const userNome =
-      document.getElementById("userNome");
+    return "";
 
-    const userTipo =
-      document.getElementById("userTipo");
+}
 
-    const userFoto =
-      document.getElementById("userFoto");
 
-    if (userNome) {
+/* =========================================================
+   FORMATAR DATA PARA API
+========================================================= */
 
-      userNome.textContent =
-        usuarioLogado.nome ||
-        user.displayName ||
-        "Usuário";
+function formatarDataParaAPI(data) {
 
-    }
+    return data || "";
 
-    if (userTipo) {
+}
 
-      userTipo.textContent =
-        usuarioLogado.tipo ||
-        "funcionario";
 
-    }
+/* =========================================================
+   SALVAR REGISTROS
+========================================================= */
 
-    if (userFoto) {
+async function salvarRegistros() {
 
-      userFoto.src =
-        user.photoURL ||
-        "https://i.imgur.com/6VBx3io.png";
+    const status =
+        document.getElementById(
+            "status"
+        );
 
-    }
 
-    /* =========================================
-       BOTÃO ADMIN
-    ========================================= */
+    const linhas =
+        document.querySelectorAll(
+            "#corpoTabela tr"
+        );
 
-    const btnAdmin =
-      document.getElementById("btnAdmin");
 
-    if (btnAdmin) {
+    const veiculo =
+        document.getElementById(
+            "veiculo"
+        ).value;
 
-      btnAdmin.style.display =
-        tipo === "admin"
-          ? "inline-block"
-          : "none";
 
-    }
+    const registros = [];
 
-    loginVerificado = true;
-
-    console.log(
-      "Usuário autenticado:",
-      usuarioLogado
-    );
-
-    /* =========================================
-       CARREGAR PRODUTOS SOMENTE APÓS LOGIN
-    ========================================= */
-
-    await carregarProdutos();
-
-  } catch (erro) {
-
-    console.error(
-      "Erro ao verificar usuário:",
-      erro
-    );
-
-    alert(
-      "Erro ao verificar seu acesso."
-    );
 
     try {
 
-      await auth.signOut();
 
-    } catch (e) {
+        for (
+            const linha
+            of linhas
+        ) {
 
-      console.error(e);
+
+            const data =
+                linha.querySelector(
+                    ".data"
+                ).value;
+
+
+            const condutor =
+                linha.querySelector(
+                    ".condutor"
+                ).value.trim();
+
+
+            const horaSaida =
+                linha.querySelector(
+                    ".hora"
+                ).value;
+
+
+            const kmSaida =
+                linha.querySelector(
+                    ".km-saida"
+                ).value;
+
+
+            const origemDestino =
+                linha.querySelector(
+                    ".destino"
+                ).value.trim();
+
+
+            const kmChegada =
+                linha.querySelector(
+                    ".km-chegada"
+                ).value;
+
+
+            const assinatura =
+                linha.querySelector(
+                    ".assinatura"
+                ).value.trim();
+
+
+            const combustivelSaida =
+                pegarCombustivel(
+                    linha,
+                    "saida"
+                );
+
+
+            const combustivelChegada =
+                pegarCombustivel(
+                    linha,
+                    "chegada"
+                );
+
+
+            /* =============================================
+               IGNORAR LINHA TOTALMENTE VAZIA
+            ============================================= */
+
+            if (
+
+                !data &&
+                !condutor &&
+                !horaSaida &&
+                !kmSaida &&
+                !origemDestino &&
+                !kmChegada &&
+                !assinatura
+
+            ) {
+
+                continue;
+
+            }
+
+
+            /* =============================================
+               VALIDAR DATA
+            ============================================= */
+
+            if (!data) {
+
+                alert(
+                    "Preencha a DATA."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               VALIDAR CONDUTOR
+            ============================================= */
+
+            if (!condutor) {
+
+                alert(
+                    "Selecione o CONDUTOR."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               VALIDAR KM
+            ============================================= */
+
+            if (
+
+                kmSaida !== "" &&
+                kmChegada !== "" &&
+                Number(kmChegada) <
+                Number(kmSaida)
+
+            ) {
+
+                alert(
+                    "A KM CHEGADA não pode ser menor que a KM SAÍDA."
+                );
+
+                return;
+
+            }
+
+
+            /* =============================================
+               ADICIONAR REGISTRO
+            ============================================= */
+
+            registros.push({
+
+                data:
+                    formatarDataParaAPI(
+                        data
+                    ),
+
+                veiculo:
+                    veiculo,
+
+                condutor:
+                    condutor,
+
+                horaSaida:
+                    horaSaida,
+
+                kmSaida:
+                    kmSaida,
+
+                combustivelSaida:
+                    combustivelSaida,
+
+                origemDestino:
+                    origemDestino,
+
+                kmChegada:
+                    kmChegada,
+
+                combustivelChegada:
+                    combustivelChegada,
+
+                assinatura:
+                    assinatura
+
+            });
+
+        }
+
+
+        /* =================================================
+           VERIFICAR REGISTROS
+        ================================================= */
+
+        if (
+            registros.length === 0
+        ) {
+
+            alert(
+                "Não existe nenhum registro preenchido para salvar."
+            );
+
+            return;
+
+        }
+
+
+        /* =================================================
+           STATUS
+        ================================================= */
+
+        status.textContent =
+            "⏳ Salvando registros...";
+
+        status.className =
+            "status-carregando";
+
+
+        /* =================================================
+           PREPARAR DADOS
+        ================================================= */
+
+        const parametros =
+            new URLSearchParams();
+
+
+        parametros.append(
+            "action",
+            "controleveiculo2"
+        );
+
+
+        parametros.append(
+            "registros",
+            JSON.stringify(
+                registros
+            )
+        );
+
+
+        /* =================================================
+           ENVIAR PARA API
+        ================================================= */
+
+        const resposta =
+            await fetch(
+                API_URL,
+                {
+
+                    method: "POST",
+
+                    body: parametros
+
+                }
+            );
+
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                "Erro HTTP: " +
+                resposta.status
+            );
+
+        }
+
+
+        const resultado =
+            await resposta.json();
+
+
+        /* =================================================
+           VERIFICAR RESPOSTA
+        ================================================= */
+
+        if (
+            !resultado.success
+        ) {
+
+            throw new Error(
+                resultado.erro ||
+                "Não foi possível salvar os registros."
+            );
+
+        }
+
+
+        /* =================================================
+           SUCESSO
+        ================================================= */
+
+        status.textContent =
+            "✅ " +
+            (
+                resultado.mensagem ||
+                "Registros salvos com sucesso!"
+            );
+
+
+        status.className =
+            "status-sucesso";
+
+
+        /* =================================================
+           LIMPAR REGISTROS SALVOS
+        ================================================= */
+
+        document.getElementById(
+            "corpoTabela"
+        ).innerHTML = "";
+
+
+        contador = 0;
+
+
+        adicionarLinha();
+
+        adicionarLinha();
+
 
     }
 
-    window.location.href = "login.html";
+    catch (erro) {
 
-  }
 
-});
+        console.error(
+            erro
+        );
 
-/* =========================================
-   SAIR
-========================================= */
 
-async function logout() {
+        status.textContent =
+            "❌ Erro ao salvar: " +
+            erro.message;
 
-  try {
 
-    await auth.signOut();
+        status.className =
+            "status-erro";
 
-    window.location.href = "login.html";
 
-  } catch (erro) {
+        alert(
+            "Erro ao salvar os registros:\n\n" +
+            erro.message
+        );
 
-    console.error(
-      "Erro ao sair:",
-      erro
-    );
-
-  }
+    }
 
 }
 
-</script>
 
-<!-- ==================================================
-     MENU
-================================================== -->
+/* =========================================================
+   EXCLUIR LINHA
+========================================================= */
 
-<script>
+function excluirLinha(id) {
 
-function abrirMenu() {
+    const linha =
+        document.getElementById(
+            id
+        );
 
-  document
-    .getElementById("menuLateral")
-    .classList.add("aberto");
 
-  document
-    .getElementById("fundoMenu")
-    .classList.add("aberto");
+    if (linha) {
 
-}
+        linha.remove();
 
-function fecharMenu() {
-
-  document
-    .getElementById("menuLateral")
-    .classList.remove("aberto");
-
-  document
-    .getElementById("fundoMenu")
-    .classList.remove("aberto");
+    }
 
 }
 
-</script>
 
-<!-- ==================================================
-     BUSCA
-================================================== -->
+/* =========================================================
+   LIMPAR
+========================================================= */
 
-<script>
+function limparTabela() {
 
-function debounceBuscar() {
 
-  clearTimeout(timerBusca);
-
-  timerBusca =
-    setTimeout(buscar, 300);
-
-}
-
-function buscar() {
-
-  const input =
-    document.getElementById("busca");
-
-  if (!input) return;
-
-  const termo =
-    input.value
-      .toString()
-      .toLowerCase()
-      .trim();
-
-  const filtrados =
-    produtosBase.filter(p => {
-
-      const produto =
-        String(p.PRODUTO || "")
-          .toLowerCase();
-
-      const caixa =
-        String(p.CAIXA || "")
-          .toLowerCase();
-
-      const categoria =
-        String(p.CATEGORIA || "")
-          .toLowerCase();
-
-      const mesmaCategoria =
-        !categoriaAtual ||
-        p.CATEGORIA === categoriaAtual;
-
-      return (
-        mesmaCategoria &&
-        (
-          produto.includes(termo) ||
-          caixa.includes(termo) ||
-          categoria.includes(termo)
+    if (
+        !confirm(
+            "Deseja realmente limpar os registros preenchidos?"
         )
-      );
+    ) {
 
-    });
+        return;
 
-  renderizarProdutos(filtrados);
+    }
 
-}
 
-</script>
+    document.getElementById(
+        "corpoTabela"
+    ).innerHTML = "";
 
-<!-- ==================================================
-     IMAGENS
-================================================== -->
 
-<script>
+    contador = 0;
 
-function tratarImagem(url) {
 
-  if (!url) {
+    adicionarLinha();
 
-    return "https://via.placeholder.com/300?text=Sem+Imagem";
+    adicionarLinha();
 
-  }
 
-  url = String(url).trim();
-
-  /* Google Drive /d/ID/ */
-
-  let match =
-    url.match(/\/d\/([^\/]+)/);
-
-  if (match && match[1]) {
-
-    return (
-      "https://lh3.googleusercontent.com/d/" +
-      match[1] +
-      "=s2000"
-    );
-
-  }
-
-  /* Google Drive id=ID */
-
-  match =
-    url.match(/[?&]id=([^&]+)/);
-
-  if (match && match[1]) {
-
-    return (
-      "https://lh3.googleusercontent.com/d/" +
-      match[1] +
-      "=s2000"
-    );
-
-  }
-
-  return url;
+    document.getElementById(
+        "status"
+    ).textContent = "";
 
 }
 
-</script>
 
-<!-- ==================================================
-     MODAL IMAGEM
-================================================== -->
+/* =========================================================
+   BUSCAR REGISTROS
+========================================================= */
 
-<script>
+async function buscarRegistros() {
 
-function fecharModal() {
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
+        );
 
-  const modal =
-    document.getElementById("modal");
 
-  if (modal) {
+    const dataInicial =
+        document.getElementById(
+            "dataInicial"
+        ).value;
 
-    modal.style.display = "none";
 
-  }
+    const dataFinal =
+        document.getElementById(
+            "dataFinal"
+        ).value;
 
-}
 
-function abrirModal(p) {
+    const veiculo =
+        document.getElementById(
+            "filtroVeiculo"
+        ).value;
 
-  const chave =
-    (p.CATEGORIA || "") +
-    (p.PRODUTO || "");
 
-  const modalImg =
-    document.getElementById("modalImg");
+    if (
+        dataInicial &&
+        dataFinal &&
+        dataInicial > dataFinal
+    ) {
 
-  const modalDesc =
-    document.getElementById("modalDesc");
+        alert(
+            "A data inicial não pode ser maior que a data final."
+        );
 
-  if (modalImg) {
+        return;
 
-    modalImg.src =
-      tratarImagem(p["IMAGEM APP"]);
+    }
 
-  }
 
-  if (modalDesc) {
+    resultado.innerHTML = `
 
-    modalDesc.innerHTML = `
+        <div class="mensagem-consulta">
 
-      <h2>${p.PRODUTO || ""}</h2>
+            ⏳ Buscando registros...
 
-      <p>
-        <b>Categoria:</b>
-        ${p.CATEGORIA || ""}
-      </p>
-
-      <p>
-        <b>Categoria + Produto:</b>
-        ${chave}
-      </p>
-
-      <p>
-        <b>Quantidade:</b>
-        ${p.QUANTIDADE || "0"}
-      </p>
-
-      <p>
-        <b>Caixa:</b>
-        ${p.CAIXA || ""}
-      </p>
-
-      <h2>
-        <p>
-          <b>Valor:</b>
-          ${dinheiro(p.VALOR_VENDA)}
-        </p>
-      </h2>
+        </div>
 
     `;
 
-  }
 
-  const modal =
-    document.getElementById("modal");
+    try {
 
-  if (modal) {
 
-    modal.style.display = "flex";
+        const parametros =
+            new URLSearchParams();
 
-  }
 
-}
+        parametros.append(
+            "action",
+            "listarcontrole2"
+        );
 
-</script>
 
-<!-- ==================================================
-     CARRINHO
-================================================== -->
+        parametros.append(
+            "dataInicial",
+            dataInicial
+        );
 
-<script>
 
-function addCarrinho(p) {
+        parametros.append(
+            "dataFinal",
+            dataFinal
+        );
 
-  const existente =
-    carrinho.find(
-      i =>
-        String(i.ID_PRODUTO) ===
-        String(p.ID_PRODUTO)
-    );
 
-  if (existente) {
+        parametros.append(
+            "veiculo",
+            veiculo
+        );
 
-    existente.qtd += 1;
 
-  } else {
+        const resposta =
+            await fetch(
+                API_URL,
+                {
 
-    carrinho.push({
+                    method: "POST",
 
-      IMAGEM:
-        p["IMAGEM APP"] || "",
+                    body: parametros
 
-      ID_PRODUTO:
-        p.ID_PRODUTO,
+                }
+            );
 
-      PRODUTO:
-        p.PRODUTO,
 
-      CATEGORIA:
-        p.CATEGORIA,
+        if (!resposta.ok) {
 
-      CAIXA:
-        p.CAIXA || "",
+            throw new Error(
+                "Erro HTTP: " +
+                resposta.status
+            );
 
-      qtd: 1,
+        }
 
-      valorCompra:
-        Number(p.VALOR_COMPRA) || 0,
 
-      ipi: 0,
+        const dados =
+            await resposta.json();
 
-      icms: 0,
 
-      venda: 0,
+        if (!dados.success) {
 
-      total:
-        Number(p.VALOR_COMPRA) || 0
+            throw new Error(
+                dados.erro ||
+                "Erro ao consultar registros."
+            );
 
-    });
+        }
 
-  }
 
-  atualizarIcone();
+        mostrarResultados(
+            dados.registros || []
+        );
 
-}
 
-function atualizarIcone() {
+    }
 
-  let totalItens = 0;
+    catch (erro) {
 
-  carrinho.forEach(item => {
+        console.error(
+            erro
+        );
 
-    totalItens +=
-      Number(item.qtd) || 0;
 
-  });
+        resultado.innerHTML = `
 
-  const qtd =
-    document.getElementById("qtdCarrinho");
+            <div
+                class="mensagem-consulta"
+                style="color:#c62828">
 
-  if (qtd) {
+                ❌ Erro ao consultar:
 
-    qtd.innerText = totalItens;
-
-  }
-
-}
-
-function abrirCarrinho() {
-
-  atualizarCarrinho();
-
-  document
-    .getElementById("modalCarrinho")
-    .style.display = "flex";
-
-}
-
-function fecharCarrinho() {
-
-  document
-    .getElementById("modalCarrinho")
-    .style.display = "none";
-
-}
-
-function dinheiro(valor) {
-
-  return Number(valor || 0)
-    .toLocaleString("pt-BR", {
-
-      style: "currency",
-
-      currency: "BRL"
-
-    });
-
-}
-
-function addCarrinhoPorId(id) {
-
-  const produto =
-    produtos.find(
-      p =>
-        String(p.ID_PRODUTO) ===
-        String(id)
-    );
-
-  if (!produto) {
-
-    alert("Produto não encontrado.");
-
-    return;
-
-  }
-
-  addCarrinho(produto);
-
-}
-
-function agendarAtualizacao() {
-
-  clearTimeout(timerCarrinho);
-
-  timerCarrinho =
-    setTimeout(
-      atualizarCarrinho,
-      200
-    );
-
-}
-
-function atualizarCarrinho() {
-
-  const tbody =
-    document.getElementById(
-      "listaCarrinho"
-    );
-
-  if (!tbody) return;
-
-  tbody.innerHTML = "";
-
-  let totalGeral = 0;
-
-  carrinho.forEach((i, idx) => {
-
-    const valorCompra =
-      Number(i.valorCompra) || 0;
-
-    const ipi =
-      Number(i.ipi) || 0;
-
-    const icms =
-      Number(i.icms) || 0;
-
-    const venda =
-      Number(i.venda) || 0;
-
-    const qtd =
-      Number(i.qtd) || 1;
-
-    const valorComIPI =
-      valorCompra +
-      (
-        valorCompra *
-        ipi /
-        100
-      );
-
-    const valorComICMS =
-      valorComIPI +
-      (
-        valorComIPI *
-        icms /
-        100
-      );
-
-    const valorFinal =
-      valorComICMS *
-      (
-        1 +
-        venda /
-        100
-      );
-
-    i.total = valorFinal;
-
-    totalGeral +=
-      valorFinal *
-      qtd;
-
-    tbody.innerHTML += `
-
-      <tr>
-
-        <td>
-          ${i.CATEGORIA || ""}
-        </td>
-
-        <td style="text-align:left;">
-
-          <div
-            style="
-              display:flex;
-              align-items:center;
-              gap:10px;
-            ">
-
-            <img
-              src="${tratarImagem(i.IMAGEM)}"
-              onerror="
-                this.onerror=null;
-                this.src='https://via.placeholder.com/50';
-              "
-              style="
-                width:70px;
-                height:70px;
-                object-fit:contain;
-                object-position:center;
-                background:#fff;
-                border-radius:6px;
-                padding:4px;
-              "
-            >
-
-            <div>
-
-              <b>
-                ${i.PRODUTO || ""}
-              </b>
+                ${escapeHtml(
+                    erro.message
+                )}
 
             </div>
 
-          </div>
-
-        </td>
-
-        <td>
-          ${i.CAIXA || ""}
-        </td>
-
-        <td>
-
-          <input
-            type="number"
-            min="1"
-            value="${qtd}"
-            oninput="
-              carrinho[${idx}].qtd =
-                Number(this.value) || 1;
-              agendarAtualizacao();
-            "
-          >
-
-        </td>
-
-        <td>
-
-          <input
-            type="number"
-            step="0.01"
-            value="${valorCompra}"
-            onchange="
-              carrinho[${idx}].valorCompra =
-                Number(this.value) || 0;
-              atualizarCarrinho();
-            "
-          >
-
-        </td>
-
-        <td>
-
-          <input
-            type="number"
-            step="0.01"
-            value="${ipi}"
-            onchange="
-              carrinho[${idx}].ipi =
-                Number(this.value) || 0;
-              atualizarCarrinho();
-            "
-          >
-
-        </td>
-
-        <td>
-
-          <input
-            type="number"
-            step="0.01"
-            value="${icms}"
-            onchange="
-              carrinho[${idx}].icms =
-                Number(this.value) || 0;
-              atualizarCarrinho();
-            "
-          >
-
-        </td>
-
-        <td>
-
-          <input
-            type="number"
-            step="0.01"
-            value="${venda}"
-            onchange="
-              carrinho[${idx}].venda =
-                Number(this.value) || 0;
-              atualizarCarrinho();
-            "
-          >
-
-        </td>
-
-        <td>
-
-          ${dinheiro(i.total)}
-
-        </td>
-
-        <td>
-
-          <button
-            onclick="
-              carrinho.splice(${idx},1);
-              atualizarCarrinho();
-              atualizarIcone();
-            ">
-
-            ❌
-
-          </button>
-
-        </td>
-
-      </tr>
-
-    `;
-
-  });
-
-  document
-    .getElementById("totalGeral")
-    .innerText =
-      dinheiro(totalGeral);
-
-}
-
-</script>
-
-<!-- ==================================================
-     PRODUTOS
-================================================== -->
-
-<script>
-
-function renderizarProdutos(lista) {
-
-  const div =
-    document.getElementById("produtos");
-
-  if (!div) return;
-
-  div.innerHTML = "";
-
-  const fragment =
-    document.createDocumentFragment();
-
-  lista.forEach(p => {
-
-    const card =
-      document.createElement("div");
-
-    card.className = "card";
-
-    const imagem =
-      tratarImagem(
-        p["IMAGEM APP"]
-      );
-
-    card.innerHTML = `
-
-      <img
-        src="${imagem}"
-        onerror="
-          this.onerror=null;
-          this.src='https://via.placeholder.com/300?text=Sem+Imagem';
-        "
-      >
-
-      <div class="info">
-
-        <b>
-          ${p.PRODUTO || ""}
-        </b>
-
-        <br>
-
-        Categoria:
-        ${p.CATEGORIA || "-"}
-
-        <br>
-
-        Estoque:
-        ${p.QUANTIDADE || 0}
-
-        <br>
-
-        Caixa:
-        ${p.CAIXA || ""}
-
-        <br>
-
-        Compra:
-        ${Number(
-          p.VALOR_COMPRA || 0
-        ).toLocaleString(
-          "pt-BR",
-          {
-            style: "currency",
-            currency: "BRL"
-          }
-        )}
-
-      </div>
-
-      <button class="btn-add">
-        ➕ Adicionar
-      </button>
-
-      <button class="btn-etiqueta">
-        🖨️ Etiqueta
-      </button>
-
-    `;
-
-    card
-      .querySelector("img")
-      .addEventListener(
-        "click",
-        () => abrirModal(p)
-      );
-
-    card
-      .querySelector(".btn-add")
-      .addEventListener(
-        "click",
-        () =>
-          addCarrinhoPorId(
-            p.ID_PRODUTO
-          )
-      );
-
-    card
-      .querySelector(".btn-etiqueta")
-      .addEventListener(
-        "click",
-        () =>
-          imprimirEtiqueta(p)
-      );
-
-    fragment.appendChild(card);
-
-  });
-
-  div.appendChild(fragment);
-
-}
-
-</script>
-
-<!-- ==================================================
-     CATEGORIAS
-================================================== -->
-
-<script>
-
-function renderizarCategorias() {
-
-  const div =
-    document.getElementById(
-      "categorias"
-    );
-
-  if (!div) return;
-
-  div.innerHTML = "";
-
-  const categorias =
-    [
-      ...new Set(
-
-        produtosBase
-          .map(
-            p =>
-              (
-                p.CATEGORIA || ""
-              ).trim()
-          )
-          .filter(Boolean)
-
-      )
-    ].sort();
-
-  criarLinkCategoria(
-    "Todas",
-    ""
-  );
-
-  categorias.forEach(cat => {
-
-    criarLinkCategoria(
-      cat,
-      cat
-    );
-
-  });
-
-  function criarLinkCategoria(
-    nome,
-    valor
-  ) {
-
-    const a =
-      document.createElement("a");
-
-    a.href = "#";
-
-    a.textContent = nome;
-
-    if (
-      valor === categoriaAtual
-    ) {
-
-      a.classList.add("ativo");
+        `;
 
     }
 
-    a.onclick = e => {
+}
 
-      e.preventDefault();
 
-      categoriaAtual = valor;
+/* =========================================================
+   MOSTRAR RESULTADOS
+========================================================= */
 
-      document
-        .querySelectorAll(
-          "#categorias a"
-        )
-        .forEach(
-          el =>
-            el.classList.remove(
-              "ativo"
-            )
+function mostrarResultados(registros) {
+
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
         );
 
-      a.classList.add("ativo");
 
-      buscar();
+    if (!registros.length) {
 
+        resultado.innerHTML = `
+
+            <div class="mensagem-consulta">
+
+                ⚠️ Nenhum registro encontrado
+                para o período informado.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    let totalKm = 0;
+
+
+    let html = `
+
+        <table class="tabela-resultados">
+
+            <thead>
+
+                <tr>
+
+                    <th>DATA</th>
+
+                    <th>VEÍCULO</th>
+
+                    <th>CONDUTOR</th>
+
+                    <th>HORA</th>
+
+                    <th>KM SAÍDA</th>
+
+                    <th>COMB. SAÍDA</th>
+
+                    <th>ORIGEM / DESTINO</th>
+
+                    <th>KM CHEGADA</th>
+
+                    <th>KM RODADOS</th>
+
+                    <th>COMB. CHEGADA</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+    `;
+
+
+    registros.forEach(
+        registro => {
+
+            const km =
+                Number(
+                    registro.kmRodados || 0
+                );
+
+
+            totalKm += km;
+
+
+            html += `
+
+                <tr>
+
+                    <td>
+                        ${formatarDataBR(
+                            registro.data
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.veiculo
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.condutor
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.horaSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.kmSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${formatarCombustivel(
+                            registro.combustivelSaida
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.origemDestino
+                        )}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            registro.kmChegada
+                        )}
+                    </td>
+
+                    <td>
+
+                        <strong>
+                            ${
+                                registro.kmRodados ||
+                                0
+                            }
+                        </strong>
+
+                    </td>
+
+                    <td>
+                        ${formatarCombustivel(
+                            registro.combustivelChegada
+                        )}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+    );
+
+
+    html += `
+
+            </tbody>
+
+        </table>
+
+
+        <div class="km-total">
+
+            TOTAL DE KM RODADOS:
+
+            <strong>
+
+                ${totalKm.toLocaleString(
+                    "pt-BR"
+                )}
+
+                km
+
+            </strong>
+
+        </div>
+
+    `;
+
+
+    resultado.innerHTML =
+        html;
+
+}
+
+
+/* =========================================================
+   FORMATAR DATA BR
+========================================================= */
+
+function formatarDataBR(data) {
+
+    if (!data) {
+
+        return "";
+
+    }
+
+
+    const texto =
+        String(data);
+
+
+    /*
+       yyyy-mm-dd
+    */
+
+    const partes =
+        texto.split("-");
+
+
+    if (
+        partes.length === 3
+    ) {
+
+        return (
+
+            partes[2] +
+            "/" +
+            partes[1] +
+            "/" +
+            partes[0]
+
+        );
+
+    }
+
+
+    return texto;
+
+}
+
+
+/* =========================================================
+   FORMATAR COMBUSTÍVEL
+========================================================= */
+
+function formatarCombustivel(valor) {
+
+    if (
+        valor === "" ||
+        valor === null ||
+        valor === undefined
+    ) {
+        return "";
+    }
+
+    const nivel = Number(valor);
+
+    if (isNaN(nivel)) {
+        return escapeHtml(valor);
+    }
+
+    const porcentagem = nivel * 10;
+
+    return `
+        <strong>
+            ${nivel}/10
+        </strong>
+
+        <br>
+
+        <small class="porcentagem-combustivel nivel-${nivel}">
+            ${porcentagem}%
+        </small>
+    `;
+}
+/* =========================================================
+   ESCAPAR HTML
+========================================================= */
+
+function escapeHtml(valor) {
+
+    if (
+        valor === null ||
+        valor === undefined
+    ) {
+
+        return "";
+
+    }
+
+
+    return String(valor)
+
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+
+/* =========================================================
+   IMPRIMIR CONSULTA
+========================================================= */
+
+function imprimirConsulta() {
+
+    const resultado =
+        document.getElementById(
+            "resultadoConsulta"
+        );
+
+
+    if (
+        !resultado.innerHTML.trim()
+    ) {
+
+        alert(
+            "Faça uma consulta antes de imprimir."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        resultado.innerText.includes(
+            "Nenhum registro encontrado"
+        )
+    ) {
+
+        alert(
+            "Não existem registros para imprimir."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       Adiciona classe temporária
+       para imprimir somente a consulta.
+    */
+
+    document.body.classList.add(
+        "imprimindo-consulta"
+    );
+
+
+    setTimeout(
+        function() {
+
+            window.print();
+
+            document.body.classList.remove(
+                "imprimindo-consulta"
+            );
+
+        },
+        300
+    );
+
+}
+
+
+
+
+/* =========================================================
+   CONTROLE DE TROCA DE ÓLEO
+   Reutiliza a mesma API/ação e os campos da tabela atual.
+========================================================= */
+
+function dataLocalHoje() {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
+function iniciarFormularioOleo() {
+    document.getElementById("dataOleo").value = dataLocalHoje();
+}
+
+async function salvarTrocaOleo() {
+    const status = document.getElementById("statusOleo");
+
+    const data = document.getElementById("dataOleo").value;
+    const veiculo = document.getElementById("veiculoOleo").value;
+    const condutor = document.getElementById("condutorOleo").value.trim();
+    const horaSaida = document.getElementById("horaOleo").value;
+    const kmAtual = document.getElementById("kmAtualOleo").value;
+    const proximaTroca = document.getElementById("proximaTrocaOleo").value;
+
+    if (!data) {
+        alert("Preencha a DATA.");
+        return;
+    }
+    if (!condutor) {
+        alert("Selecione o CONDUTOR.");
+        return;
+    }
+    if (kmAtual === "" || Number(kmAtual) < 0) {
+        alert("Informe o KM ATUAL.");
+        return;
+    }
+    if (proximaTroca === "" || Number(proximaTroca) < 0) {
+        alert("Informe a PREVISÃO DA PRÓXIMA TROCA.");
+        return;
+    }
+    if (Number(proximaTroca) <= Number(kmAtual)) {
+        alert("A previsão da próxima troca deve ser maior que o KM atual.");
+        return;
+    }
+
+    // Mapeamento para os mesmos campos já utilizados pelo controle de veículo.
+    const registro = {
+        data: data,
+        veiculo: veiculo,
+        condutor: condutor,
+        horaSaida: horaSaida,
+        kmSaida: kmAtual,
+        combustivelSaida: "",
+        origemDestino: document.getElementById("registroOleo").value,
+        kmChegada: proximaTroca,
+        combustivelChegada: "",
+        assinatura: ""
     };
 
-    div.appendChild(a);
+    try {
+        status.textContent = "⏳ Salvando troca de óleo...";
+        status.className = "status-carregando";
 
-  }
+        const parametros = new URLSearchParams();
+        parametros.append("action", "controleveiculo2");
+        parametros.append("registros", JSON.stringify([registro]));
 
-}
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            body: parametros
+        });
 
-</script>
-
-<!-- ==================================================
-     CARREGAR PRODUTOS
-================================================== -->
-
-<script>
-
-async function carregarProdutos() {
-
-  try {
-
-    const url =
-      API_URL +
-      "?action=listarProdutos";
-
-    const res =
-      await fetch(url);
-
-    const data =
-      await res.json();
-
-    if (
-      !data.rows ||
-      !Array.isArray(data.rows)
-    ) {
-
-      throw new Error(
-        "Resposta inválida da API"
-      );
-
-    }
-
-    produtosBase =
-      data.rows;
-
-    produtos =
-      [...produtosBase];
-
-    renderizarCategorias();
-
-    renderizarProdutos(
-      produtos
-    );
-
-    carregarCategoriasManual();
-
-    console.log(
-      "Produtos carregados:",
-      produtos.length
-    );
-
-  } catch (e) {
-
-    console.error(
-      "Erro ao carregar produtos:",
-      e
-    );
-
-    const erro =
-      document.getElementById("erro");
-
-    if (erro) {
-
-      erro.innerText =
-        "Erro ao carregar produtos.";
-
-    }
-
-    alert(
-      "Erro ao carregar produtos. Veja o console."
-    );
-
-  }
-
-}
-
-</script>
-
-<!-- ==================================================
-     SALVAR ENTRADA
-================================================== -->
-
-<script>
-
-async function salvarEntrada() {
-
-  if (carrinho.length === 0) {
-
-    alert("Carrinho vazio");
-
-    return;
-
-  }
-
-  const loader =
-    document.getElementById(
-      "loaderEntrada"
-    );
-
-  if (loader) {
-
-    loader.style.display = "flex";
-
-  }
-
-  const itens =
-    carrinho.map(i => ({
-
-      ID_PRODUTO:
-        i.ID_PRODUTO,
-
-      CATEGORIA:
-        i.CATEGORIA,
-
-      CAIXA:
-        i.CAIXA,
-
-      PRODUTO:
-        i.PRODUTO,
-
-      QTD:
-        i.qtd,
-
-      VALOR_COMPRA:
-        i.valorCompra,
-
-      VALOR_VENDA:
-        i.total,
-
-      IPI:
-        i.ipi,
-
-      ICMS:
-        i.icms,
-
-      VENDA:
-        i.venda
-
-    }));
-
-  const form =
-    new URLSearchParams();
-
-  form.append(
-    "action",
-    "salvarEntrada"
-  );
-
-  form.append(
-    "itens",
-    JSON.stringify(itens)
-  );
-
-  try {
-
-    const res =
-      await fetch(
-        API_URL,
-        {
-          method: "POST",
-          body: form
+        if (!resposta.ok) {
+            throw new Error("Erro HTTP: " + resposta.status);
         }
-      );
 
-    const data =
-      await res.json();
+        const resultado = await resposta.json();
 
-    if (data.success) {
+        if (!resultado.success) {
+            throw new Error(resultado.erro || "Não foi possível salvar a troca de óleo.");
+        }
 
-      alert(
-        "Entrada salva com sucesso!"
-      );
+        status.textContent = "✅ " + (resultado.mensagem || "Troca de óleo registrada com sucesso!");
+        status.className = "status-sucesso";
 
-      carrinho = [];
+        document.getElementById("kmAtualOleo").value = "";
+        document.getElementById("proximaTrocaOleo").value = "";
+        document.getElementById("horaOleo").value = "";
+        document.getElementById("condutorOleo").value = "";
+        document.getElementById("dataOleo").value = dataLocalHoje();
 
-      atualizarCarrinho();
+        // Atualiza a consulta existente para mostrar o novo registro.
+        if (typeof buscarRegistros === "function") {
+            buscarRegistros();
+        }
 
-      atualizarIcone();
+    } catch (erro) {
+        console.error("Erro ao salvar troca de óleo:", erro);
+        status.textContent = "❌ Erro ao salvar: " + erro.message;
+        status.className = "status-erro";
+        alert("Erro ao salvar a troca de óleo:\n\n" + erro.message);
+    }
+}
 
-      fecharCarrinho();
+function limparFormularioOleo() {
+    document.getElementById("dataOleo").value = dataLocalHoje();
+    document.getElementById("condutorOleo").value = "";
+    document.getElementById("horaOleo").value = "";
+    document.getElementById("kmAtualOleo").value = "";
+    document.getElementById("proximaTrocaOleo").value = "";
+    document.getElementById("statusOleo").textContent = "";
+}
 
-    } else {
 
-      alert(
-        "Erro: " +
-        (
-          data.erro ||
-          "Erro desconhecido"
-        )
-      );
+/* =========================================================
+   INICIAR
+========================================================= */
+
+window.addEventListener(
+    "load",
+    function() {
+
+        adicionarLinha();
+
+        adicionarLinha();
+
+        iniciarFormularioOleo();
 
     }
-
-  } catch (e) {
-
-    console.error(e);
-
-    alert(
-      "Erro ao salvar entrada"
-    );
-
-  } finally {
-
-    if (loader) {
-
-      loader.style.display =
-        "none";
-
-    }
-
-  }
-
-}
+);
 
 </script>
 
-<!-- ==================================================
-     ETIQUETA INDIVIDUAL
-================================================== -->
-
-<script>
-
-function imprimirEtiqueta(produto) {
-
-  if (!produto) {
-
-    alert("Produto inválido!");
-
-    return;
-
-  }
-
-  const nome =
-    produto.PRODUTO || "";
-
-  const caixa =
-    produto.CAIXA || "";
-
-  const categoria =
-    produto.CATEGORIA || "";
-
-  const idProduto =
-    String(
-      produto.ID_PRODUTO || "0"
-    ).trim();
-
-  const idFormatado =
-    idProduto.padStart(
-      10,
-      "0"
-    );
-
-  const codigoBarra =
-    "789" +
-    idFormatado;
-
-  const etiquetaHTML = `
-
-<!DOCTYPE html>
-
-<html lang="pt-BR">
-
-<head>
-
-<meta charset="UTF-8">
-
-<title>Etiqueta de Identificação</title>
-
-<style>
-
-@page {
-  size: 150mm 100mm;
-  margin: 0;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.etiqueta {
-  width: 150mm;
-  height: 100mm;
-  border: 2px solid #000;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-}
-
-.produto {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  border-bottom: 2px solid #000;
-  padding: 8mm;
-}
-
-.categoria {
-  font-size: 22px;
-  font-weight: bold;
-  color: #444;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-
-.nomeProduto {
-  font-size: 34px;
-  font-weight: bold;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.caixa {
-  height: 18mm;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 28px;
-  font-weight: bold;
-  border-bottom: 2px solid #000;
-}
-
-.barcode {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.barcode img {
-  width: 125mm;
-  height: 35mm;
-  object-fit: contain;
-}
-
-.codigo {
-  margin-top: 5px;
-  font-size: 22px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-</style>
-
-</head>
-
-<body>
-
-<div class="etiqueta">
-
-  <div class="produto">
-
- 
-<div class="categoria">
-  ${categoria}
-</div>
-
-<div class="nomeProduto">
-  ${nome}
-</div>
- 
-
-  </div>
-
-  <div class="caixa">
-    CAIXA: ${caixa}
-  </div>
-
-  <div class="barcode">
-
- 
-<img
-  src="https://barcode.tec-it.com/barcode.ashx?data=${encodeURIComponent(codigoBarra)}&code=Code128&dpi=96&imagetype=png"
-  alt="Código de Barras"
->
-
-<div class="codigo">
-  ${codigoBarra}
-</div>
- 
-
-  </div>
-
-</div>
-
-</body>
-
-</html>
-
-`;
-
-const printWindow =
-window.open(
-"",
-"_blank"
-);
-
-if (!printWindow) {
-
- 
-alert(
-  "O navegador bloqueou a janela de impressão. Permita pop-ups."
-);
-
-return;
- 
-
-}
-
-printWindow.document.open();
-
-printWindow.document.write(
-etiquetaHTML
-);
-
-printWindow.document.close();
-
-setTimeout(() => {
-
- 
-printWindow.focus();
-
-printWindow.print();
- 
-
-}, 1500);
-
-}
-
-</script>
-
-<!-- ==================================================
-     TODAS AS ETIQUETAS
-================================================== -->
-
-<script>
-
-function imprimirTodasEtiquetas() {
-
-  if (carrinho.length === 0) {
-
-    alert("Carrinho vazio!");
-
-    return;
-
-  }
-
-  let htmlCompleto = `
-
-<!DOCTYPE html>
-
-<html lang="pt-BR">
-
-<head>
-
-<meta charset="UTF-8">
-
-<title>Etiquetas</title>
-
-<style>
-
-@page {
-  size: 100mm 150mm;
-  margin: 0;
-}
-
-html,
-body {
-  width: 100mm;
-  margin: 0;
-  padding: 0;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.pagina {
-  width: 100mm;
-  height: 150mm;
-  page-break-after: always;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-}
-
-.etiqueta {
-  width: 100%;
-  height: 50mm;
-  border: 2px solid #000;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-}
-
-.produto {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  border-bottom: 2px solid #000;
-  padding: 2mm;
-}
-
-.categoria {
-  font-size: 12px;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.nome {
-  font-size: 16px;
-  font-weight: bold;
-  line-height: 1.1;
-}
-
-.caixa {
-  height: 8mm;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 14px;
-  font-weight: bold;
-  line-height: 1.1;
-  border-bottom: 2px solid #000;
-}
-
-.barcode {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.barcode img {
-  width: 90mm;
-  height: 14mm;
-  object-fit: contain;
-}
-
-.codigo {
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-</style>
-
-</head>
-
-<body>
-
-`;
-
-carrinho.forEach(
-(p, index) => {
-
- 
-  if (index % 3 === 0) {
-
-    htmlCompleto +=
-      `<div class="pagina">`;
-
-  }
-
-  const categoria =
-    String(
-      p.CATEGORIA || ""
-    ).toUpperCase();
-
-  const nome =
-    String(
-      p.PRODUTO || ""
-    )
-      .replace(
-        /"/g,
-        "&quot;"
-      )
-      .toUpperCase();
-
-  const caixa =
-    String(
-      p.CAIXA || ""
-    ).toUpperCase();
-
-  const idProduto =
-    String(
-      p.ID_PRODUTO || "0"
-    ).trim();
-
-  const codigoBarra =
-    "789" +
-    idProduto.padStart(
-      10,
-      "0"
-    );
-
-  htmlCompleto += `
- 
-
-<div class="etiqueta">
-
-  <div class="produto">
-
- 
-<div class="categoria">
-  ${categoria}
-</div>
-
-<div class="nome">
-  ${nome}
-</div>
- 
-
-  </div>
-
-  <div class="caixa">
-    CAIXA: ${caixa}
-  </div>
-
-  <div class="barcode">
-
- 
-<img
-  src="https://barcode.tec-it.com/barcode.ashx?data=${encodeURIComponent(codigoBarra)}&code=Code128&dpi=96&imagetype=png"
->
-
-<div class="codigo">
-  ${codigoBarra}
-</div>
- 
-
-  </div>
-
-</div>
-
-`;
-
- 
-  if (
-    index % 3 === 2 ||
-    index ===
-      carrinho.length - 1
-  ) {
-
-    htmlCompleto +=
-      `</div>`;
-
-  }
-
-}
- 
-
-);
-
-htmlCompleto += `
-
-</body>
-
-</html>
-
-`;
-
-const printWindow =
-window.open(
-"",
-"_blank"
-);
-
-if (!printWindow) {
-
- 
-alert(
-  "O navegador bloqueou a janela de impressão. Permita pop-ups."
-);
-
-return;
- 
-
-}
-
-printWindow.document.open();
-
-printWindow.document.write(
-htmlCompleto
-);
-
-printWindow.document.close();
-
-setTimeout(() => {
-
- 
-printWindow.focus();
-
-printWindow.print();
- 
-
-}, 1500);
-
-}
-
-</script>
-
-<!-- ==================================================
-     NOVO PRODUTO MANUAL
-================================================== -->
-
-<div
-  id="modalNovoProduto"
-  style="
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.7);
-    justify-content:center;
-    align-items:center;
-    z-index:6000;
-  ">
-
-  <div
-    style="
-      background:#fff;
-      padding:20px;
-      width:400px;
-      max-width:95%;
-      max-height:90vh;
-      overflow-y:auto;
-      border-radius:10px;
-    ">
-
- 
-<h3>
-  Novo Produto Manual
-</h3>
-
-<label>
-  Categoria
-</label>
-
-<select
-  id="categoriaManual"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-</select>
-
-<label>
-  Produto
-</label>
-
-<input
-  id="produtoManual"
-  type="text"
-  placeholder="Nome do produto"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  Caixa
-</label>
-
-<input
-  id="caixaManual"
-  type="text"
-  value=""
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  Valor Compra
-</label>
-
-<input
-  id="valorManual"
-  type="number"
-  value="0"
-  step="0.01"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  IPI %
-</label>
-
-<input
-  id="ipiManual"
-  type="number"
-  value="0"
-  step="0.01"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  ICMS %
-</label>
-
-<input
-  id="icmsManual"
-  type="number"
-  value="0"
-  step="0.01"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  Venda %
-</label>
-
-<input
-  id="vendaManual"
-  type="number"
-  value="100"
-  step="0.01"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<label>
-  Link da Imagem
-</label>
-
-<input
-  id="imagemManual"
-  type="text"
-  placeholder="Cole o link da imagem"
-  oninput="previewImagemManual()"
-  style="
-    width:100%;
-    padding:8px;
-    margin-bottom:10px;
-  ">
-
-<div
-  style="
-    text-align:center;
-    margin-bottom:10px;
-  ">
-
-  <img
-    id="previewImagemManual"
-    style="
-      max-width:150px;
-      max-height:150px;
-      display:none;
-      border-radius:8px;
-    ">
-
-</div>
-
-<button
-  onclick="adicionarProdutoManual()"
-  style="
-    background:#1b5500;
-    color:#fff;
-    padding:10px;
-    width:100%;
-    border:none;
-  ">
-
-  Adicionar ao Carrinho
-
-</button>
-
-<br>
-<br>
-
-<button
-  onclick="fecharNovoProduto()"
-  style="
-    padding:10px;
-    width:100%;
-  ">
-
-  Cancelar
-
-</button>
- 
-
-  </div>
-
-</div>
-
-<script>
-
-function abrirNovoProduto() {
-
-  carregarCategoriasManual();
-
-  document
-    .getElementById(
-      "produtoManual"
-    ).value = "";
-
-  document
-    .getElementById(
-      "valorManual"
-    ).value = 0;
-
-  document
-    .getElementById(
-      "caixaManual"
-    ).value = "";
-
-  document
-    .getElementById(
-      "ipiManual"
-    ).value = 0;
-
-  document
-    .getElementById(
-      "icmsManual"
-    ).value = 0;
-
-  document
-    .getElementById(
-      "vendaManual"
-    ).value = 100;
-
-  document
-    .getElementById(
-      "imagemManual"
-    ).value = "";
-
-  const img =
-    document.getElementById(
-      "previewImagemManual"
-    );
-
-  img.src = "";
-
-  img.style.display =
-    "none";
-
-  document
-    .getElementById(
-      "modalNovoProduto"
-    )
-    .style.display = "flex";
-
-}
-
-function fecharNovoProduto() {
-
-  document
-    .getElementById(
-      "modalNovoProduto"
-    )
-    .style.display = "none";
-
-}
-
-function previewImagemManual() {
-
-  const url =
-    document
-      .getElementById(
-        "imagemManual"
-      )
-      .value
-      .trim();
-
-  const img =
-    document.getElementById(
-      "previewImagemManual"
-    );
-
-  if (!url) {
-
-    img.style.display =
-      "none";
-
-    img.src = "";
-
-    return;
-
-  }
-
-  img.onload = () => {
-
-    img.style.display =
-      "block";
-
-  };
-
-  img.onerror = () => {
-
-    img.style.display =
-      "none";
-
-  };
-
-  img.src =
-    tratarImagem(url);
-
-}
-
-function carregarCategoriasManual() {
-
-  const sel =
-    document.getElementById(
-      "categoriaManual"
-    );
-
-  if (!sel) return;
-
-  sel.innerHTML = "";
-
-  const categorias =
-    [
-      ...new Set(
-
-        produtosBase
-          .map(
-            p =>
-              (
-                p.CATEGORIA || ""
-              ).trim()
-          )
-          .filter(Boolean)
-
-      )
-    ].sort();
-
-  if (
-    categorias.length === 0
-  ) {
-
-    const opt =
-      document.createElement(
-        "option"
-      );
-
-    opt.value = "";
-
-    opt.textContent =
-      "Nenhuma categoria";
-
-    sel.appendChild(opt);
-
-    return;
-
-  }
-
-  categorias.forEach(c => {
-
-    const opt =
-      document.createElement(
-        "option"
-      );
-
-    opt.value = c;
-
-    opt.textContent = c;
-
-    sel.appendChild(opt);
-
-  });
-
-}
-
-</script>
-
-<!-- ==================================================
-     ADICIONAR PRODUTO MANUAL
-================================================== -->
-
-<script>
-
-async function adicionarProdutoManual() {
-
-  const categoriaEl =
-    document.getElementById(
-      "categoriaManual"
-    );
-
-  const produtoEl =
-    document.getElementById(
-      "produtoManual"
-    );
-
-  const valorEl =
-    document.getElementById(
-      "valorManual"
-    );
-
-  const categoria =
-    categoriaEl.value;
-
-  const nome =
-    produtoEl.value.trim();
-
-  const valor =
-    Number(
-      valorEl.value
-    ) || 0;
-
-  if (!nome) {
-
-    alert(
-      "Informe o nome do produto"
-    );
-
-    return;
-
-  }
-
-  try {
-
-    /* =========================================
-       BUSCAR PRÓXIMO ID
-    ========================================= */
-
-    const res =
-      await fetch(
-        API_URL +
-        "?action=obterProximoIdEntrada"
-      );
-
-    const data =
-      await res.json();
-
-    if (!data.success) {
-
-      throw new Error(
-        data.erro ||
-        "Erro ao obter próximo ID"
-      );
-
-    }
-
-    const imagem =
-      document
-        .getElementById(
-          "imagemManual"
-        )
-        .value
-        .trim();
-
-    /* =========================================
-       ADICIONAR AO CARRINHO
-    ========================================= */
-
-    carrinho.push({
-
-      ID_PRODUTO:
-        data.proximoId,
-
-      CATEGORIA:
-        categoria,
-
-      PRODUTO:
-        nome,
-
-      CAIXA:
-        document
-          .getElementById(
-            "caixaManual"
-          )
-          .value || "",
-
-      IMAGEM:
-        imagem,
-
-      qtd: 1,
-
-      valorCompra:
-        valor,
-
-      ipi:
-        Number(
-          document
-            .getElementById(
-              "ipiManual"
-            )
-            .value
-        ) || 0,
-
-      icms:
-        Number(
-          document
-            .getElementById(
-              "icmsManual"
-            )
-            .value
-        ) || 0,
-
-      venda:
-        Number(
-          document
-            .getElementById(
-              "vendaManual"
-            )
-            .value
-        ) || 100,
-
-      total:
-        valor
-
-    });
-
-    /* =========================================
-       SALVAR LINK DA IMAGEM
-    ========================================= */
-
-    if (imagem) {
-
-      const callbackName =
-        "retornoSalvarImagem_" +
-        Date.now();
-
-      window[callbackName] =
-        function(resposta) {
-
-          console.log(
-            "Imagem salva:",
-            resposta
-          );
-
-          try {
-
-            delete window[
-              callbackName
-            ];
-
-          } catch (e) {}
-
-        };
-
-      const script =
-        document.createElement(
-          "script"
-        );
-
-      script.src =
-        API_URL +
-        "?action=salvarimagemlink" +
-        "&id=" +
-        encodeURIComponent(
-          data.proximoId
-        ) +
-        "&url=" +
-        encodeURIComponent(
-          imagem
-        ) +
-        "&callback=" +
-        callbackName +
-        "&_=" +
-        Date.now();
-
-      document.body.appendChild(
-        script
-      );
-
-      script.onload = () => {
-
-        setTimeout(
-          () => {
-            script.remove();
-          },
-          100
-        );
-
-      };
-
-      script.onerror = () => {
-
-        console.error(
-          "Erro ao salvar imagem"
-        );
-
-        script.remove();
-
-      };
-
-    }
-
-    /* =========================================
-       ATUALIZA CARRINHO
-    ========================================= */
-
-    atualizarIcone();
-
-    /* =========================================
-       LIMPAR CAMPOS
-    ========================================= */
-
-    produtoEl.value = "";
-
-    valorEl.value = "0";
-
-    document
-      .getElementById(
-        "caixaManual"
-      )
-      .value = "";
-
-    document
-      .getElementById(
-        "imagemManual"
-      )
-      .value = "";
-
-    document
-      .getElementById(
-        "ipiManual"
-      )
-      .value = 0;
-
-    document
-      .getElementById(
-        "icmsManual"
-      )
-      .value = 0;
-
-    document
-      .getElementById(
-        "vendaManual"
-      )
-      .value = 100;
-
-    const img =
-      document.getElementById(
-        "previewImagemManual"
-      );
-
-    img.src = "";
-
-    img.style.display =
-      "none";
-
-    fecharNovoProduto();
-
-    alert(
-      "Produto adicionado ao carrinho."
-    );
-
-  } catch (e) {
-
-    console.error(e);
-
-    alert(
-      "Erro ao gerar ID do produto: " +
-      e.message
-    );
-
-  }
-
-}
-
-</script>
-
-<!-- ==================================================
-     MODAL DE IMAGEM
-================================================== -->
-
-<div
-  id="modal"
-  style="
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,0.85);
-    justify-content:center;
-    align-items:center;
-    flex-direction:column;
-    z-index:9999;
-  ">
-
-<span
- onclick="fecharModal()"
- style="
-   position:absolute;
-   top:20px;
-   right:30px;
-   color:white;
-   font-size:30px;
-   cursor:pointer;
- ">
-
- 
-✖
- 
-
-  </span>
-
-<img
-id="modalImg"
-style="
-max-width:95vw;
-max-height:75vh;
-width:auto;
-height:auto;
-object-fit:contain;
-object-position:center;
-border-radius:10px;
-"
-
->
-
-  <div
-    id="modalDesc"
-    style="
-      color:white;
-      text-align:center;
-      margin-top:15px;
-      max-width:90vw;
-    ">
-
-  </div>
-
-</div>
 
 </body>
 
