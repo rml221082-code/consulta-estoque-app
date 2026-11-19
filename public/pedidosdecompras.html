@@ -430,7 +430,7 @@ td {
     margin:8px 15px;
 }
 [class^="status-"] {
-  display: inline-block;
+  display: center;
   padding: 5px 8px;
   border-radius: 6px;
   font-weight: bold;
@@ -444,6 +444,7 @@ td {
 .status-recebido { background: #d1fae5; color: #065f46; }
 .status-separado { background: #ede9fe; color: #5b21b6; }
 .status-enviado { background: #dcfce7; color: #166534; }
+.status-finalizado { background: #bbf7d0; color: #14532d; font-weight: bold; }
 
 /* Centralizar o conteúdo da tabela de pedidos */
 #tabelaPedidos th,
@@ -461,6 +462,36 @@ td {
 }
 
 /* Centralizar a área de observação */
+#tabelaPedidos .btn-excluir {
+  background: #e74c3c;
+  color: #fff;
+  border: 0;
+  border-radius: 5px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#tabelaPedidos .btn-excluir:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#tabelaPedidos .pedido-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+#tabelaPedidos .pedido-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
 #tabelaPedidos .observacao-editor {
     display: flex;
     flex-direction: column;
@@ -482,31 +513,9 @@ td {
     margin-left: auto;
     margin-right: auto;
     text-align: center;
+    
 }
 
-#tabelaPedidos .status-editor select,
-#tabelaPedidos .status-editor button {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-/* Centralizar somente a coluna Status */
-#tabelaPedidos th:nth-child(7),
-#tabelaPedidos td:nth-child(7) {
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-/* Centralizar o texto interno do status */
-#tabelaPedidos td:nth-child(7) span,
-#tabelaPedidos td:nth-child(7) div,
-#tabelaPedidos td:nth-child(7) strong,
-#tabelaPedidos td:nth-child(7) b {
-    text-align: center !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
 
 /* Botões de filtro de status */
 .filtro-status {
@@ -535,7 +544,6 @@ td {
     filter: brightness(0.92);
 }
 
-</style>
 </style>
 </head>
 <body>
@@ -739,11 +747,19 @@ headerRight.appendChild(userBox);
   <label>Nº do Pedido</label>
   <textarea name="pedido"></textarea>
 </div>
+
 <div>
   <label>Observação</label>
   <textarea name="observacao"></textarea>
 </div>
-
+<div>
+  <label>Solicitação de Compra</label>
+  <textarea
+    name="solicitacaoCompra"
+    rows="4"
+    placeholder="Descreva o material ou produto que precisa comprar...">
+  </textarea>
+</div>
 <div>
   <label>Emergencial</label>
   <select name="emergencial">
@@ -805,6 +821,10 @@ justify-content:center;
   🚚 Enviado
 </button>
 
+<button type="button" class="filtro-status" data-status="FINALIZADO">
+  ✅ Finalizado
+</button>
+
 <button class="filtro-status" data-status="TODOS">
   📋 Todos
 </button>
@@ -830,11 +850,13 @@ justify-content:center;
   <th>Funcionário</th>
   <th>Departamento</th>
   <th>Nº Pedido</th>
-  <th>Observação</th>
-  <th>🚨Emergencial</th>
+  <th>Itens do Pedido</th>
+  <th>Solicitação de Compra</th>
+  <th>N° NF</th>
+  <th>🚨Emerg.</th>
   <th>Status</th>
-  <th>Previsão</th>
   <th>Ação</th>
+  <th>🗑️ Excluir</th>
 </tr>
 </thead>
 <tbody id="tbodyPedidos"></tbody>
@@ -974,7 +996,8 @@ async function avancarStatus(linha, statusAtual) {
     "COMPRADO",
     "RECEBIDO",
     "SEPARADO",
-    "ENVIADO"
+    "ENVIADO",
+    "FINALIZADO"
   ];
 
   const indice = fluxo.indexOf(
@@ -1046,7 +1069,7 @@ async function salvarPrevisao(linha, data) {
 // ===== CARREGAR PEDIDOS =====
 async function carregarPedidos() {
   const tbody = document.getElementById("tbodyPedidos");
-  tbody.innerHTML = '<tr><td colspan="9">Carregando...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="10">Carregando...</td></tr>';
 
   try {
     const res = await fetch(API_URL + "?action=listarpedidos2");
@@ -1063,7 +1086,7 @@ async function carregarPedidos() {
   } catch (erro) {
     console.error("Erro ao carregar pedidos 2:", erro);
     tbody.innerHTML =
-      '<tr><td colspan="9">Erro ao consultar a API.</td></tr>';
+      '<tr><td colspan="10">Erro ao consultar a API.</td></tr>';
   }
 }
 // ===== SALVAR FORM =====
@@ -1084,7 +1107,10 @@ function renderTabela() {
   const tbody = document.getElementById("tbodyPedidos");
   tbody.innerHTML = "";
 
-  let filtrados = dadosGlobal;
+  // Pedidos excluídos nunca aparecem na lista.
+  let filtrados = dadosGlobal.filter(p =>
+    String(p.status || "").toUpperCase().trim() !== "EXCLUIDO"
+  );
 
   if (filtroStatus !== "TODOS") {
     filtrados = filtrados.filter(p =>
@@ -1096,6 +1122,7 @@ function renderTabela() {
     filtrados = filtrados.filter(p =>
       String(p.funcionario || "").toLowerCase().includes(buscaTexto) ||
       String(p.pedido || "").toLowerCase().includes(buscaTexto) ||
+      String(p.solicitacaoCompra || "").toLowerCase().includes(buscaTexto) ||
       String(p.observacao || "").toLowerCase().includes(buscaTexto)
     );
   }
@@ -1114,14 +1141,14 @@ function renderTabela() {
 
   if (!filtrados.length) {
     tbody.innerHTML = `
-      <tr><td colspan="9">Nenhum pedido encontrado.</td></tr>
+      <tr><td colspan="10">Nenhum pedido encontrado.</td></tr>
     `;
     return;
   }
 
   const fluxo = [
     "PEDIDO", "PENDENTE", "COMPRADO",
-    "RECEBIDO", "SEPARADO", "ENVIADO"
+    "RECEBIDO", "SEPARADO", "ENVIADO","FINALIZADO"
   ];
 
  
@@ -1130,14 +1157,20 @@ function botaoStatus(p) {
 
  
 const etapas = [
-  { status: "PEDIDO",   texto: "📦 PEDIDO (Robson)" },
+  { status: "PEDIDO",   texto: "📦 PEDIDO (Robson / Samuel)" },
   { status: "PENDENTE", texto: "🟡 PENDENTE (Juliana)" },
-  { status: "COMPRADO", texto: "🛒 COMPRADO (Robson)" },
-  { status: "RECEBIDO", texto: "📥 RECEBIDO (Robson)" },
+  { status: "COMPRADO", texto: "🛒 COMPRADO (Robson / Samuel)" },
+  { status: "RECEBIDO", texto: "📥 RECEBIDO (Robson / Samuel)" },
   { status: "SEPARADO", texto: "📋 SEPARADO (Mayara)" },
-  { status: "ENVIADO",  texto: "🚚 ENVIADO (Robson)" }
+  { status: "ENVIADO",  texto: "🚚 ENVIADO (Robson / Samuel)" },
+  { status: "FINALIZADO", texto: "✅ FINALIZADO" },
+  { status: "EXCLUIDO", texto: "🚫 EXCLUIDO" }
 ];
 
+
+  if (statusAtual === "EXCLUIDO") {
+    return `<span>🚫 EXCLUIDO</span>`;
+  }
 
   if (!window.podeEditar) {
     return `<span>${textoSeguro(statusAtual)}</span>`;
@@ -1183,6 +1216,47 @@ ${etapas.map(etapa => `
       : `<input type="date" value="${valor}" disabled>`;
   }
 
+function campoPedido(p) {
+  const pedido = textoSeguro(p.pedido || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${pedido}</div>`;
+  }
+
+  return `
+    <div class="pedido-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:200px;box-sizing:border-box"
+        placeholder="Digite o Nº do pedido...">${pedido}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarPedidoCampo(${Number(p.linha)}, this)">
+        💾 Salvar Nº Pedido
+      </button>
+    </div>
+  `;
+}
+function campoSolicitacaoCompra(p) {
+  const solicitacao = textoSeguro(p.solicitacaoCompra || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${solicitacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:220px;box-sizing:border-box"
+        placeholder="Digite a solicitação de compra...">${solicitacao}</textarea>
+
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarSolicitacaoCompra(${Number(p.linha)}, this)">
+        💾 Salvar Solicitação
+      </button>
+    </div>
+  `;
+}
 function campoObservacao(p) {
   const observacao = textoSeguro(p.observacao || "");
 
@@ -1203,7 +1277,31 @@ function campoObservacao(p) {
     </div>
   `;
 }
+function campoNotaFiscal(p) {
+  const nf = textoSeguro(p.nf || "");
 
+  if (!window.podeEditar) {
+    return `<div>${nf}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <input
+        type="text"
+        value="${nf}"
+        placeholder="Digite o N° NF..."
+        style="width:100%;min-width:40px;box-sizing:border-box"
+      >
+
+      <button
+        type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarNotaFiscal(${Number(p.linha)}, this)">
+        💾 Salvar N° NF
+      </button>
+    </div>
+  `;
+}
   function classeStatus(status) {
     return "status-" + String(status || "pedido")
       .toLowerCase().replace(/[^a-z]/g, "");
@@ -1222,7 +1320,7 @@ function campoObservacao(p) {
   if (window.innerWidth <= 768) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" style="padding:0;border:none;background:none">
+        <td colspan="10" style="padding:0;border:none;background:none">
           <div id="cardsPedidos"></div>
         </td>
       </tr>
@@ -1241,11 +1339,13 @@ function campoObservacao(p) {
           </div>
           <div class="pedido-item"><b>📅 Data:</b><br>${textoSeguro(p.dataHora)}</div>
           <div class="pedido-item"><b>🏢 Departamento:</b><br>${textoSeguro(p.departamento)}</div>
-          <div class="pedido-item"><b>📦 Pedido:</b><br>${textoSeguro(p.pedido)}</div>
+          <div class="pedido-item"><b>📦 Pedido:</b><br>${campoPedido(p)}</div>
           <div class="pedido-item"><b>📝 Observação:</b><br>${campoObservacao(p)}</div>
+          <div class="pedido-item"><b>🛍️ Solicitação de Compra:</b><br>${campoSolicitacaoCompra(p)}</div>
+          <div class="pedido-item"><b>🧾 N° NF:</b><br>${campoNotaFiscal(p)}</div>
           <div class="pedido-item"><b>🚨 Emergencial:</b> ${p.emergencial === "SIM" ? "SIM" : "NÃO"}</div>
-          <div class="pedido-item"><b>📆 Previsão:</b><br>${campoPrevisao(p)}</div>
           <div class="pedido-acoes">${botaoStatus(p)}</div>
+          <div class="pedido-acoes">${botaoExcluir(p)}</div>
         </div>
       `);
     });
@@ -1261,12 +1361,14 @@ function campoObservacao(p) {
         <td>${textoSeguro(p.dataHora)}</td>
         <td>${textoSeguro(p.funcionario)}</td>
         <td>${textoSeguro(p.departamento)}</td>
-        <td>${textoSeguro(p.pedido)}</td>
+        <td style="min-width:220px">${campoPedido(p)}</td>
         <td style="min-width:220px">${campoObservacao(p)}</td>
+        <td style="min-width:250px">${campoSolicitacaoCompra(p)}</td>
+        <td style="min-width:160px">${campoNotaFiscal(p)}</td>
         <td>${p.emergencial === "SIM" ? "🚨 SIM" : "NÃO"}</td>
         <td class="${classeStatus(status)}">${textoSeguro(status)}</td>
-        <td>${campoPrevisao(p)}</td>
         <td>${botaoStatus(p)}</td>
+        <td>${botaoExcluir(p)}</td>
       </tr>
     `);
   });
@@ -1323,6 +1425,211 @@ async function alterarStatusDireto(linha, botao) {
   }
 }
 
+
+function botaoExcluir(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase().trim();
+
+  if (!window.podeEditar || statusAtual === "EXCLUIDO") {
+    return "";
+  }
+
+  return `
+   <button type="button" class="btn-excluir"
+        style="margin-top:6px;background:#b50909;color:white"
+    
+      title="Excluir este pedido"
+      onclick="excluirPedido(${Number(p.linha)}, this)">
+      ✖ Excluir
+    </button>
+  `;
+}
+
+async function excluirPedido(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode excluir o pedido.");
+    return;
+  }
+
+  if (!confirm("\n\nDeseja EXCLUIR este pedido?")) {
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Excluindo...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "excluirpedido2",
+        linha: String(linha),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Pedido excluído da lista.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível excluir."));
+      botao.disabled = false;
+      botao.innerText = "✖ Excluir";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro de conexão ao excluir o pedido.");
+    botao.disabled = false;
+    botao.innerText = "✖ Excluir";
+  }
+}
+
+async function salvarPedidoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o Nº do pedido.");
+    return;
+  }
+
+  const editor = botao.closest(".pedido-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo Nº Pedido não encontrado.");
+    return;
+  }
+
+  
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarpedidopedido2",
+        linha: String(linha),
+        pedido: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Nº do pedido salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Nº Pedido";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o Nº do pedido. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Nº Pedido";
+  }
+}
+async function salvarSolicitacaoCompra(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a solicitação.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo de solicitação não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarsolicitacaocomprap2",
+        linha: String(linha),
+        solicitacaoCompra: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Solicitação de compra salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Solicitação";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a solicitação de compra.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Solicitação";
+  }
+}
+async function salvarNotaFiscal(linha, botao) {
+
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o N° NF.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("input");
+
+  if (!campo) {
+    alert("Campo N° NF não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarnfpedido2",
+        linha: String(linha),
+        nf: campo.value.trim(),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("N° NF salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar N° NF";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o N° NF.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar N° NF";
+  }
+}
 
 async function salvarObservacaoCampo(linha, botao) {
   if (!window.podeEditar) {
@@ -1423,13 +1730,17 @@ document.getElementById("formPedidos").addEventListener("submit", async (e) => {
     const form = e.target;
 
     const dados = {
-      action: "salvarpedido2",
-      funcionario: usuarioLogado.nome || "Sem nome",
-      departamento: form.departamento.value,
-      pedido: form.pedido.value,
-      observacao: form.observacao.value,
-      emergencial: form.emergencial.value
-    };
+  action: "salvarpedido2",
+  funcionario: usuarioLogado.nome || "Sem nome",
+  departamento: form.departamento.value,
+  pedido: form.pedido.value,
+  observacao: form.observacao.value,
+
+  // NOVO CAMPO
+  solicitacaoCompra: form.elements.namedItem("solicitacaoCompra").value,
+
+  emergencial: form.emergencial.value
+};
 
     const res = await fetch(API_URL, {
       method: "POST",

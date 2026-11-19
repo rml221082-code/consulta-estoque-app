@@ -1126,6 +1126,98 @@ button:hover {
     .controle-oleo { display: none !important; }
 }
 
+/* PAINEL DE ACOMPANHAMENTO DO ÓLEO */
+.painel-oleo {
+    margin-top: 20px;
+    padding: 15px;
+    border: 2px solid #1b5e20;
+    background: #fff;
+}
+
+.painel-oleo-titulo {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px;
+    margin-bottom: 15px;
+    background: #e8f5e9;
+}
+
+.lista-oleo {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.card-oleo {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    background: #f8f8f8;
+}
+
+.card-oleo h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+.card-oleo .km-restante {
+    font-size: 25px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.card-oleo .detalhe {
+    font-size: 11px;
+    color: #555;
+}
+
+.card-oleo .situacao {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.oleo-normal { color: #2e7d32; }
+.oleo-atencao { color: #ef6c00; }
+.oleo-vencido { color: #c62828; }
+
+.status-normal {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-atencao {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.status-vencido {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.status-sem-registro {
+    background: #eee;
+    color: #555;
+}
+
+@media(max-width: 900px) {
+    .lista-oleo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 480px) {
+    .lista-oleo {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 
 </head>
@@ -1147,6 +1239,24 @@ button:hover {
 
     </div>
 
+
+<!-- PAINEL DE KM PARA TROCA DE ÓLEO -->
+
+<div class="painel-oleo">
+
+    <div class="painel-oleo-titulo">
+        🛢️ ACOMPANHAMENTO DE TROCA DE ÓLEO
+    </div>
+
+    <div id="listaOleo" class="lista-oleo">
+
+        <div class="mensagem-consulta">
+            Carregando quilometragem dos veículos...
+        </div>
+
+    </div>
+
+</div>
 
     <!-- =====================================================
          VEÍCULO
@@ -2971,6 +3081,239 @@ function limparFormularioOleo() {
 
 
 /* =========================================================
+   PAINEL AUTOMÁTICO DE TROCA DE ÓLEO
+========================================================= */
+
+async function atualizarPainelOleo() {
+
+    const painel = document.getElementById("listaOleo");
+
+    const veiculos = ["FOX", "FORD KA", "SAVEIRO", "STRADA"];
+
+    painel.innerHTML = "Carregando informações...";
+
+    try {
+
+        const parametros = new URLSearchParams();
+
+        parametros.append("action", "listarcontrole2");
+        parametros.append("dataInicial", "");
+        parametros.append("dataFinal", "");
+        parametros.append("veiculo", "");
+
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            body: parametros
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Erro HTTP: " + resposta.status);
+        }
+
+        const dados = await resposta.json();
+
+        if (!dados.success) {
+            throw new Error(dados.erro || "Erro ao consultar veículos.");
+        }
+
+        const registros = dados.registros || [];
+
+        let html = "";
+
+        veiculos.forEach(veiculo => {
+
+            const registrosVeiculo = registros.filter(r =>
+                String(r.veiculo || "").trim().toUpperCase() === veiculo
+            );
+
+            // Identificar registros de troca de óleo.
+            const trocas = registrosVeiculo.filter(r =>
+                String(r.origemDestino || "").trim().toUpperCase()
+                .includes("TROCA DE ÓLEO")
+            );
+
+            // Última troca registrada.
+            trocas.sort((a, b) =>
+                String(b.data || "").localeCompare(String(a.data || ""))
+            );
+
+            const ultimaTroca = trocas[0];
+
+            if (!ultimaTroca) {
+
+                html += criarCardOleo(
+                    veiculo,
+                    null,
+                    null,
+                    "SEM REGISTRO"
+                );
+
+                return;
+            }
+
+            // KM previsto para a próxima troca.
+            const kmProxima = Number(ultimaTroca.kmChegada);
+
+            // Considerar somente registros normais de utilização.
+            const utilizacoes = registrosVeiculo.filter(r => {
+
+                const origem = String(r.origemDestino || "")
+                    .trim().toUpperCase();
+
+                return !origem.includes("TROCA DE ÓLEO");
+
+            });
+
+            // Maior KM registrado como hodômetro do veículo.
+            let kmAtual = null;
+
+            utilizacoes.forEach(r => {
+
+                const saida = Number(r.kmSaida);
+                const chegada = Number(r.kmChegada);
+
+                if (r.kmSaida !== "" && Number.isFinite(saida)) {
+                    kmAtual = kmAtual === null ? saida : Math.max(kmAtual, saida);
+                }
+
+                if (r.kmChegada !== "" && Number.isFinite(chegada)) {
+                    kmAtual = kmAtual === null ? chegada : Math.max(kmAtual, chegada);
+                }
+
+            });
+
+            // Usar o KM atual informado na própria troca,
+            // caso ainda não exista utilização posterior.
+            if (kmAtual === null) {
+                kmAtual = Number(ultimaTroca.kmSaida);
+            }
+
+            if (!Number.isFinite(kmProxima) || !Number.isFinite(kmAtual)) {
+
+                html += criarCardOleo(
+                    veiculo,
+                    null,
+                    null,
+                    "SEM REGISTRO"
+                );
+
+                return;
+            }
+
+            const restante = kmProxima - kmAtual;
+
+            let situacao;
+
+            if (restante <= 0) {
+                situacao = "VENCIDO";
+            } else if (restante <= 1000) {
+                situacao = "ATENÇÃO";
+            } else {
+                situacao = "EM DIA";
+            }
+
+            html += criarCardOleo(
+                veiculo,
+                restante,
+                kmAtual,
+                situacao,
+                kmProxima
+            );
+
+        });
+
+        painel.innerHTML = html;
+
+    } catch (erro) {
+
+        console.error("Erro no painel de óleo:", erro);
+
+        painel.innerHTML = `
+            <div class="mensagem-consulta">
+                ❌ Erro ao carregar os dados: ${escapeHtml(erro.message)}
+            </div>
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   CRIAR CARD DE CADA VEÍCULO
+========================================================= */
+
+function criarCardOleo(veiculo, restante, kmAtual, situacao, kmProxima) {
+
+    let classe = "oleo-normal";
+    let statusClasse = "status-normal";
+    let texto = "";
+
+    if (situacao === "SEM REGISTRO") {
+
+        return `
+            <div class="card-oleo">
+                <h3>🚗 ${veiculo}</h3>
+                <div class="km-restante">—</div>
+                <div class="detalhe">Nenhuma troca cadastrada</div>
+                <span class="situacao status-sem-registro">
+                    SEM REGISTRO
+                </span>
+            </div>
+        `;
+    }
+
+    if (situacao === "VENCIDO") {
+
+        classe = "oleo-vencido";
+        statusClasse = "status-vencido";
+        texto = "TROCA VENCIDA";
+
+    } else if (situacao === "ATENÇÃO") {
+
+        classe = "oleo-atencao";
+        statusClasse = "status-atencao";
+        texto = "ATENÇÃO";
+
+    } else {
+
+        texto = "EM DIA";
+
+    }
+
+    const valor = Math.abs(restante).toLocaleString("pt-BR");
+
+    const kmTexto = restante < 0
+        ? `${valor} km atrasados`
+        : `${valor} km`;
+
+    return `
+        <div class="card-oleo">
+
+            <h3>🚗 ${veiculo}</h3>
+
+            <div class="km-restante ${classe}">
+                ${kmTexto}
+            </div>
+
+            <div class="detalhe">
+                KM atual: ${kmAtual.toLocaleString("pt-BR")}
+            </div>
+
+            <div class="detalhe">
+                Próxima troca: ${kmProxima.toLocaleString("pt-BR")}
+            </div>
+
+            <span class="situacao ${statusClasse}">
+                ${texto}
+            </span>
+
+        </div>
+    `;
+
+}
+
+/* =========================================================
    INICIAR
 ========================================================= */
 
@@ -2983,6 +3326,8 @@ window.addEventListener(
         adicionarLinha();
 
         iniciarFormularioOleo();
+        
+        atualizarPainelOleo();
 
     }
 );

@@ -1,2995 +1,1785 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
+  <link rel="icon" href="https://i.imgur.com/PQgJbGG.png">
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<title>Controle de Utilização de Veículo</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedidos de Compras</title>
 
 <style>
+  header {
+  background:#1f6feb;
+  color:#fff;
+  padding:10px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
 
-/* =========================================================
-   CONFIGURAÇÃO GERAL
-========================================================= */
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
 
-* {
+#userBox {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background: rgba(255,255,255,0.1);
+  padding:6px 10px;
+  border-radius:60px;
+}
+
+#userBox img {
+  width:35px;
+  height:35px;
+  border-radius:50%;
+}
+body {
+  font-family: Arial;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 20px;
+}
+
+h1, h2 { text-align:center; }
+
+.form-container {
+  background:#fff;
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+  border-radius:6px;
+}
+
+.grupo {
+  display:grid;
+  grid-template-columns:1fr;
+}
+
+input, select, textarea {
+  width:100%;
+  padding:8px;
+  margin-top:5px;
+  border:1px solid #ccc;
+  border-radius:4px;
+}
+
+.botoes {
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+}
+
+button {
+  padding:10px 18px;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.btn-salvar { background:#2f80ed;color:#fff; }
+.btn-limpar { background:#ccc; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+}
+
+th {
+  background:#1f6feb;
+  color:#fff;
+  padding:10px;
+}
+
+td {
+  padding:8px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+.status-pendente {
+  background: #fff3cd;
+  color: #856404;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.status-comprado {
+  background: #cce5ff;
+  color: #004085;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.status-entregue {
+  background: #d4edda;
+  color: #155724;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.linha-emergencial {
+  background: #ffe6e6 !important;
+}
+/* =========================
+   RESPONSIVO MOBILE
+========================= */
+@media screen and (max-width: 900px){
+
+  *{
+    box-sizing:border-box;
+  }
+
+  body{
+    padding:10px;
+    overflow-x:hidden;
+  }
+
+  /* HEADER */
+  header{
+    flex-direction:column;
+    gap:12px;
+    align-items:stretch;
+    padding:12px;
+    border-radius:0 0 14px 14px;
+  }
+
+  header div:first-child{
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+  }
+
+  .header-right{
+    width:100%;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  #userBox{
+    width:100%;
+    justify-content:center;
+    border-radius:14px;
+    padding:10px;
+  }
+
+  #userBox img{
+    width:40px;
+    height:40px;
+  }
+
+  #userBox button{
+    padding:8px 12px;
+    font-size:13px;
+  }
+
+  /* TÍTULOS */
+  h1{
+    font-size:24px;
+    margin-top:20px;
+  }
+
+  h2{
+    font-size:20px;
+    margin-top:25px;
+  }
+
+  /* FORM */
+  .form-container{
+    width:100%;
+    padding:15px;
+    border-radius:14px;
+  }
+
+  label{
+    font-size:14px;
+    font-weight:bold;
+  }
+
+  input,
+  select,
+  textarea{
+    font-size:16px;
+    padding:12px;
+    border-radius:10px;
+    margin-top:6px;
+  }
+
+  textarea{
+    min-height:90px;
+  }
+
+  /* BOTÕES FORM */
+  .botoes{
+    flex-direction:column;
+    width:100%;
+  }
+
+  .botoes button{
+    width:100%;
+    height:48px;
+    font-size:15px;
+  }
+
+  /* FILTROS */
+  .filtros-mobile{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:10px !important;
+  }
+
+  .filtros-mobile button,
+  .filtros-mobile input{
+    width:100%;
+    min-height:45px;
+    font-size:15px;
+  }
+
+  /* TABELA RESPONSIVA */
+  table{
+    display:block;
+    width:100%;
+    overflow-x:auto;
+    white-space:nowrap;
+    border-radius:12px;
+  }
+
+  thead{
+    font-size:13px;
+  }
+
+  th,
+  td{
+    font-size:13px;
+    padding:10px 8px;
+  }
+
+  td input[type="date"]{
+    min-width:140px;
+  }
+
+  td button{
+    min-width:120px;
+    min-height:40px;
+    font-size:13px;
+  }
+
+  /* STATUS */
+  .status-pendente,
+  .status-comprado,
+  .status-entregue{
+    font-size:12px;
+    padding:6px;
+  }
+
+}
+/* MOBILE PEDIDOS */
+.pedido-card{
+  background:#fff;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.08);
+}
+
+.pedido-topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.pedido-funcionario{
+  font-weight:bold;
+  font-size:16px;
+  color:#1f2937;
+}
+
+.pedido-item{
+  margin-bottom:12px;
+  font-size:14px;
+  color:#374151;
+  word-break:break-word;
+}
+
+.pedido-item b{
+  color:#111827;
+}
+
+.pedido-acoes{
+  margin-top:15px;
+  display:flex;
+  justify-content:center;
+}
+
+.pedido-acoes button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#1f6feb;
+  color:#fff;
+  font-weight:bold;
+  font-size:15px;
+}
+
+/* ESCONDE TABELA NO MOBILE */
+@media(max-width:768px){
+
+  table thead{
+    display:none;
+  }
+
+  table,
+  table tbody,
+  table tr,
+  table td{
+    display:block;
+    width:100%;
+    border:none;
+  }
+
+  table{
+    background:none;
+  }
+
+}
+/* Menu */
+#menuLateral{
+    position:fixed;
+    top:0;
+    left:-280px;
+    width:260px;
+    height:100%;
+    background:#0f172a;
+    transition:.3s;
+    z-index:9999;
+    box-shadow:4px 0 15px rgba(0,0,0,.3);
+}
+
+#menuLateral.aberto{
+    left:0;
+}
+
+#fundoMenu.aberto{
+    display:block;
+}
+
+.menuHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px;
+    color:white;
+    font-size:20px;
+    border-bottom:1px solid #334155;
+}
+
+.menuHeader button{
+    background:none;
+    border:none;
+    color:white;
+    cursor:pointer;
+    font-size:22px;
+}
+
+#menuLateral a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:16px 22px;
+    transition:.2s;
+}
+
+#menuLateral a:hover{
+    background:#2563eb;
+    padding-left:30px;
+}
+#btnMenu{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+#btnMenu:hover{
+    background:#1d4ed8;
+}
+#fundoMenu{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    z-index:9998;
+}
+#menuLateral hr{
+    border:0;
+    border-top:1px solid #334155;
+    margin:8px 15px;
+}
+[class^="status-"] {
+  display: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-weight: bold;
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.status-pedido { background: #dbeafe; color: #1d4ed8; }
+.status-pendente { background: #fef3c7; color: #92400e; }
+.status-comprado { background: #dbeafe; color: #1e40af; }
+.status-recebido { background: #d1fae5; color: #065f46; }
+.status-separado { background: #ede9fe; color: #5b21b6; }
+.status-enviado { background: #dcfce7; color: #166534; }
+.status-finalizado { background: #bbf7d0; color: #14532d; font-weight: bold; }
+
+/* Centralizar o conteúdo da tabela de pedidos */
+#tabelaPedidos th,
+#tabelaPedidos td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Centralizar campos e botões */
+#tabelaPedidos td select,
+#tabelaPedidos td input,
+#tabelaPedidos td button {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Centralizar a área de observação */
+#tabelaPedidos .btn-excluir {
+  background: #e74c3c;
+  color: #fff;
+  border: 0;
+  border-radius: 5px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#tabelaPedidos .btn-excluir:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#tabelaPedidos .pedido-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+#tabelaPedidos .pedido-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+#tabelaPedidos .observacao-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#tabelaPedidos .observacao-editor textarea {
+    text-align: center;
+    width: 100%;
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    padding: 20px;
-
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
-    background: #f2f2f2;
-    color: #000;
-}
-
-.container {
-    max-width: 1600px;
-    margin: auto;
-
-    background: #fff;
-
-    padding: 20px;
-
-    border: 1px solid #ccc;
-}
-
-
-/* =========================================================
-   TÍTULO
-========================================================= */
-
-.titulo {
-
-    width: 100%;
-
-    text-align: center;
-
-    font-size: 22px;
-
-    font-weight: bold;
-
-    border: 2px solid #000;
-
-    padding: 10px;
-}
-
-
-/* =========================================================
-   VEÍCULO
-========================================================= */
-
-.veiculo {
-
-    border-left: 2px solid #000;
-
-    border-right: 2px solid #000;
-
-    border-bottom: 2px solid #000;
-
-    padding: 8px;
-
-    font-size: 18px;
-
-    font-weight: bold;
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-}
-
-
-.veiculo select {
-
-    width: 220px;
-
-    padding: 7px;
-
-    font-size: 17px;
-
-    font-weight: bold;
-
-    border: 1px solid #777;
-
-    border-radius: 4px;
-
-}
-
-
-/* =========================================================
-   TABELA
-========================================================= */
-
-.tabela-wrapper {
-
-    overflow-x: auto;
-
-}
-
-
-table {
-
-    width: 100%;
-
-    border-collapse: collapse;
-
-    table-layout: fixed;
-
-}
-
-
-th,
-td {
-
-    border: 1px solid #000;
-
-    text-align: center;
-
-    vertical-align: middle;
-
-}
-
-
-th {
-
-    background: #e9e9e9;
-
-    font-size: 11px;
-
-    height: 45px;
-
-}
-
-
-td {
-
-    height: 75px;
-
-    padding: 4px;
-
-}
-
-
-/* =========================================================
-   COLUNAS
-========================================================= */
-
-.col-data {
-    width: 9%;
-}
-
-.col-condutor {
-    width: 12%;
-}
-
-.col-hora {
-    width: 8%;
-}
-
-.col-km {
-    width: 8%;
-}
-
-.col-comb {
-    width: 17%;
-}
-
-.col-destino {
-    width: 16%;
-}
-
-.col-km-chegada {
-    width: 8%;
-}
-
-.col-rodados {
-    width: 7%;
-}
-
-.col-comb-chegada {
-    width: 17%;
-}
-
-.col-assinatura {
-    width: 9%;
-}
-
-.col-acoes {
-    width: 7%;
-}
-
-
-/* =========================================================
-   INPUTS
-========================================================= */
-
-input[type="text"],
-input[type="date"],
-input[type="time"],
-input[type="number"],
-select {
-
-    width: 100%;
-
-    height: 34px;
-
-    border: 1px solid #aaa;
-
-    padding: 5px;
-
-    font-size: 13px;
-
-    text-align: center;
-
-    border-radius: 3px;
-
-}
-
-
-input:focus,
-select:focus,
-textarea:focus {
-
-    outline: 2px solid #888;
-
-}
-
-
-/* =========================================================
-   DESTINO
-========================================================= */
-
-.destino {
-
-    width: 100%;
-
-    min-height: 55px;
-
-    resize: vertical;
-
-    border: 1px solid #aaa;
-
-    padding: 6px;
-
-    font-family: Arial;
-
-    font-size: 12px;
-
-}
-
-
-/* =========================================================
-   COMBUSTÍVEL 0 A 10
-========================================================= */
-
-.combustivel {
-
-    display: flex;
-
-    justify-content: center;
-
-    align-items: center;
-
-    gap: 2px;
-
-    flex-wrap: nowrap;
-
-    width: 100%;
-
-}
-
-
-.combustivel label {
-
-    cursor: pointer;
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    font-size: 8px;
-
-    min-width: 15px;
-
-}
-
-
-.combustivel input {
-
-    display: none;
-
-}
-
-
-.nivel {
-
-    width: 14px;
-
-    height: 14px;
-
-    border: 1.5px solid #000;
-
-    border-radius: 50%;
-
+#tabelaPedidos .observacao-editor button {
     display: block;
-
-    background: #fff;
-
 }
 
-
-.combustivel input:checked + .nivel {
-    box-shadow: inset 0 0 0 3px #fff;
-}
-/* =========================================================
-   COR DO COMBUSTÍVEL CONFORME PORCENTAGEM
-========================================================= */
-
-.nivel {
-    transition: background-color 0.25s ease,
-                transform 0.15s ease;
-}
-
-.combustivel label:has(input:checked) .nivel {
-    transform: scale(1.15);
-}
-
-/* 0% - vermelho */
-.combustivel label:nth-child(1):has(input:checked) .nivel {
-    background: #d32f2f;
-}
-
-/* 10% */
-.combustivel label:nth-child(2):has(input:checked) .nivel {
-    background: #e53935;
-}
-
-/* 20% */
-.combustivel label:nth-child(3):has(input:checked) .nivel {
-    background: #f4511e;
-}
-
-/* 30% */
-.combustivel label:nth-child(4):has(input:checked) .nivel {
-    background: #fb8c00;
-}
-
-/* 40% */
-.combustivel label:nth-child(5):has(input:checked) .nivel {
-    background: #fbc02d;
-}
-
-/* 50% - amarelo */
-.combustivel label:nth-child(6):has(input:checked) .nivel {
-    background: #fdd835;
-}
-
-/* 60% */
-.combustivel label:nth-child(7):has(input:checked) .nivel {
-    background: #c0ca33;
-}
-
-/* 70% */
-.combustivel label:nth-child(8):has(input:checked) .nivel {
-    background: #7cb342;
-}
-
-/* 80% */
-.combustivel label:nth-child(9):has(input:checked) .nivel {
-    background: #43a047;
-}
-
-/* 90% */
-.combustivel label:nth-child(10):has(input:checked) .nivel {
-    background: #2e7d32;
-}
-
-/* 100% - verde */
-.combustivel label:nth-child(11):has(input:checked) .nivel {
-    background: #1b5e20;
-}
-
-.combustivel-legenda {
-
-    font-size: 8px;
-
-    margin-top: 2px;
-
-}
-/* =========================================================
-   PORCENTAGEM DO COMBUSTÍVEL NA CONSULTA
-========================================================= */
-
-.porcentagem-combustivel {
-    font-weight: bold;
-    transition: color 0.25s ease;
-}
-
-/* 0% */
-.porcentagem-combustivel.nivel-0 {
-    color: #d32f2f;
-}
-
-/* 10% */
-.porcentagem-combustivel.nivel-1 {
-    color: #e53935;
-}
-
-/* 20% */
-.porcentagem-combustivel.nivel-2 {
-    color: #f4511e;
-}
-
-/* 30% */
-.porcentagem-combustivel.nivel-3 {
-    color: #fb8c00;
-}
-
-/* 40% */
-.porcentagem-combustivel.nivel-4 {
-    color: #f9a825;
-}
-
-/* 50% */
-.porcentagem-combustivel.nivel-5 {
-    color: #fbc02d;
-}
-
-/* 60% */
-.porcentagem-combustivel.nivel-6 {
-    color: #c0ca33;
-}
-
-/* 70% */
-.porcentagem-combustivel.nivel-7 {
-    color: #7cb342;
-}
-
-/* 80% */
-.porcentagem-combustivel.nivel-8 {
-    color: #43a047;
-}
-
-/* 90% */
-.porcentagem-combustivel.nivel-9 {
-    color: #2e7d32;
-}
-
-/* 100% */
-.porcentagem-combustivel.nivel-10 {
-    color: #1b5e20;
-}
-
-/* =========================================================
-   KM RODADOS
-========================================================= */
-
-.km-rodados {
-
-    font-weight: bold;
-
-    font-size: 13px;
-
-    background: #f3f3f3;
-
-}
-
-
-.km-rodados.erro {
-
-    color: #c00000;
-
-}
-
-
-/* =========================================================
-   ASSINATURA
-========================================================= */
-
-.assinatura {
-
-    width: 100%;
-
-    height: 55px;
-
-    border: none;
-
-    border-bottom: 1px solid #000;
-
-    resize: none;
-
+/* Centralizar a seleção de status */
+#tabelaPedidos .status-editor {
+    margin-left: auto;
+    margin-right: auto;
     text-align: center;
-
-    font-family: cursive;
-
-    font-size: 15px;
-
+    
 }
 
 
-/* =========================================================
-   BOTÕES
-========================================================= */
-
-.botoes {
-
-    display: flex;
-
-    justify-content: center;
-
-    gap: 10px;
-
-    margin-top: 20px;
-
-    flex-wrap: wrap;
-
-}
-
-
-button {
-
-    border: none;
-
-    padding: 12px 20px;
-
-    font-size: 14px;
-
-    font-weight: bold;
-
+/* Botões de filtro de status */
+.filtro-status {
+    background: #eeeeee;
+    color: #333333;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px;
     cursor: pointer;
-
-    border-radius: 5px;
-
+    font-weight: 600;
+    transition: all 0.2s ease;
 }
 
-
-button:hover {
-
-    opacity: 0.9;
-
+/* Status selecionado */
+.filtro-status.ativo {
+    background: #1b5500 !important;
+    color: #ffffff !important;
+    border: 2px solid #123800 !important;
+    box-shadow: 0 0 0 3px rgba(27, 85, 0, 0.20);
+    transform: scale(1.04);
 }
 
-
-.btn-adicionar {
-
-    background: #2e7d32;
-
-    color: white;
-
-}
-
-
-.btn-salvar {
-
-    background: #00897b;
-
-    color: white;
-
-}
-
-
-.btn-imprimir {
-
-    background: #1565c0;
-
-    color: white;
-
-}
-
-
-.btn-limpar {
-
-    background: #757575;
-
-    color: white;
-
-}
-
-
-.btn-excluir {
-
-    background: #c62828;
-
-    color: white;
-
-    padding: 6px 10px;
-
-    font-size: 10px;
-
-}
-
-
-/* =========================================================
-   STATUS
-========================================================= */
-
-#status {
-
-    text-align: center;
-
-    margin-top: 15px;
-
-    font-weight: bold;
-
-    min-height: 22px;
-
-}
-
-
-.status-sucesso {
-
-    color: #2e7d32;
-
-}
-
-
-.status-erro {
-
-    color: #c62828;
-
-}
-
-
-.status-carregando {
-
-    color: #1565c0;
-
-}
-
-
-/* =========================================================
-   CONSULTA
-========================================================= */
-
-.consulta {
-
-    margin-top: 30px;
-
-    border: 2px solid #000;
-
-    background: #fff;
-
-    padding: 15px;
-
-}
-
-
-.consulta-titulo {
-
-    font-size: 18px;
-
-    font-weight: bold;
-
-    text-align: center;
-
-    padding: 10px;
-
-    border-bottom: 1px solid #000;
-
-    margin-bottom: 15px;
-
-}
-
-
-.filtros {
-
-    display: flex;
-
-    align-items: end;
-
-    justify-content: center;
-
-    gap: 15px;
-
-    flex-wrap: wrap;
-
-}
-
-
-.filtro {
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 5px;
-
-}
-
-
-.filtro label {
-
-    font-size: 12px;
-
-    font-weight: bold;
-
-}
-
-
-.filtro input,
-.filtro select {
-
-    width: 180px;
-
-    height: 36px;
-
-    padding: 5px;
-
-    border: 1px solid #aaa;
-
-    border-radius: 4px;
-
-    font-size: 13px;
-
-}
-
-
-.filtro-botao {
-
-    display: flex;
-
-    align-items: end;
-
-}
-
-
-.btn-buscar {
-
-    background: #1565c0;
-
-    color: white;
-
-    height: 36px;
-
-}
-
-
-.resultado-consulta {
-
-    margin-top: 20px;
-
-    overflow-x: auto;
-
-}
-
-
-.tabela-resultados {
-
-    width: 100%;
-
-    border-collapse: collapse;
-
-    table-layout: auto;
-
-}
-
-
-.tabela-resultados th {
-
-    background: #e9e9e9;
-
-    border: 1px solid #000;
-
-    padding: 8px;
-
-    font-size: 11px;
-
-    height: auto;
-
-}
-
-
-.tabela-resultados td {
-
-    border: 1px solid #000;
-
-    padding: 7px;
-
-    font-size: 11px;
-
-    height: auto;
-
-}
-
-
-.tabela-resultados tr:nth-child(even) {
-
-    background: #f7f7f7;
-
-}
-
-
-.km-total {
-
-    font-weight: bold;
-
-    text-align: right;
-
-    padding: 10px;
-
-    margin-top: 10px;
-
-    font-size: 15px;
-
-}
-
-
-.mensagem-consulta {
-
-    text-align: center;
-
-    padding: 20px;
-
-    color: #666;
-
-}
-
-
-.botoes-consulta {
-
-    display: flex;
-
-    justify-content: center;
-
-    margin-top: 15px;
-
-}
-
-
-/* =========================================================
-   IMPRESSÃO
-========================================================= */
-
-@page {
-
-    size: A4 landscape;
-
-    margin: 8mm;
-
-}
-
-
-@media print {
-
-    body {
-
-        background: white;
-
-        padding: 0;
-
-        margin: 0;
-
-    }
-
-
-    .container {
-
-        width: 100%;
-
-        max-width: none;
-
-        border: none;
-
-        padding: 0;
-
-    }
-
-
-    .botoes,
-    #status,
-    .col-acoes,
-    .btn-excluir,
-    .consulta {
-
-        display: none !important;
-
-    }
-
-
-    input,
-    textarea {
-
-        border: none !important;
-
-        outline: none !important;
-
-        background: transparent !important;
-
-    }
-
-
-    .veiculo select {
-
-        border: none;
-
-        appearance: none;
-
-        background: transparent;
-
-        font-size: 14px;
-
-    }
-
-
-    .titulo {
-
-        font-size: 18px;
-
-        padding: 7px;
-
-    }
-
-
-    .veiculo {
-
-        font-size: 14px;
-
-    }
-
-
-    th {
-
-        font-size: 8px;
-
-        height: 35px;
-
-    }
-
-
-    td {
-
-        height: 52px;
-
-        font-size: 9px;
-
-    }
-
-
-    .nivel {
-
-        width: 11px;
-
-        height: 11px;
-
-    }
-
-
-    .combustivel-legenda {
-
-        font-size: 6px;
-
-    }
-
-
-    .destino {
-
-        min-height: 30px;
-
-    }
-
-
-    .assinatura {
-
-        height: 35px;
-
-    }
-
-}
-
-
-/* =========================================================
-   IMPRESSÃO DA CONSULTA
-========================================================= */
-
-@media print {
-
-    body.imprimindo-consulta .container > *:not(.consulta) {
-
-        display: none !important;
-
-    }
-
-    body.imprimindo-consulta .consulta {
-
-        display: block !important;
-
-        border: none;
-
-        padding: 0;
-
-        margin: 0;
-
-    }
-
-    body.imprimindo-consulta .filtros,
-    body.imprimindo-consulta .botoes-consulta {
-
-        display: none !important;
-
-    }
-
-    body.imprimindo-consulta .consulta-titulo {
-
-        border: none;
-
-        margin-bottom: 10px;
-
-    }
-
-    body.imprimindo-consulta .resultado-consulta {
-
-        margin-top: 0;
-
-    }
-
-}
-
-
-
-/* =========================================================
-   CONTROLE DE TROCA DE ÓLEO
-========================================================= */
-.controle-oleo {
-    margin-top: 25px;
-    border: 2px solid #1b5e20;
-    background: #fff;
-    padding: 15px;
-}
-.controle-oleo-titulo {
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    padding: 10px;
-    margin-bottom: 15px;
-    background: #e8f5e9;
-    border: 1px solid #1b5e20;
-}
-.oleo-campos {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(130px, 1fr));
-    gap: 12px;
-    align-items: end;
-}
-.oleo-campo {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-.oleo-campo label {
-    font-size: 12px;
-    font-weight: bold;
-}
-.oleo-campo input,
-.oleo-campo select {
-    width: 100%;
-    height: 38px;
-    padding: 6px;
-    border: 1px solid #aaa;
-    border-radius: 4px;
-    text-align: center;
-    font-size: 14px;
-}
-.oleo-fixo {
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #aaa;
-    border-radius: 4px;
-    background: #f3f3f3;
-    font-weight: bold;
-    color: #1b5e20;
-}
-.oleo-acoes {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 18px;
-    flex-wrap: wrap;
-}
-.btn-salvar-oleo {
-    background: #1b5e20;
-    color: white;
-}
-#statusOleo {
-    text-align: center;
-    margin-top: 12px;
-    min-height: 20px;
-    font-weight: bold;
-}
-@media (max-width: 900px) {
-    .oleo-campos {
-        grid-template-columns: repeat(2, minmax(130px, 1fr));
-    }
-}
-@media (max-width: 480px) {
-    .oleo-campos {
-        grid-template-columns: 1fr;
-    }
-}
-@media print {
-    .controle-oleo { display: none !important; }
+/* Efeito ao passar o mouse */
+.filtro-status:hover {
+    filter: brightness(0.92);
 }
 
 </style>
-
 </head>
-
-
 <body>
+<header>
 
+    <div style="display:flex;align-items:center;gap:15px;">
 
-<div class="container">
-
-
-    <!-- =====================================================
-         TÍTULO
-    ====================================================== -->
-
-    <div class="titulo">
-
-        CONTROLE DE UTILIZAÇÃO DE VEÍCULO
-
-    </div>
-
-
-    <!-- =====================================================
-         VEÍCULO
-    ====================================================== -->
-
-    <div class="veiculo">
-
-        <span>Veículo:</span>
-
-        <select id="veiculo">
-
-            <option value="FOX">
-                FOX
-            </option>
-
-            <option value="FORD KA">
-                FORD KA
-            </option>
-
-            <option value="SAVEIRO">
-                SAVEIRO
-            </option>
-
-            <option value="STRADA">
-                STRADA
-            </option>
-
-        </select>
-
-    </div>
-
-
-    <!-- =====================================================
-         TABELA
-    ====================================================== -->
-
-    <div class="tabela-wrapper">
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th class="col-data">
-                        DATA
-                    </th>
-
-                    <th class="col-condutor">
-                        CONDUTOR
-                    </th>
-
-                    <th class="col-hora">
-                        HORA<br>SAÍDA
-                    </th>
-
-                    <th class="col-km">
-                        KM<br>SAÍDA
-                    </th>
-
-                    <th class="col-comb">
-                        COMBUSTÍVEL<br>SAÍDA
-                    </th>
-
-                    <th class="col-destino">
-                        ORIGEM / DESTINO
-                    </th>
-
-                    <th class="col-km-chegada">
-                        KM<br>CHEGADA
-                    </th>
-
-                    <th class="col-rodados">
-                        KM<br>RODADOS
-                    </th>
-
-                    <th class="col-comb-chegada">
-                        COMBUSTÍVEL<br>CHEGADA
-                    </th>
-
-                    <th class="col-assinatura">
-                        ASSINATURA
-                    </th>
-
-                    <th class="col-acoes">
-                        AÇÃO
-                    </th>
-
-                </tr>
-
-            </thead>
-
-
-            <tbody id="corpoTabela">
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-
-    <!-- =====================================================
-         BOTÕES
-    ====================================================== -->
-
-    <div class="botoes">
-
-
-        <button
-            class="btn-adicionar"
-            onclick="adicionarLinha()">
-
-            + ADICIONAR REGISTRO
-
+        <button id="btnMenu" onclick="abrirMenu()">
+            ☰ Menu
         </button>
 
-
-        <button
-            class="btn-salvar"
-            onclick="salvarRegistros()">
-
-            💾 SALVAR REGISTRO
-
-        </button>
-
-
-        <button
-            class="btn-imprimir"
-            onclick="window.print()">
-
-            🖨️ IMPRIMIR
-
-        </button>
-
-
-        <button
-            class="btn-limpar"
-            onclick="limparTabela()">
-
-            🗑️ LIMPAR
-
-        </button>
-
+        <div>📦 Pedidos de Compras</div>
 
     </div>
 
-
-    <div id="status"></div>
-
-
-
-    <!-- =====================================================
-         CONTROLE DE TROCA DE ÓLEO
-    ====================================================== -->
-    <div class="controle-oleo">
-        <div class="controle-oleo-titulo">
-            🛢️ CONTROLE DE TROCA DE ÓLEO
-        </div>
-
-        <div class="oleo-campos">
-            <!-- DATA fica oculta e é preenchida automaticamente antes de salvar. -->
-            <input type="hidden" id="dataOleo">
-
-            <div class="oleo-campo">
-                <label for="veiculoOleo">VEÍCULO</label>
-                <select id="veiculoOleo">
-                    <option value="FOX">FOX</option>
-                    <option value="FORD KA">FORD KA</option>
-                    <option value="SAVEIRO">SAVEIRO</option>
-                    <option value="STRADA">STRADA</option>
-                </select>
-            </div>
-
-            <div class="oleo-campo">
-                <label for="condutorOleo">CONDUTOR</label>
-                <select id="condutorOleo" required>
-                    <option value="">Selecione</option>
-                    <option value="Altair">Altair</option>
-                    <option value="Daniel">Daniel</option>
-                    <option value="Mariza">Mariza</option>
-                    <option value="Gabriel">Gabriel</option>
-                    <option value="Guilherme">Guilherme</option>
-                    <option value="Josué">Josué</option>
-                    <option value="Juliana">Juliana</option>
-                    <option value="Júlio">Júlio</option>
-                    <option value="Mayara">Mayara</option>
-                    <option value="Robson">Robson</option>
-                    <option value="Samuel">Samuel</option>
-                </select>
-            </div>
-
-            <!-- HORA fica oculta e permanece em branco no registro. -->
-            <input type="hidden" id="horaOleo" value="">
-
-            <div class="oleo-campo">
-                <label for="kmAtualOleo">KM ATUAL</label>
-                <input type="number" id="kmAtualOleo" min="0" step="1" placeholder="KM atual">
-            </div>
-
-            <!-- REGISTRO fica oculto, mas é gravado no campo origemDestino. -->
-            <input type="hidden" id="registroOleo" value="TROCA DE ÓLEO">
-
-            <div class="oleo-campo">
-                <label for="proximaTrocaOleo">PREVISÃO PRÓXIMA TROCA</label>
-                <input type="number" id="proximaTrocaOleo" min="0" step="1" placeholder="KM previsto">
-            </div>
-        </div>
-
-        <div class="oleo-acoes">
-            <button type="button" class="btn-salvar-oleo" onclick="salvarTrocaOleo()">
-                💾 SALVAR TROCA DE ÓLEO
-            </button>
-            <button type="button" class="btn-limpar" onclick="limparFormularioOleo()">
-                🗑️ LIMPAR
-            </button>
-        </div>
-
-        <div id="statusOleo"></div>
+    <div class="header-right" id="headerRight">
+        <!-- JS vai preencher -->
     </div>
 
-    <!-- =====================================================
-         CONSULTA DE REGISTROS
-    ====================================================== -->
+</header>
+<!-- Fundo escuro -->
+<div id="fundoMenu" onclick="fecharMenu()"></div>
 
-    <div class="consulta">
+<!-- Menu lateral -->
+<nav id="menuLateral">
 
-
-        <div class="consulta-titulo">
-
-            🔎 CONSULTAR REGISTROS DE UTILIZAÇÃO
-
-        </div>
-
-
-        <div class="filtros">
-
-
-            <!-- DATA INICIAL -->
-
-            <div class="filtro">
-
-                <label>
-                    Data inicial
-                </label>
-
-                <input
-                    type="date"
-                    id="dataInicial"
-                >
-
-            </div>
-
-
-            <!-- DATA FINAL -->
-
-            <div class="filtro">
-
-                <label>
-                    Data final
-                </label>
-
-                <input
-                    type="date"
-                    id="dataFinal"
-                >
-
-            </div>
-
-
-            <!-- VEÍCULO -->
-
-            <div class="filtro">
-
-                <label>
-                    Veículo
-                </label>
-
-                <select id="filtroVeiculo">
-
-                    <option value="">
-                        Todos
-                    </option>
-
-                    <option value="FOX">
-                        FOX
-                    </option>
-
-                    <option value="FORD KA">
-                        FORD KA
-                    </option>
-
-                    <option value="SAVEIRO">
-                        SAVEIRO
-                    </option>
-
-                    <option value="STRADA">
-                        STRADA
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <!-- BOTÃO BUSCAR -->
-
-            <div class="filtro-botao">
-
-                <button
-                    class="btn-buscar"
-                    onclick="buscarRegistros()">
-
-                    🔎 BUSCAR
-
-                </button>
-
-            </div>
-
-
-        </div>
-
-
-        <!-- RESULTADO -->
-
-        <div
-            id="resultadoConsulta"
-            class="resultado-consulta">
-
-            <div class="mensagem-consulta">
-
-                Informe o período e clique em BUSCAR.
-
-            </div>
-
-        </div>
-
-
-        <!-- IMPRIMIR -->
-
-        <div class="botoes-consulta">
-
-            <button
-                class="btn-imprimir"
-                onclick="imprimirConsulta()">
-
-                🖨️ IMPRIMIR RESULTADO
-
-            </button>
-
-        </div>
-
-
+    <div class="menuHeader">
+        <span>📋 Menu Principal</span>
+        <button onclick="fecharMenu()">✖</button>
     </div>
 
+    <a href="index.html">🏠 Menu Principal </a>
+
+    <hr>
+
+    <a href="venda.html">🛒 Venda</a>
+    <a href="retiradademercadoria.html">📥 Retirada de Mercadoria</a>
+    <a href="entrada.html">📦 Entrada de Mercadoria</a>
+    <a href="inventario.html">📋 Inventário</a>
+
+    <hr>
+
+    <a href="controlefiscal.html">🧾 Controle Fiscal</a>
+    <a href="entradanotas.html">🧾 Entrada de Notas</a>
+    <a href="relatoriofiscal.html">📊 Relatório Fiscal</a>
+
+    <hr>
+
+    <a href="endereco.html">📍 Endereços de Fornecedores</a>
+    <a href="veiculo.html">🚚 Controle de Veículos</a>
+
+    <hr>
+
+    <a href="admin.html">⚙️ Administração</a>
+
+</nav>
+
+            <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+
+        <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+        <script>
+        const firebaseConfig = {
+        apiKey: "AIzaSyCxrHKJhD7sY3msvUrDBbeNNvFeuYsAQuA",
+        authDomain: "consulta-estoque-app.firebaseapp.com",
+        projectId: "consulta-estoque-app",
+        storageBucket: "consulta-estoque-app.firebasestorage.app",
+        messagingSenderId: "1065893590092",
+        appId: "1:1065893590092:web:479ebc4a07cf66457430e9"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let usuarioLogado = null;
+        let mostrarEntregues = false;
+        let filtroStatus = "TODOS"; // padrão
+        let buscaTexto = "";
+        let filtroData = "";
+        let filtroEmergencial = false;
+        let dadosGlobal = [];
+
+        // 🔐 CONTROLE COMPLETO DE LOGIN
+    auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+        let doc = await db.collection("usuarios").doc(user.uid).get();
+
+        // 🔥 CRIA USUÁRIO AUTOMATICO
+        if (!doc.exists) {
+            const novoUsuario = {
+            nome: user.displayName || "Usuário",
+            email: user.email,
+            tipo: "funcionario",
+            ativo: true,
+            nivel: 0
+            };
+
+            await db.collection("usuarios").doc(user.uid).set(novoUsuario);
+            usuarioLogado = novoUsuario;
+
+        } else {
+        usuarioLogado = doc.data();
+
+        const tipoUsuario = (usuarioLogado.tipo || "").toLowerCase();
+
+window.podeEditar =
+  tipoUsuario === "admin" ||
+  tipoUsuario === "administrativo";
+// ❌ NÃO BLOQUEIA MAIS FUNCIONÁRIO
+// apenas deixa ele sem permissão de edição
+    }
+
+        // 🔒 BLOQUEIO
+        if (usuarioLogado.ativo === false) {
+            alert("Seu acesso está aguardando liberação do administrador.");
+
+            await auth.signOut();
+            window.location.href = "login.html";
+            return;
+        }
+
+        // 🔥 HEADER USUÁRIO
+        const userBox = document.createElement("div");
+userBox.id = "userBox";
+
+const avatar = document.createElement("img");
+avatar.src = user.photoURL || "https://i.imgur.com/6VBx3io.png";
+
+const info = document.createElement("div");
+info.innerHTML = `
+  <div><b>${usuarioLogado.nome}</b></div>
+  <div style="font-size:11px;">${usuarioLogado.tipo}</div>
+`;
+
+const btn = document.createElement("button");
+btn.innerText = "Sair";
+btn.onclick = () => {
+  auth.signOut().then(() => {
+    window.location.href = "login.html";
+  });
+};
+
+userBox.appendChild(avatar);
+userBox.appendChild(info);
+userBox.appendChild(btn);
+
+const headerRight = document.getElementById("headerRight");
+headerRight.appendChild(userBox);
+
+        // 🔥 BOTÃO ADMIN
+        if (usuarioLogado.tipo === "admin") {
+  const btnAdmin = document.createElement("button");
+  btnAdmin.innerText = "Admin";
+
+  btnAdmin.onclick = () => {
+    window.location.href = "admin.html";
+  };
+
+  headerRight.appendChild(btnAdmin);
+}
+
+        // 🔥 SÓ CARREGA PRODUTOS DEPOIS DO LOGIN
+        carregarPedidos();
+
+        });
+        </script>
+
+<h1>Solicitação de Compras</h1>
+
+<div class="form-container">
+<form id="formPedidos">
+
+<div class="grupo">
+  
+  <div>
+    <label>Departamento</label>
+    <select name="departamento" required>
+      <option value="">Selecione</option>
+      <option>Estoque</option>
+      <option>Oficina</option>
+      <option>Separação</option>
+      <option>Pintura</option>
+      <option>Escritório</option>
+      <option>Limpeza</option>
+      <option>Pedido</option>
+      <option>Emitir NF</option>
+      <option>Outros</option>
+    </select>
+  </div>
+</div>
+<div>
+  <label>Nº do Pedido</label>
+  <textarea name="pedido"></textarea>
+</div>
+
+<div>
+  <label>Observação</label>
+  <textarea name="observacao"></textarea>
+</div>
+<div>
+  <label>Solicitação de Compra</label>
+  <textarea
+    name="solicitacaoCompra"
+    rows="4"
+    placeholder="Descreva o material ou produto que precisa comprar...">
+  </textarea>
+</div>
+<div>
+  <label>Emergencial</label>
+  <select name="emergencial">
+    <option value="NAO">Não</option>
+    <option value="SIM">Sim</option>
+  </select>
+</div>
+
+<div class="botoes">
+  <button type="reset" class="btn-limpar">Limpar</button>
+  <button type="submit" class="btn-salvar">Salvar</button>
+</div>
+
+</form>
 
 </div>
 
+<h2>Pedidos</h2>
+<button center
+  type="button"
+  class="btn-salvar"
+  onclick="preencherKitByPass()">
+  🔧 Pedido Kit By Pass
+</button center>
+<div class="filtros-mobile" style="
+background:#fff;
+padding:15px;
+border-radius:8px;
+margin-bottom:15px;
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+justify-content:center;
+">
 
-<!-- =========================================================
-     CONFIGURAÇÃO DA API
-========================================================= -->
+  <!-- STATUS -->
 
+<button class="filtro-status" data-status="PEDIDO">
+  📦 Pedido
+</button>
+
+<button class="filtro-status" data-status="PENDENTE">
+  🟡 Pendente
+</button>
+
+<button class="filtro-status" data-status="COMPRADO">
+  🛒 Comprado
+</button>
+
+<button class="filtro-status" data-status="RECEBIDO">
+  📥 Recebido
+</button>
+
+<button class="filtro-status" data-status="SEPARADO">
+  📋 Separado
+</button>
+
+<button class="filtro-status" data-status="ENVIADO">
+  🚚 Enviado
+</button>
+
+<button type="button" class="filtro-status" data-status="FINALIZADO">
+  ✅ Finalizado
+</button>
+
+<button class="filtro-status" data-status="TODOS">
+  📋 Todos
+</button>
+
+
+  <!-- BUSCA -->
+  <input type="text" placeholder="🔍 Buscar..." oninput="buscarTexto(this.value)">
+
+  <!-- DATA -->
+  <input type="date" onchange="filtrarData(this.value)">
+
+  <!-- EMERGENCIAL -->
+  <button type="button" onclick="toggleEmergencial()" id="btnEmergencial">
+    🚨 Emergencial
+  </button>
+
+</div>
+
+<table>
+<thead>
+<tr>
+  <th>Data</th>
+  <th>Funcionário</th>
+  <th>Departamento</th>
+  <th>Nº Pedido</th>
+  <th>Observação</th>
+  <th>Solicitação de Compra</th>
+  <th>N° NF</th>
+  <th>🚨Emerg.</th>
+  <th>Status</th>
+  <th>Ação</th>
+  <th>🗑️ Excluir</th>
+</tr>
+</thead>
+<tbody id="tbodyPedidos"></tbody>
+</table>
 <script src="config.js"></script>
-
 <script>
-
-const API_URL =
-    window.CONFIG.API_URL;
-
+const API_URL = window.CONFIG.API_URL;
 </script>
-
-
 <script>
+const el = document.getElementById("usuarioNome");
+if (el) {
+  el.innerText = "👤 " + localStorage.getItem("usuarioLogado");
+}
+function preencherKitByPass(){
 
-/* =========================================================
-   CONTADOR
-========================================================= */
+  const form = document.getElementById("formPedidos");
 
-let contador = 0;
+  form.departamento.value = "Pedido";
 
+  form.observacao.value = `By pass 1.1/2” =
 
-/* =========================================================
-   CRIAR COMBUSTÍVEL 0 A 10
-========================================================= */
+2 união 1.1/2” Galvanizado
+7 niple 1.1/2” Galvanizado
+2 cot m/f 1.1/2” Galvanizado
+4 luvas 1.1/2” Galvanizado
+4 registro esférico 1.1/2” MGA inox total
+2 tubo 1.1/2” galv 200 mm rosca
+2 tubo 1.1/2” galv 120 mm
+2 bucha redução 1.1/2” x 1/2” Galvanizado
+2 bucha redução 1/2” x 1/4” Galvanizado
+2 cruzeta 1.1/2” Galvanizado
+2 manômetro 0/10 bar
+1 Cotovelo F/F 1.1/2”
+2 Filtro azud 1.1/2” super
+1 Cotovelo M/F 1/4” latão
 
-function criarCombustivel(nome) {
+2 anel 19 x 2,5
+2 anel 84 x 2,5
+2 anel 110 x 5`;
 
-    let html = `
-        <div class="combustivel">
-    `;
+  form.pedido.value = "KIT BY PASS";
+}
+function filtrarStatus(status) {
+  filtroStatus = status;
 
+  atualizarBotoes();
 
-    for (let i = 0; i <= 10; i++) {
-
-        html += `
-
-            <label title="Nível ${i}">
-
-                <input
-                    type="radio"
-                    name="${nome}"
-                    value="${i}"
-                >
-
-                <span class="nivel"></span>
-
-                <span class="combustivel-legenda">
-                    ${i}
-                </span>
-
-            </label>
-
-        `;
-
-    }
-
-
-    html += `
-        </div>
-    `;
-
-
-    return html;
-
+  renderTabela();
 }
 
-
-/* =========================================================
-   ADICIONAR LINHA
-========================================================= */
-
-function adicionarLinha() {
-
-    contador++;
-
-
-    const tbody =
-        document.getElementById(
-            "corpoTabela"
-        );
-
-
-    const linha =
-        document.createElement("tr");
-
-
-    linha.id =
-        "linha_" + contador;
-
-
-    linha.innerHTML = `
-
-        <td>
-
-            <input
-                type="date"
-                class="data"
-            >
-
-        </td>
-
-
-        <td>
-
-            <select
-                class="condutor"
-                required
-            >
-
-                <option value="">
-                    Selecione
-                </option>
-
-                <option value="Altair">
-                    Altair
-                </option>
-
-                <option value="Daniel">
-                    Daniel
-                </option>
-
-                <option value="Mariza">
-                    Mariza
-                </option>
-                <option value="Gabriel">
-                    Gabriel
-                </option>
-
-                <option value="Guilherme">
-                    Guilherme
-                </option>
-
-                <option value="Josué">
-                    Josué
-                </option>
-
-                <option value="Juliana">
-                    Juliana
-                </option>
-
-                <option value="Júlio">
-                    Júlio
-                </option>
-
-                <option value="Mayara">
-                    Mayara
-                </option>
-
-                <option value="Robson">
-                    Robson
-                </option>
-
-                <option value="Samuel">
-                    Samuel
-                </option>
-
-            </select>
-
-        </td>
-
-
-        <td>
-
-            <input
-                type="time"
-                class="hora"
-            >
-
-        </td>
-
-
-        <td>
-
-            <input
-                type="number"
-                min="0"
-                step="1"
-                class="km-saida"
-                placeholder="KM"
-                oninput="calcularKM(this)"
-            >
-
-        </td>
-
-
-        <td>
-
-            ${criarCombustivel(
-                "comb_saida_" + contador
-            )}
-
-        </td>
-
-
-        <td>
-
-            <textarea
-                class="destino"
-                placeholder="Origem / Destino"
-            ></textarea>
-
-        </td>
-
-
-        <td>
-
-            <input
-                type="number"
-                min="0"
-                step="1"
-                class="km-chegada"
-                placeholder="KM"
-                oninput="calcularKM(this)"
-            >
-
-        </td>
-
-
-        <td class="km-rodados">
-
-            -
-
-        </td>
-
-
-        <td>
-
-            ${criarCombustivel(
-                "comb_chegada_" + contador
-            )}
-
-        </td>
-
-
-        <td>
-
-            <textarea
-                class="assinatura"
-                placeholder="Assinatura"
-            ></textarea>
-
-        </td>
-
-
-        <td class="col-acoes">
-
-            <button
-                class="btn-excluir"
-                onclick="excluirLinha('${linha.id}')">
-
-                EXCLUIR
-
-            </button>
-
-        </td>
-
-    `;
-
-
-    tbody.appendChild(linha);
-
+function buscarTexto(valor){
+  buscaTexto = valor.toLowerCase();
+  renderTabela();
 }
 
+function filtrarData(valor){
+  filtroData = valor;
+  renderTabela();
+}
 
-/* =========================================================
-   CALCULAR KM
-========================================================= */
+function toggleEmergencial(){
+  filtroEmergencial = !filtroEmergencial;
 
-function calcularKM(elemento) {
+  document.getElementById("btnEmergencial").style.background =
+    filtroEmergencial ? "#e74c3c" : "#ccc";
 
-    const linha =
-        elemento.closest("tr");
+  renderTabela();
+}
 
+function atualizarBotoes() {
 
-    const kmSaida =
-        parseFloat(
-            linha.querySelector(
-                ".km-saida"
-            ).value
-        );
+  document.querySelectorAll(".filtro-status").forEach(botao => {
 
+    const statusBotao = botao.dataset.status;
 
-    const kmChegada =
-        parseFloat(
-            linha.querySelector(
-                ".km-chegada"
-            ).value
-        );
+    if (statusBotao === filtroStatus) {
 
-
-    const resultado =
-        linha.querySelector(
-            ".km-rodados"
-        );
-
-
-    if (
-        !isNaN(kmSaida) &&
-        !isNaN(kmChegada)
-    ) {
-
-        const km =
-            kmChegada - kmSaida;
-
-
-        if (km >= 0) {
-
-            resultado.textContent =
-                km.toLocaleString("pt-BR")
-                + " km";
-
-            resultado.classList.remove(
-                "erro"
-            );
-
-        } else {
-
-            resultado.textContent =
-                "ERRO";
-
-            resultado.classList.add(
-                "erro"
-            );
-
-        }
+      botao.classList.add("ativo");
 
     } else {
 
-        resultado.textContent = "-";
-
-        resultado.classList.remove(
-            "erro"
-        );
+      botao.classList.remove("ativo");
 
     }
+
+  });
 
 }
 
+function logout(){
+  localStorage.removeItem("usuarioLogado");
+  window.location.href = "login.html";
+}
+</script>
+<script>
+function toggleEntregues(){
+  mostrarEntregues = !mostrarEntregues;
 
-/* =========================================================
-   PEGAR COMBUSTÍVEL
-========================================================= */
+  const btn = document.getElementById("btnEntregues");
 
-function pegarCombustivel(linha, tipo) {
+  btn.innerText = mostrarEntregues
+    ? "Ocultar Entregues"
+    : "Mostrar Entregues";
 
-    const selecionado =
-        linha.querySelector(
-            `input[name^="comb_${tipo}_"]:checked`
-        );
+  carregarPedidos();
+}
+// ===== FORMATAR DATA =====
+function formatarDataBR(data){
+  if(!data) return "";
+
+  const d = new Date(data);
+  if(isNaN(d)) return "";
+
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR");
+}
+function formatarDataISO(data){
+  if(!data) return "";
+  const d = new Date(data);
+  if(isNaN(d)) return "";
+  return d.toISOString().split("T")[0];
+}
 
 
-    if (selecionado) {
 
-        return selecionado.value;
 
+// ===== AÇÕES =====
+
+async function avancarStatus(linha, statusAtual) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
+  }
+
+  const fluxo = [
+    "PEDIDO",
+    "PENDENTE",
+    "COMPRADO",
+    "RECEBIDO",
+    "SEPARADO",
+    "ENVIADO",
+    "FINALIZADO"
+  ];
+
+  const indice = fluxo.indexOf(
+    String(statusAtual || "").toUpperCase().trim()
+  );
+
+  if (indice < 0 || indice >= fluxo.length - 1) {
+    alert("Este pedido já chegou ao último status.");
+    return;
+  }
+
+  const proximoStatus = fluxo[indice + 1];
+
+  if (!confirm(`Avançar o pedido de ${statusAtual} para ${proximoStatus}?`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: proximoStatus,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert(json.aviso || `Status atualizado para ${proximoStatus}.`);
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível alterar o status."));
     }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao atualizar o status.");
+  }
+}
+
+async function salvarPrevisao(linha, data) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarprevisaopedido2",
+        linha: String(linha),
+        previsao: data || "",
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Previsão salva.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar a previsão."));
+    }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a previsão.");
+  }
+}
+
+// ===== CARREGAR PEDIDOS =====
+async function carregarPedidos() {
+  const tbody = document.getElementById("tbodyPedidos");
+  tbody.innerHTML = '<tr><td colspan="10">Carregando...</td></tr>';
+
+  try {
+    const res = await fetch(API_URL + "?action=listarpedidos2");
+    const resultado = await res.json();
+
+    console.log("Resposta da API de pedidos 2:", resultado);
+
+    dadosGlobal = Array.isArray(resultado)
+      ? resultado
+      : (resultado.rows || resultado.dados || []);
+
+    renderTabela();
+
+  } catch (erro) {
+    console.error("Erro ao carregar pedidos 2:", erro);
+    tbody.innerHTML =
+      '<tr><td colspan="10">Erro ao consultar a API.</td></tr>';
+  }
+}
+// ===== SALVAR FORM =====
+function quebrarLinha(texto, limite = 65){
+
+  if(!texto) return "";
+
+  let resultado = "";
+
+  for(let i = 0; i < texto.length; i += limite){
+    resultado += texto.substring(i, i + limite) + "<br>";
+  }
+
+  return resultado;
+}
+
+function renderTabela() {
+  const tbody = document.getElementById("tbodyPedidos");
+  tbody.innerHTML = "";
+
+  // Pedidos excluídos nunca aparecem na lista.
+  let filtrados = dadosGlobal.filter(p =>
+    String(p.status || "").toUpperCase().trim() !== "EXCLUIDO"
+  );
+
+  if (filtroStatus !== "TODOS") {
+    filtrados = filtrados.filter(p =>
+      String(p.status || "").toUpperCase().trim() === filtroStatus
+    );
+  }
+
+  if (buscaTexto) {
+    filtrados = filtrados.filter(p =>
+      String(p.funcionario || "").toLowerCase().includes(buscaTexto) ||
+      String(p.pedido || "").toLowerCase().includes(buscaTexto) ||
+      String(p.solicitacaoCompra || "").toLowerCase().includes(buscaTexto) ||
+      String(p.observacao || "").toLowerCase().includes(buscaTexto)
+    );
+  }
+
+  if (filtroData) {
+    filtrados = filtrados.filter(p =>
+      formatarDataISO(p.previsao) === filtroData
+    );
+  }
+
+  if (filtroEmergencial) {
+    filtrados = filtrados.filter(p =>
+      String(p.emergencial || "").toUpperCase() === "SIM"
+    );
+  }
+
+  if (!filtrados.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="10">Nenhum pedido encontrado.</td></tr>
+    `;
+    return;
+  }
+
+  const fluxo = [
+    "PEDIDO", "PENDENTE", "COMPRADO",
+    "RECEBIDO", "SEPARADO", "ENVIADO","FINALIZADO"
+  ];
+
+ 
+function botaoStatus(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase();
+
+ 
+const etapas = [
+  { status: "PEDIDO",   texto: "📦 PEDIDO (Robson / Samuel)" },
+  { status: "PENDENTE", texto: "🟡 PENDENTE (Juliana)" },
+  { status: "COMPRADO", texto: "🛒 COMPRADO (Robson / Samuel)" },
+  { status: "RECEBIDO", texto: "📥 RECEBIDO (Robson / Samuel)" },
+  { status: "SEPARADO", texto: "📋 SEPARADO (Mayara)" },
+  { status: "ENVIADO",  texto: "🚚 ENVIADO (Robson / Samuel)" },
+  { status: "FINALIZADO", texto: "✅ FINALIZADO" },
+  { status: "EXCLUIDO", texto: "🚫 EXCLUIDO" }
+];
 
 
+  if (statusAtual === "EXCLUIDO") {
+    return `<span>🚫 EXCLUIDO</span>`;
+  }
+
+  if (!window.podeEditar) {
+    return `<span>${textoSeguro(statusAtual)}</span>`;
+  }
+
+  return `
+    <div class="status-editor" style="min-width:180px">
+      <label style="display:block;margin-bottom:5px;font-weight:bold">
+        Próximo status:
+      </label>
+
+      <select class="select-proximo-status"
+        style="width:100%;padding:8px;border-radius:5px">
+        
+${etapas.map(etapa => `
+  <option value="${etapa.status}"
+    ${etapa.status === statusAtual ? "selected" : ""}>
+    ${etapa.texto}
+  </option>
+`).join("")}
+
+      </select>
+
+      <button type="button"
+        style="margin-top:7px;width:100%;padding:8px;
+               background:#1f6feb;color:white;border:0;
+               border-radius:5px;cursor:pointer"
+        onclick="alterarStatusDireto(${Number(p.linha)}, this)">
+        Confirmar status
+      </button>
+    </div>
+  `;
+}
+
+
+
+  function campoPrevisao(p) {
+    const valor = formatarDataISO(p.previsao);
+
+    return window.podeEditar
+      ? `<input type="date" value="${valor}"
+          onchange="salvarPrevisao(${Number(p.linha)}, this.value)">`
+      : `<input type="date" value="${valor}" disabled>`;
+  }
+
+function campoPedido(p) {
+  const pedido = textoSeguro(p.pedido || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${pedido}</div>`;
+  }
+
+  return `
+    <div class="pedido-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:200px;box-sizing:border-box"
+        placeholder="Digite o Nº do pedido...">${pedido}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarPedidoCampo(${Number(p.linha)}, this)">
+        💾 Salvar Nº Pedido
+      </button>
+    </div>
+  `;
+}
+function campoSolicitacaoCompra(p) {
+  const solicitacao = textoSeguro(p.solicitacaoCompra || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${solicitacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:220px;box-sizing:border-box"
+        placeholder="Digite a solicitação de compra...">${solicitacao}</textarea>
+
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarSolicitacaoCompra(${Number(p.linha)}, this)">
+        💾 Salvar Solicitação
+      </button>
+    </div>
+  `;
+}
+function campoObservacao(p) {
+  const observacao = textoSeguro(p.observacao || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${observacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:180px;box-sizing:border-box"
+        placeholder="Digite a observação do pedido...">${observacao}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarObservacaoCampo(${Number(p.linha)}, this)">
+        💾 Salvar observação
+      </button>
+    </div>
+  `;
+}
+function campoNotaFiscal(p) {
+  const nf = textoSeguro(p.nf || "");
+
+  if (!window.podeEditar) {
+    return `<div>${nf}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <input
+        type="text"
+        value="${nf}"
+        placeholder="Digite o N° NF..."
+        style="width:100%;min-width:40px;box-sizing:border-box"
+      >
+
+      <button
+        type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarNotaFiscal(${Number(p.linha)}, this)">
+        💾 Salvar N° NF
+      </button>
+    </div>
+  `;
+}
+  function classeStatus(status) {
+    return "status-" + String(status || "pedido")
+      .toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  function textoSeguro(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  if (window.innerWidth <= 768) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10" style="padding:0;border:none;background:none">
+          <div id="cardsPedidos"></div>
+        </td>
+      </tr>
+    `;
+
+    const cards = document.getElementById("cardsPedidos");
+
+    filtrados.forEach(p => {
+      const status = String(p.status || "PEDIDO").toUpperCase().trim();
+
+      cards.insertAdjacentHTML("beforeend", `
+        <div class="pedido-card ${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
+          <div class="pedido-topo">
+            <div class="pedido-funcionario">👤 ${textoSeguro(p.funcionario)}</div>
+            <span class="${classeStatus(status)}">${textoSeguro(status)}</span>
+          </div>
+          <div class="pedido-item"><b>📅 Data:</b><br>${textoSeguro(p.dataHora)}</div>
+          <div class="pedido-item"><b>🏢 Departamento:</b><br>${textoSeguro(p.departamento)}</div>
+          <div class="pedido-item"><b>📦 Pedido:</b><br>${campoPedido(p)}</div>
+          <div class="pedido-item"><b>📝 Observação:</b><br>${campoObservacao(p)}</div>
+          <div class="pedido-item"><b>🛍️ Solicitação de Compra:</b><br>${campoSolicitacaoCompra(p)}</div>
+          <div class="pedido-item"><b>🧾 N° NF:</b><br>${campoNotaFiscal(p)}</div>
+          <div class="pedido-item"><b>🚨 Emergencial:</b> ${p.emergencial === "SIM" ? "SIM" : "NÃO"}</div>
+          <div class="pedido-acoes">${botaoStatus(p)}</div>
+          <div class="pedido-acoes">${botaoExcluir(p)}</div>
+        </div>
+      `);
+    });
+
+    return;
+  }
+
+  filtrados.forEach(p => {
+    const status = String(p.status || "PEDIDO").toUpperCase().trim();
+
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr class="${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
+        <td>${textoSeguro(p.dataHora)}</td>
+        <td>${textoSeguro(p.funcionario)}</td>
+        <td>${textoSeguro(p.departamento)}</td>
+        <td style="min-width:220px">${campoPedido(p)}</td>
+        <td style="min-width:220px">${campoObservacao(p)}</td>
+        <td style="min-width:250px">${campoSolicitacaoCompra(p)}</td>
+        <td style="min-width:160px">${campoNotaFiscal(p)}</td>
+        <td>${p.emergencial === "SIM" ? "🚨 SIM" : "NÃO"}</td>
+        <td class="${classeStatus(status)}">${textoSeguro(status)}</td>
+        <td>${botaoStatus(p)}</td>
+        <td>${botaoExcluir(p)}</td>
+      </tr>
+    `);
+  });
+}
+async function alterarStatusDireto(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
+  }
+
+  const editor = botao.closest(".status-editor");
+  const select = editor?.querySelector(".select-proximo-status");
+
+  if (!select) {
+    alert("Selecione o status desejado.");
+    return;
+  }
+
+  const status = select.value;
+
+  if (!confirm(`Deseja alterar o pedido diretamente para "${status}"?`)) {
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const resposta = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: status,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const resultado = await resposta.json();
+
+    if (resultado.success) {
+      alert("Status atualizado para " + status + "!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (resultado.erro || "Não foi possível atualizar."));
+      botao.disabled = false;
+      botao.innerText = "Confirmar status";
+    }
+  } catch (erro) {
+    console.error("Erro ao alterar status:", erro);
+    alert("Erro de conexão ao atualizar o status.");
+    botao.disabled = false;
+    botao.innerText = "Confirmar status";
+  }
+}
+
+
+function botaoExcluir(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase().trim();
+
+  if (!window.podeEditar || statusAtual === "EXCLUIDO") {
     return "";
+  }
 
+  return `
+   <button type="button" class="btn-excluir"
+        style="margin-top:6px;background:#b50909;color:white"
+    
+      title="Excluir este pedido"
+      onclick="excluirPedido(${Number(p.linha)}, this)">
+      ✖ Excluir
+    </button>
+  `;
 }
 
+async function excluirPedido(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode excluir o pedido.");
+    return;
+  }
 
-/* =========================================================
-   FORMATAR DATA PARA API
-========================================================= */
+  if (!confirm("\n\nDeseja EXCLUIR este pedido?")) {
+    return;
+  }
 
-function formatarDataParaAPI(data) {
+  try {
+    botao.disabled = true;
+    botao.innerText = "Excluindo...";
 
-    return data || "";
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "excluirpedido2",
+        linha: String(linha),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
 
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Pedido excluído da lista.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível excluir."));
+      botao.disabled = false;
+      botao.innerText = "✖ Excluir";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro de conexão ao excluir o pedido.");
+    botao.disabled = false;
+    botao.innerText = "✖ Excluir";
+  }
 }
 
-
-/* =========================================================
-   SALVAR REGISTROS
-========================================================= */
-
-async function salvarRegistros() {
-
-    const status =
-        document.getElementById(
-            "status"
-        );
-
-
-    const linhas =
-        document.querySelectorAll(
-            "#corpoTabela tr"
-        );
-
-
-    const veiculo =
-        document.getElementById(
-            "veiculo"
-        ).value;
-
-
-    const registros = [];
-
-
-    try {
-
-
-        for (
-            const linha
-            of linhas
-        ) {
-
-
-            const data =
-                linha.querySelector(
-                    ".data"
-                ).value;
-
-
-            const condutor =
-                linha.querySelector(
-                    ".condutor"
-                ).value.trim();
-
-
-            const horaSaida =
-                linha.querySelector(
-                    ".hora"
-                ).value;
-
-
-            const kmSaida =
-                linha.querySelector(
-                    ".km-saida"
-                ).value;
-
-
-            const origemDestino =
-                linha.querySelector(
-                    ".destino"
-                ).value.trim();
-
-
-            const kmChegada =
-                linha.querySelector(
-                    ".km-chegada"
-                ).value;
-
-
-            const assinatura =
-                linha.querySelector(
-                    ".assinatura"
-                ).value.trim();
-
-
-            const combustivelSaida =
-                pegarCombustivel(
-                    linha,
-                    "saida"
-                );
-
-
-            const combustivelChegada =
-                pegarCombustivel(
-                    linha,
-                    "chegada"
-                );
-
-
-            /* =============================================
-               IGNORAR LINHA TOTALMENTE VAZIA
-            ============================================= */
-
-            if (
-
-                !data &&
-                !condutor &&
-                !horaSaida &&
-                !kmSaida &&
-                !origemDestino &&
-                !kmChegada &&
-                !assinatura
-
-            ) {
-
-                continue;
-
-            }
-
-
-            /* =============================================
-               VALIDAR DATA
-            ============================================= */
-
-            if (!data) {
-
-                alert(
-                    "Preencha a DATA."
-                );
-
-                return;
-
-            }
-
-
-            /* =============================================
-               VALIDAR CONDUTOR
-            ============================================= */
-
-            if (!condutor) {
-
-                alert(
-                    "Selecione o CONDUTOR."
-                );
-
-                return;
-
-            }
-
-
-            /* =============================================
-               VALIDAR KM
-            ============================================= */
-
-            if (
-
-                kmSaida !== "" &&
-                kmChegada !== "" &&
-                Number(kmChegada) <
-                Number(kmSaida)
-
-            ) {
-
-                alert(
-                    "A KM CHEGADA não pode ser menor que a KM SAÍDA."
-                );
-
-                return;
-
-            }
-
-
-            /* =============================================
-               ADICIONAR REGISTRO
-            ============================================= */
-
-            registros.push({
-
-                data:
-                    formatarDataParaAPI(
-                        data
-                    ),
-
-                veiculo:
-                    veiculo,
-
-                condutor:
-                    condutor,
-
-                horaSaida:
-                    horaSaida,
-
-                kmSaida:
-                    kmSaida,
-
-                combustivelSaida:
-                    combustivelSaida,
-
-                origemDestino:
-                    origemDestino,
-
-                kmChegada:
-                    kmChegada,
-
-                combustivelChegada:
-                    combustivelChegada,
-
-                assinatura:
-                    assinatura
-
-            });
-
-        }
-
-
-        /* =================================================
-           VERIFICAR REGISTROS
-        ================================================= */
-
-        if (
-            registros.length === 0
-        ) {
-
-            alert(
-                "Não existe nenhum registro preenchido para salvar."
-            );
-
-            return;
-
-        }
-
-
-        /* =================================================
-           STATUS
-        ================================================= */
-
-        status.textContent =
-            "⏳ Salvando registros...";
-
-        status.className =
-            "status-carregando";
-
-
-        /* =================================================
-           PREPARAR DADOS
-        ================================================= */
-
-        const parametros =
-            new URLSearchParams();
-
-
-        parametros.append(
-            "action",
-            "controleveiculo2"
-        );
-
-
-        parametros.append(
-            "registros",
-            JSON.stringify(
-                registros
-            )
-        );
-
-
-        /* =================================================
-           ENVIAR PARA API
-        ================================================= */
-
-        const resposta =
-            await fetch(
-                API_URL,
-                {
-
-                    method: "POST",
-
-                    body: parametros
-
-                }
-            );
-
-
-        if (!resposta.ok) {
-
-            throw new Error(
-                "Erro HTTP: " +
-                resposta.status
-            );
-
-        }
-
-
-        const resultado =
-            await resposta.json();
-
-
-        /* =================================================
-           VERIFICAR RESPOSTA
-        ================================================= */
-
-        if (
-            !resultado.success
-        ) {
-
-            throw new Error(
-                resultado.erro ||
-                "Não foi possível salvar os registros."
-            );
-
-        }
-
-
-        /* =================================================
-           SUCESSO
-        ================================================= */
-
-        status.textContent =
-            "✅ " +
-            (
-                resultado.mensagem ||
-                "Registros salvos com sucesso!"
-            );
-
-
-        status.className =
-            "status-sucesso";
-
-
-        /* =================================================
-           LIMPAR REGISTROS SALVOS
-        ================================================= */
-
-        document.getElementById(
-            "corpoTabela"
-        ).innerHTML = "";
-
-
-        contador = 0;
-
-
-        adicionarLinha();
-
-        adicionarLinha();
-
-
+async function salvarPedidoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o Nº do pedido.");
+    return;
+  }
+
+  const editor = botao.closest(".pedido-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo Nº Pedido não encontrado.");
+    return;
+  }
+
+  
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarpedidopedido2",
+        linha: String(linha),
+        pedido: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Nº do pedido salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Nº Pedido";
     }
 
-    catch (erro) {
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o Nº do pedido. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Nº Pedido";
+  }
+}
+async function salvarSolicitacaoCompra(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a solicitação.");
+    return;
+  }
 
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
 
-        console.error(
-            erro
-        );
+  if (!campo) {
+    alert("Campo de solicitação não encontrado.");
+    return;
+  }
 
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
 
-        status.textContent =
-            "❌ Erro ao salvar: " +
-            erro.message;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarsolicitacaocomprap2",
+        linha: String(linha),
+        solicitacaoCompra: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
 
+    const json = await res.json();
 
-        status.className =
-            "status-erro";
-
-
-        alert(
-            "Erro ao salvar os registros:\n\n" +
-            erro.message
-        );
-
+    if (json.success) {
+      alert("Solicitação de compra salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Solicitação";
     }
 
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a solicitação de compra.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Solicitação";
+  }
+}
+async function salvarNotaFiscal(linha, botao) {
+
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o N° NF.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("input");
+
+  if (!campo) {
+    alert("Campo N° NF não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarnfpedido2",
+        linha: String(linha),
+        nf: campo.value.trim(),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("N° NF salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar N° NF";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o N° NF.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar N° NF";
+  }
 }
 
+async function salvarObservacaoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a observação.");
+    return;
+  }
 
-/* =========================================================
-   EXCLUIR LINHA
-========================================================= */
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
 
-function excluirLinha(id) {
+  if (!campo) {
+    alert("Campo de observação não encontrado.");
+    return;
+  }
 
-    const linha =
-        document.getElementById(
-            id
-        );
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
 
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarobservacaopedido2",
+        linha: String(linha),
+        observacao: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
 
-    if (linha) {
+    const json = await res.json();
 
-        linha.remove();
-
+    if (json.success) {
+      alert("Observação salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar observação";
     }
 
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a observação. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar observação";
+  }
 }
 
+function atualizarContadores() {
+  const contagens = {
+    PENDENTE: 0,
+    COMPRADO: 0,
+    ENTREGUE: 0
+  };
 
-/* =========================================================
-   LIMPAR
-========================================================= */
+  dadosGlobal.forEach(p => {
+    const status = String(p.status || "").toUpperCase().trim();
 
-function limparTabela() {
-
-
-    if (
-        !confirm(
-            "Deseja realmente limpar os registros preenchidos?"
-        )
-    ) {
-
-        return;
-
+    if (Object.prototype.hasOwnProperty.call(contagens, status)) {
+      contagens[status]++;
     }
+  });
 
+  const botoes = {
+    PENDENTE: ["btnPendente", `🟡 Pendente (${contagens.PENDENTE})`],
+    COMPRADO: ["btnComprado", `🔵 Comprado (${contagens.COMPRADO})`],
+    ENTREGUE: ["btnEntregue", `🟢 Entregue (${contagens.ENTREGUE})`]
+  };
 
-    document.getElementById(
-        "corpoTabela"
-    ).innerHTML = "";
+  Object.values(botoes).forEach(([id, texto]) => {
+    const botao = document.getElementById(id);
 
-
-    contador = 0;
-
-
-    adicionarLinha();
-
-    adicionarLinha();
-
-
-    document.getElementById(
-        "status"
-    ).textContent = "";
-
+    if (botao) {
+      botao.innerText = texto;
+    }
+  });
 }
 
-
-/* =========================================================
-   BUSCAR REGISTROS
-========================================================= */
-
-async function buscarRegistros() {
-
-    const resultado =
-        document.getElementById(
-            "resultadoConsulta"
-        );
-
-
-    const dataInicial =
-        document.getElementById(
-            "dataInicial"
-        ).value;
-
-
-    const dataFinal =
-        document.getElementById(
-            "dataFinal"
-        ).value;
-
-
-    const veiculo =
-        document.getElementById(
-            "filtroVeiculo"
-        ).value;
-
-
-    if (
-        dataInicial &&
-        dataFinal &&
-        dataInicial > dataFinal
-    ) {
-
-        alert(
-            "A data inicial não pode ser maior que a data final."
-        );
-
-        return;
-
-    }
-
-
-    resultado.innerHTML = `
-
-        <div class="mensagem-consulta">
-
-            ⏳ Buscando registros...
-
-        </div>
-
-    `;
-
-
-    try {
-
-
-        const parametros =
-            new URLSearchParams();
-
-
-        parametros.append(
-            "action",
-            "listarcontrole2"
-        );
-
-
-        parametros.append(
-            "dataInicial",
-            dataInicial
-        );
-
-
-        parametros.append(
-            "dataFinal",
-            dataFinal
-        );
-
-
-        parametros.append(
-            "veiculo",
-            veiculo
-        );
-
-
-        const resposta =
-            await fetch(
-                API_URL,
-                {
-
-                    method: "POST",
-
-                    body: parametros
-
-                }
-            );
-
-
-        if (!resposta.ok) {
-
-            throw new Error(
-                "Erro HTTP: " +
-                resposta.status
-            );
-
-        }
-
-
-        const dados =
-            await resposta.json();
-
-
-        if (!dados.success) {
-
-            throw new Error(
-                dados.erro ||
-                "Erro ao consultar registros."
-            );
-
-        }
-
-
-        mostrarResultados(
-            dados.registros || []
-        );
-
-
-    }
-
-    catch (erro) {
-
-        console.error(
-            erro
-        );
-
-
-        resultado.innerHTML = `
-
-            <div
-                class="mensagem-consulta"
-                style="color:#c62828">
-
-                ❌ Erro ao consultar:
-
-                ${escapeHtml(
-                    erro.message
-                )}
-
-            </div>
-
-        `;
-
-    }
-
+function abrirMenu(){
+    document.getElementById("menuLateral").classList.add("aberto");
+    document.getElementById("fundoMenu").classList.add("aberto");
 }
 
-
-/* =========================================================
-   MOSTRAR RESULTADOS
-========================================================= */
-
-function mostrarResultados(registros) {
-
-    const resultado =
-        document.getElementById(
-            "resultadoConsulta"
-        );
-
-
-    if (!registros.length) {
-
-        resultado.innerHTML = `
-
-            <div class="mensagem-consulta">
-
-                ⚠️ Nenhum registro encontrado
-                para o período informado.
-
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-
-    let totalKm = 0;
-
-
-    let html = `
-
-        <table class="tabela-resultados">
-
-            <thead>
-
-                <tr>
-
-                    <th>DATA</th>
-
-                    <th>VEÍCULO</th>
-
-                    <th>CONDUTOR</th>
-
-                    <th>HORA</th>
-
-                    <th>KM SAÍDA</th>
-
-                    <th>COMB. SAÍDA</th>
-
-                    <th>ORIGEM / DESTINO</th>
-
-                    <th>KM CHEGADA</th>
-
-                    <th>KM RODADOS</th>
-
-                    <th>COMB. CHEGADA</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-    `;
-
-
-    registros.forEach(
-        registro => {
-
-            const km =
-                Number(
-                    registro.kmRodados || 0
-                );
-
-
-            totalKm += km;
-
-
-            html += `
-
-                <tr>
-
-                    <td>
-                        ${formatarDataBR(
-                            registro.data
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.veiculo
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.condutor
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.horaSaida
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.kmSaida
-                        )}
-                    </td>
-
-                    <td>
-                        ${formatarCombustivel(
-                            registro.combustivelSaida
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.origemDestino
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            registro.kmChegada
-                        )}
-                    </td>
-
-                    <td>
-
-                        <strong>
-                            ${
-                                registro.kmRodados ||
-                                0
-                            }
-                        </strong>
-
-                    </td>
-
-                    <td>
-                        ${formatarCombustivel(
-                            registro.combustivelChegada
-                        )}
-                    </td>
-
-                </tr>
-
-            `;
-
-        }
-    );
-
-
-    html += `
-
-            </tbody>
-
-        </table>
-
-
-        <div class="km-total">
-
-            TOTAL DE KM RODADOS:
-
-            <strong>
-
-                ${totalKm.toLocaleString(
-                    "pt-BR"
-                )}
-
-                km
-
-            </strong>
-
-        </div>
-
-    `;
-
-
-    resultado.innerHTML =
-        html;
-
+function fecharMenu(){
+    document.getElementById("menuLateral").classList.remove("aberto");
+    document.getElementById("fundoMenu").classList.remove("aberto");
 }
 
-
-/* =========================================================
-   FORMATAR DATA BR
-========================================================= */
-
-function formatarDataBR(data) {
-
-    if (!data) {
-
-        return "";
-
-    }
-
-
-    const texto =
-        String(data);
-
-
-    /*
-       yyyy-mm-dd
-    */
-
-    const partes =
-        texto.split("-");
-
-
-    if (
-        partes.length === 3
-    ) {
-
-        return (
-
-            partes[2] +
-            "/" +
-            partes[1] +
-            "/" +
-            partes[0]
-
-        );
-
-    }
-
-
-    return texto;
-
-}
-
-
-/* =========================================================
-   FORMATAR COMBUSTÍVEL
-========================================================= */
-
-function formatarCombustivel(valor) {
-
-    if (
-        valor === "" ||
-        valor === null ||
-        valor === undefined
-    ) {
-        return "";
-    }
-
-    const nivel = Number(valor);
-
-    if (isNaN(nivel)) {
-        return escapeHtml(valor);
-    }
-
-    const porcentagem = nivel * 10;
-
-    return `
-        <strong>
-            ${nivel}/10
-        </strong>
-
-        <br>
-
-        <small class="porcentagem-combustivel nivel-${nivel}">
-            ${porcentagem}%
-        </small>
-    `;
-}
-/* =========================================================
-   ESCAPAR HTML
-========================================================= */
-
-function escapeHtml(valor) {
-
-    if (
-        valor === null ||
-        valor === undefined
-    ) {
-
-        return "";
-
-    }
-
-
-    return String(valor)
-
-        .replaceAll(
-            "&",
-            "&amp;"
-        )
-
-        .replaceAll(
-            "<",
-            "&lt;"
-        )
-
-        .replaceAll(
-            ">",
-            "&gt;"
-        )
-
-        .replaceAll(
-            '"',
-            "&quot;"
-        )
-
-        .replaceAll(
-            "'",
-            "&#039;"
-        );
-
-}
-
-
-/* =========================================================
-   IMPRIMIR CONSULTA
-========================================================= */
-
-function imprimirConsulta() {
-
-    const resultado =
-        document.getElementById(
-            "resultadoConsulta"
-        );
-
-
-    if (
-        !resultado.innerHTML.trim()
-    ) {
-
-        alert(
-            "Faça uma consulta antes de imprimir."
-        );
-
-        return;
-
-    }
-
-
-    if (
-        resultado.innerText.includes(
-            "Nenhum registro encontrado"
-        )
-    ) {
-
-        alert(
-            "Não existem registros para imprimir."
-        );
-
-        return;
-
-    }
-
-
-    /*
-       Adiciona classe temporária
-       para imprimir somente a consulta.
-    */
-
-    document.body.classList.add(
-        "imprimindo-consulta"
-    );
-
-
-    setTimeout(
-        function() {
-
-            window.print();
-
-            document.body.classList.remove(
-                "imprimindo-consulta"
-            );
-
-        },
-        300
-    );
-
-}
-
-
-
-
-/* =========================================================
-   CONTROLE DE TROCA DE ÓLEO
-   Reutiliza a mesma API/ação e os campos da tabela atual.
-========================================================= */
-
-function dataLocalHoje() {
-    const agora = new Date();
-    const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, "0");
-    const dia = String(agora.getDate()).padStart(2, "0");
-    return `${ano}-${mes}-${dia}`;
-}
-
-function iniciarFormularioOleo() {
-    document.getElementById("dataOleo").value = dataLocalHoje();
-}
-
-async function salvarTrocaOleo() {
-    const status = document.getElementById("statusOleo");
-
-    const data = document.getElementById("dataOleo").value;
-    const veiculo = document.getElementById("veiculoOleo").value;
-    const condutor = document.getElementById("condutorOleo").value.trim();
-    const horaSaida = document.getElementById("horaOleo").value;
-    const kmAtual = document.getElementById("kmAtualOleo").value;
-    const proximaTroca = document.getElementById("proximaTrocaOleo").value;
-
-    if (!data) {
-        alert("Preencha a DATA.");
-        return;
-    }
-    if (!condutor) {
-        alert("Selecione o CONDUTOR.");
-        return;
-    }
-    if (kmAtual === "" || Number(kmAtual) < 0) {
-        alert("Informe o KM ATUAL.");
-        return;
-    }
-    if (proximaTroca === "" || Number(proximaTroca) < 0) {
-        alert("Informe a PREVISÃO DA PRÓXIMA TROCA.");
-        return;
-    }
-    if (Number(proximaTroca) <= Number(kmAtual)) {
-        alert("A previsão da próxima troca deve ser maior que o KM atual.");
-        return;
-    }
-
-    // Mapeamento para os mesmos campos já utilizados pelo controle de veículo.
-    const registro = {
-        data: data,
-        veiculo: veiculo,
-        condutor: condutor,
-        horaSaida: horaSaida,
-        kmSaida: kmAtual,
-        combustivelSaida: "",
-        origemDestino: document.getElementById("registroOleo").value,
-        kmChegada: proximaTroca,
-        combustivelChegada: "",
-        assinatura: ""
+document.getElementById("formPedidos").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!usuarioLogado) {
+    alert("Aguarde o carregamento do usuário logado.");
+    return;
+  }
+
+  try {
+    const form = e.target;
+
+    const dados = {
+      action: "salvarpedido2",
+      funcionario: usuarioLogado.nome || "Sem nome",
+      departamento: form.departamento.value,
+      pedido: form.pedido.value,
+      observacao: form.observacao.value,
+      emergencial: form.emergencial.value
     };
 
-    try {
-        status.textContent = "⏳ Salvando troca de óleo...";
-        status.className = "status-carregando";
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams(dados)
+    });
 
-        const parametros = new URLSearchParams();
-        parametros.append("action", "controleveiculo2");
-        parametros.append("registros", JSON.stringify([registro]));
+    const json = await res.json();
 
-        const resposta = await fetch(API_URL, {
-            method: "POST",
-            body: parametros
-        });
-
-        if (!resposta.ok) {
-            throw new Error("Erro HTTP: " + resposta.status);
-        }
-
-        const resultado = await resposta.json();
-
-        if (!resultado.success) {
-            throw new Error(resultado.erro || "Não foi possível salvar a troca de óleo.");
-        }
-
-        status.textContent = "✅ " + (resultado.mensagem || "Troca de óleo registrada com sucesso!");
-        status.className = "status-sucesso";
-
-        document.getElementById("kmAtualOleo").value = "";
-        document.getElementById("proximaTrocaOleo").value = "";
-        document.getElementById("horaOleo").value = "";
-        document.getElementById("condutorOleo").value = "";
-        document.getElementById("dataOleo").value = dataLocalHoje();
-
-        // Atualiza a consulta existente para mostrar o novo registro.
-        if (typeof buscarRegistros === "function") {
-            buscarRegistros();
-        }
-
-    } catch (erro) {
-        console.error("Erro ao salvar troca de óleo:", erro);
-        status.textContent = "❌ Erro ao salvar: " + erro.message;
-        status.className = "status-erro";
-        alert("Erro ao salvar a troca de óleo:\n\n" + erro.message);
+    if (json.success) {
+      alert("Pedido de teste salvo com sucesso!\nStatus inicial: PEDIDO");
+      form.reset();
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Falha ao salvar"));
     }
-}
 
-function limparFormularioOleo() {
-    document.getElementById("dataOleo").value = dataLocalHoje();
-    document.getElementById("condutorOleo").value = "";
-    document.getElementById("horaOleo").value = "";
-    document.getElementById("kmAtualOleo").value = "";
-    document.getElementById("proximaTrocaOleo").value = "";
-    document.getElementById("statusOleo").textContent = "";
-}
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao enviar pedido. Verifique a API.");
+  }
+});
+// ======================================
+// EVENTOS DOS BOTÕES DE FILTRO
+// ======================================
 
+document.querySelectorAll(".filtro-status").forEach(botao => {
 
-/* =========================================================
-   INICIAR
-========================================================= */
+  botao.addEventListener("click", function() {
 
-window.addEventListener(
-    "load",
-    function() {
+    const status = this.dataset.status;
 
-        adicionarLinha();
+    filtrarStatus(status);
 
-        adicionarLinha();
+  });
 
-        iniciarFormularioOleo();
+});
 
-    }
-);
+// Inicializa o botão selecionado
+atualizarBotoes();
+// ===== INICIAR =====
+carregarPedidos();
 
 </script>
 
-
 </body>
-
 </html>

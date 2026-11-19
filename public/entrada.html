@@ -993,17 +993,18 @@ card.querySelector(".btn-etiqueta")
       }
 
       const itens = carrinho.map(i => ({
-      ID_PRODUTO: i.ID_PRODUTO,
-      CATEGORIA: i.CATEGORIA,
-      CAIXA: i.CAIXA,
-      PRODUTO: i.PRODUTO,
-      QTD: i.qtd,
-      VALOR_COMPRA: i.valorCompra,
-      VALOR_VENDA: i.total,   // 👈 TOTAL FINAL
-      IPI: i.ipi,
-      ICMS: i.icms,
-      VENDA: i.venda
-    }));
+    ID_PRODUTO: i.ID_PRODUTO,
+    CATEGORIA: i.CATEGORIA,
+    CAIXA: i.CAIXA,
+    PRODUTO: i.PRODUTO,
+    IMAGEM: i.IMAGEM || "",
+    QTD: i.qtd,
+    VALOR_COMPRA: i.valorCompra,
+    VALOR_VENDA: i.total,
+    IPI: i.ipi,
+    ICMS: i.icms,
+    VENDA: i.venda
+}));
 
 
       const form = new URLSearchParams();
@@ -1084,7 +1085,20 @@ card.querySelector(".btn-etiqueta")
 });
     </script>
     <div id="modalNovoProduto" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); justify-content:center; align-items:center;">
-    <div style="background:#fff; padding:20px; width:400px; border-radius:10px;">
+    <div style="
+    background:#fff;
+    padding-top:50px;
+    padding:10px;
+    width:600px;
+   
+    max-height:75vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+    border-radius:10px;
+    align-items:center;
+    padding-top:35px;
+    box-sizing:border-box;
+">
       <h3>Novo Produto Manual</h3>
 
       <label>Categoria</label>
@@ -1114,20 +1128,57 @@ card.querySelector(".btn-etiqueta")
         <input id="vendaManual" type="number" value="100"
         style="width:100%; padding:8px; margin-bottom:10px;">
 
-<label>Link da Imagem</label>
-<input id="imagemManual"
-       type="text"
-       placeholder="Cole o link da imagem"
-       oninput="previewImagemManual()"
-       style="width:100%; padding:8px; margin-bottom:10px;">
+
+<label>Imagem do Produto</label>
+
+<input
+    id="imagemManual"
+    type="text"
+    placeholder="Cole o link da imagem"
+    oninput="imagemManualBase64=''; previewImagemManual()"
+    style="width:100%; padding:8px; margin-bottom:10px;"
+>
+
+<label>Ou escolha uma imagem do computador</label>
+
+<input
+    id="arquivoImagemManual"
+    type="file"
+    accept="image/*"
+    onchange="carregarArquivoImagemManual(this)"
+    style="width:100%; margin-bottom:10px;"
+>
+
+<div
+    id="areaColarImagemManual"
+    tabindex="0"
+    onpaste="colarImagemManual(event)"
+    style="
+        border:2px dashed #999;
+        padding:15px;
+        text-align:center;
+        border-radius:8px;
+        margin-bottom:10px;
+        background:#f8f8f8;
+        cursor:pointer;
+    "
+>
+    📋 Clique aqui e pressione CTRL + V para colar uma imagem
+</div>
 
 <div style="text-align:center; margin-bottom:10px;">
-    <img id="previewImagemManual"
-         style="max-width:150px;
-                max-height:150px;
-                display:none;
-                border-radius:8px;">
+    <img
+        id="previewImagemManual"
+        style="
+            max-width:150px;
+            max-height:150px;
+            display:none;
+            border-radius:8px;
+            object-fit:contain;
+        "
+    >
 </div>
+
 
       <button onclick="adicionarProdutoManual()" style="background:#1b5500;color:#fff;padding:10px;width:100%;border:none;">
         Adicionar ao Carrinho
@@ -1150,6 +1201,13 @@ card.querySelector(".btn-etiqueta")
     document.getElementById("vendaManual").value = 100;
 
     document.getElementById("modalNovoProduto").style.display = "flex";
+    document.getElementById("imagemManual").value = "";
+document.getElementById("arquivoImagemManual").value = "";
+
+imagemManualBase64 = "";
+
+document.getElementById("previewImagemManual").src = "";
+document.getElementById("previewImagemManual").style.display = "none";
 }
 function previewImagemManual() {
 
@@ -1195,93 +1253,149 @@ function previewImagemManual() {
 }
   </script>
   <script>
-  async function adicionarProdutoManual() {
-    const categoriaEl = document.getElementById("categoriaManual");
-    const produtoEl = document.getElementById("produtoManual");
-    const valorEl = document.getElementById("valorManual");
+  
+async function adicionarProdutoManual() {
 
-    const categoria = categoriaEl.value;
-    const nome = produtoEl.value.trim();
-    const valor = Number(valorEl.value) || 0;
+    const categoria = document.getElementById("categoriaManual").value;
+    const nome = document.getElementById("produtoManual").value.trim();
+    const valor = Number(document.getElementById("valorManual").value) || 0;
+
+    const caixa = document.getElementById("caixaManual").value || "";
+    const ipi = Number(document.getElementById("ipiManual").value) || 0;
+    const icms = Number(document.getElementById("icmsManual").value) || 0;
+    const venda = Number(document.getElementById("vendaManual").value) || 100;
+
+    const linkDigitado = document.getElementById("imagemManual").value.trim();
 
     if (!nome) {
-      alert("Informe o nome do produto");
-      return;
+        alert("Informe o nome do produto");
+        return;
     }
 
     try {
-      // 🔹 BUSCA O PRÓXIMO ID NO GAS
-      const res = await fetch(API_URL + "?action=obterProximoIdEntrada");
-      const data = await res.json();
 
-      if (!data.success) {
-        throw new Error(data.erro || "Erro ao obter próximo ID");
-      }
+        // Busca o próximo ID
+        const res = await fetch(API_URL + "?action=obterProximoIdEntrada");
+        const data = await res.json();
 
-      // 🔹 ADICIONA NO CARRINHO COM ID SEQUENCIAL
-      carrinho.push({
-    ID_PRODUTO: data.proximoId,
-    CATEGORIA: categoria,
-    PRODUTO: nome,
-    CAIXA: document.getElementById("caixaManual").value || "",
-    IMAGEM: document.getElementById("imagemManual").value || "",
-    qtd: 1,
-    valorCompra: valor,
-    ipi: Number(document.getElementById("ipiManual").value) || 0,
-    icms: Number(document.getElementById("icmsManual").value) || 0,
-    venda: Number(document.getElementById("vendaManual").value) || 100,
-    total: valor
-        
-});
-const imagem = document.getElementById("imagemManual").value.trim();
+        if (!data.success) {
+            throw new Error(data.erro || "Erro ao obter próximo ID");
+        }
 
-if (imagem) {
+        const idProduto = data.proximoId;
 
-    window.retornoSalvarImagem = function(resposta) {
-        console.log("Imagem salva:", resposta);
-    };
+        let imagemFinal = "";
 
-    const script = document.createElement("script");
+        // OPÇÃO 1: IMAGEM COLADA OU SELECIONADA
+        if (imagemManualBase64) {
 
-    script.src =
-        API_URL +
-        "?action=salvarimagemlink" +
-        "&id=" + encodeURIComponent(data.proximoId) +
-        "&url=" + encodeURIComponent(imagem) +
-        "&callback=retornoSalvarImagem" +
-        "&_=" + Date.now();
+            const form = new URLSearchParams();
 
-    document.body.appendChild(script);
+            form.append("action", "salvarimagemarquivo");
+            form.append("id", idProduto);
+            form.append("imagemDataUrl", imagemManualBase64);
 
-    script.onload = () => script.remove();
+            const resposta = await fetch(API_URL, {
+                method: "POST",
+                body: form
+            });
 
-    script.onerror = () => {
-        console.error("Erro ao salvar imagem");
-        script.remove();
-    };
-}
-      atualizarIcone();
+            const resultado = await resposta.json();
 
-      // ✅ LIMPA OS CAMPOS APÓS ENVIAR
-     produtoEl.value = "";
-valorEl.value = "0";
+            if (!resultado.success) {
+                throw new Error(resultado.erro || "Erro ao salvar imagem");
+            }
 
-document.getElementById("caixaManual").value = "";
+            imagemFinal = resultado.url;
+        }
 
-document.getElementById("imagemManual").value = "";
+        // OPÇÃO 2: LINK DE IMAGEM
+        else if (linkDigitado) {
 
-const img = document.getElementById("previewImagemManual");
-img.src = "";
-img.style.display = "none";
+            imagemFinal = await new Promise((resolve, reject) => {
 
-      // fecha o modal
-      fecharNovoProduto();
+                const callbackName = "retornoImagem_" + Date.now();
+
+                const script = document.createElement("script");
+
+                window[callbackName] = function(resultado) {
+
+                    delete window[callbackName];
+                    script.remove();
+
+                    if (resultado && resultado.success) {
+                        resolve(resultado.url);
+                    } else {
+                        reject(new Error(
+                            resultado?.erro || "Não foi possível salvar o link da imagem"
+                        ));
+                    }
+                };
+
+                script.src =
+                    API_URL +
+                    "?action=salvarimagemlink" +
+                    "&id=" + encodeURIComponent(idProduto) +
+                    "&url=" + encodeURIComponent(linkDigitado) +
+                    "&callback=" + callbackName +
+                    "&_=" + Date.now();
+
+                script.onerror = function() {
+                    delete window[callbackName];
+                    script.remove();
+                    reject(new Error("Erro ao enviar o link da imagem"));
+                };
+
+                document.body.appendChild(script);
+            });
+        }
+
+        // Adiciona ao carrinho
+        carrinho.push({
+
+            ID_PRODUTO: idProduto,
+            CATEGORIA: categoria,
+            PRODUTO: nome,
+            CAIXA: caixa,
+            IMAGEM: imagemFinal,
+
+            qtd: 1,
+            valorCompra: valor,
+            ipi: ipi,
+            icms: icms,
+            venda: venda,
+            total: valor
+        });
+
+        atualizarIcone();
+
+        // Limpa os campos
+        document.getElementById("produtoManual").value = "";
+        document.getElementById("valorManual").value = "0";
+        document.getElementById("caixaManual").value = "";
+        document.getElementById("ipiManual").value = "0";
+        document.getElementById("icmsManual").value = "0";
+        document.getElementById("vendaManual").value = "100";
+        document.getElementById("imagemManual").value = "";
+        document.getElementById("arquivoImagemManual").value = "";
+
+        imagemManualBase64 = "";
+
+        const preview = document.getElementById("previewImagemManual");
+        preview.src = "";
+        preview.style.display = "none";
+
+        fecharNovoProduto();
+
+        alert("Produto adicionado ao carrinho!");
 
     } catch (e) {
-      console.error(e);
-      alert("Erro ao gerar ID do produto");
+
+        console.error(e);
+        alert("Erro ao adicionar produto: " + e.message);
     }
-  }
+}
+
 const imagem = document.getElementById("imagemManual").value.trim();
 
 if (imagem) {
@@ -1298,6 +1412,129 @@ if (imagem) {
 
     document.body.appendChild(script);
 }
+
+let imagemManualBase64 = "";
+
+// Processa imagem escolhida ou colada
+function processarArquivoImagemManual(file) {
+
+    if (!file || !file.type.startsWith("image/")) {
+        alert("Selecione uma imagem válida.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        const imagem = new Image();
+
+        imagem.onload = function() {
+
+            const max = 1200;
+
+            let largura = imagem.width;
+            let altura = imagem.height;
+
+            if (largura > max || altura > max) {
+                const escala = Math.min(
+                    max / largura,
+                    max / altura
+                );
+
+                largura = Math.round(largura * escala);
+                altura = Math.round(altura * escala);
+            }
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = largura;
+            canvas.height = altura;
+
+            const ctx = canvas.getContext("2d");
+
+            // Fundo branco para preservar imagens transparentes
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, largura, altura);
+
+            ctx.drawImage(imagem, 0, 0, largura, altura);
+
+            // Reduz o tamanho para facilitar o envio
+            imagemManualBase64 = canvas.toDataURL(
+                "image/jpeg",
+                0.82
+            );
+
+            document.getElementById("imagemManual").value = "";
+
+            const preview = document.getElementById(
+                "previewImagemManual"
+            );
+
+            preview.src = imagemManualBase64;
+            preview.style.display = "inline-block";
+        };
+
+        imagem.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// Selecionar arquivo
+function carregarArquivoImagemManual(input) {
+
+    const file = input.files[0];
+
+    if (file) {
+        processarArquivoImagemManual(file);
+    }
+}
+
+// Colar imagem com CTRL + V
+function colarImagemManual(event) {
+
+    const items = event.clipboardData.items;
+
+    for (const item of items) {
+
+        if (item.type.startsWith("image/")) {
+
+            event.preventDefault();
+
+            const file = item.getAsFile();
+
+            processarArquivoImagemManual(file);
+
+            return;
+        }
+    }
+}
+
+// Pré-visualização pelo link
+function previewImagemManual() {
+
+    const url = document.getElementById("imagemManual").value.trim();
+
+    const img = document.getElementById("previewImagemManual");
+
+    if (!url) {
+        img.style.display = "none";
+        img.src = "";
+        return;
+    }
+
+    img.onload = function() {
+        img.style.display = "inline-block";
+    };
+
+    img.onerror = function() {
+        img.style.display = "none";
+    };
+
+    img.src = tratarImagem(url);
+}
+
   </script>
 
 
