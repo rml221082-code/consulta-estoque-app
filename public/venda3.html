@@ -1,34 +1,2223 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lens IA - Parte 1</title>
-<script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=3lRrqpglmwVrMeqHbUSw6db4ysNKZPV6KGBhCC3uB006yaVthvQfeu4eJUBGse1nmq8fOlA0NhMpL_HHtxsKWmfO_jRAHgj1QHz0aBCnzXdutgFocjxxCXnknvZu-h0h8HToDGJKvi_f3gH1NSaT6OFWquzppnXjv-NHY73hF9zR4mKtIETVpoAaKV25Qenq-1KriSE3LuEH9Ve3QYrmOUINs7ZEgzX4_4CdJsUBFJSQKJQeD4f21AM4g01vFPfKaZoGXtdvmrcvxJcLNTg7uIvYUPeS-yzvlvLhJ8a6LYAhs6vGjS5qAAc6SbdiAr0d" charset="UTF-8"></script><style>
-body{font-family:Segoe UI,Arial;background:#f4f4f4;margin:0;display:flex;justify-content:center}
-.box{max-width:900px;width:100%;background:#fff;margin:30px;padding:24px;border-radius:12px;box-shadow:0 2px 10px #0002}
-.drop{border:2px dashed #4285f4;padding:40px;text-align:center;border-radius:12px}
-img{max-width:100%;max-height:400px;display:none;margin:20px auto;border-radius:10px}
-button{padding:12px 18px;border:none;border-radius:8px;background:#4285f4;color:#fff;cursor:pointer}
-#out{white-space:pre-wrap;background:#f7f7f7;padding:12px;border-radius:8px;margin-top:20px}
-</style></head><body><div class="box">
-<h2>📷 Lens IA - Parte 1</h2>
-<div class="drop">
-<input id="file" type="file" accept="image/*" capture="environment"><br><br>
-<button onclick="analisar()">🤖 Analisar Produto</button>
+<html lang="pt-BR">
+<head>
+  <link rel="icon" href="https://i.imgur.com/PQgJbGG.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedidos de Compras</title>
+
+<style>
+  header {
+  background:#1f6feb;
+  color:#fff;
+  padding:10px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+#userBox {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background: rgba(255,255,255,0.1);
+  padding:6px 10px;
+  border-radius:60px;
+}
+
+#userBox img {
+  width:35px;
+  height:35px;
+  border-radius:50%;
+}
+body {
+  font-family: Arial;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 20px;
+}
+
+h1, h2 { text-align:center; }
+
+.form-container {
+  background:#fff;
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+  border-radius:6px;
+}
+
+.grupo {
+  display:grid;
+  grid-template-columns:1fr;
+}
+
+input, select, textarea {
+  width:100%;
+  padding:8px;
+  margin-top:5px;
+  border:1px solid #ccc;
+  border-radius:4px;
+}
+
+.botoes {
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+}
+
+button {
+  padding:10px 18px;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.btn-salvar { background:#2f80ed;color:#fff; }
+.btn-limpar { background:#ccc; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+}
+
+th {
+  background:#1f6feb;
+  color:#fff;
+  padding:10px;
+}
+
+td {
+  padding:8px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+.status-pendente {
+  background: #fff3cd;
+  color: #856404;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.status-comprado {
+  background: #cce5ff;
+  color: #004085;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.status-entregue {
+  background: #d4edda;
+  color: #155724;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.linha-emergencial {
+  background: #ffe6e6 !important;
+}
+/* =========================
+   RESPONSIVO MOBILE
+========================= */
+@media screen and (max-width: 900px){
+
+  *{
+    box-sizing:border-box;
+  }
+
+  body{
+    padding:10px;
+    overflow-x:hidden;
+  }
+
+  /* HEADER */
+  header{
+    flex-direction:column;
+    gap:12px;
+    align-items:stretch;
+    padding:12px;
+    border-radius:0 0 14px 14px;
+  }
+
+  header div:first-child{
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+  }
+
+  .header-right{
+    width:100%;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  #userBox{
+    width:100%;
+    justify-content:center;
+    border-radius:14px;
+    padding:10px;
+  }
+
+  #userBox img{
+    width:40px;
+    height:40px;
+  }
+
+  #userBox button{
+    padding:8px 12px;
+    font-size:13px;
+  }
+
+  /* TÍTULOS */
+  h1{
+    font-size:24px;
+    margin-top:20px;
+  }
+
+  h2{
+    font-size:20px;
+    margin-top:25px;
+  }
+
+  /* FORM */
+  .form-container{
+    width:100%;
+    padding:15px;
+    border-radius:14px;
+  }
+
+  label{
+    font-size:14px;
+    font-weight:bold;
+  }
+
+  input,
+  select,
+  textarea{
+    font-size:16px;
+    padding:12px;
+    border-radius:10px;
+    margin-top:6px;
+  }
+
+  textarea{
+    min-height:90px;
+  }
+
+  /* BOTÕES FORM */
+  .botoes{
+    flex-direction:column;
+    width:100%;
+  }
+
+  .botoes button{
+    width:100%;
+    height:48px;
+    font-size:15px;
+  }
+
+  /* FILTROS */
+  .filtros-mobile{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:10px !important;
+  }
+
+  .filtros-mobile button,
+  .filtros-mobile input{
+    width:100%;
+    min-height:45px;
+    font-size:15px;
+  }
+
+  /* TABELA RESPONSIVA */
+  table{
+    display:block;
+    width:100%;
+    overflow-x:auto;
+    white-space:nowrap;
+    border-radius:12px;
+  }
+
+  thead{
+    font-size:13px;
+  }
+
+  th,
+  td{
+    font-size:13px;
+    padding:10px 8px;
+  }
+
+  td input[type="date"]{
+    min-width:140px;
+  }
+
+  td button{
+    min-width:120px;
+    min-height:40px;
+    font-size:13px;
+  }
+
+  /* STATUS */
+  .status-pendente,
+  .status-comprado,
+  .status-entregue{
+    font-size:12px;
+    padding:6px;
+  }
+
+}
+/* MOBILE PEDIDOS */
+.pedido-card{
+  background:#fff;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.08);
+}
+
+.pedido-topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.pedido-funcionario{
+  font-weight:bold;
+  font-size:16px;
+  color:#1f2937;
+}
+
+.pedido-item{
+  margin-bottom:12px;
+  font-size:14px;
+  color:#374151;
+  word-break:break-word;
+}
+
+.pedido-item b{
+  color:#111827;
+}
+
+.pedido-acoes{
+  margin-top:15px;
+  display:flex;
+  justify-content:center;
+}
+
+.pedido-acoes button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#1f6feb;
+  color:#fff;
+  font-weight:bold;
+  font-size:15px;
+}
+
+/* ESCONDE TABELA NO MOBILE */
+@media(max-width:768px){
+
+  table thead{
+    display:none;
+  }
+
+  table,
+  table tbody,
+  table tr,
+  table td{
+    display:block;
+    width:100%;
+    border:none;
+  }
+
+  table{
+    background:none;
+  }
+
+}
+/* Menu */
+#menuLateral{
+    position:fixed;
+    top:0;
+    left:-280px;
+    width:260px;
+    height:100%;
+    background:#0f172a;
+    transition:.3s;
+    z-index:9999;
+    box-shadow:4px 0 15px rgba(0,0,0,.3);
+}
+
+#menuLateral.aberto{
+    left:0;
+}
+
+#fundoMenu.aberto{
+    display:block;
+}
+
+.menuHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px;
+    color:white;
+    font-size:20px;
+    border-bottom:1px solid #334155;
+}
+
+.menuHeader button{
+    background:none;
+    border:none;
+    color:white;
+    cursor:pointer;
+    font-size:22px;
+}
+
+#menuLateral a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:16px 22px;
+    transition:.2s;
+}
+
+#menuLateral a:hover{
+    background:#2563eb;
+    padding-left:30px;
+}
+#btnMenu{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+#btnMenu:hover{
+    background:#1d4ed8;
+}
+#fundoMenu{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    z-index:9998;
+}
+#menuLateral hr{
+    border:0;
+    border-top:1px solid #334155;
+    margin:8px 15px;
+}
+[class^="status-"] {
+  display: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-weight: bold;
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.status-pedido { background: #dbeafe; color: #1d4ed8; }
+.status-pendente { background: #fef3c7; color: #92400e; }
+.status-comprado { background: #dbeafe; color: #1e40af; }
+.status-recebido { background: #d1fae5; color: #065f46; }
+.status-separado { background: #ede9fe; color: #5b21b6; }
+.status-enviado { background: #dcfce7; color: #166534; }
+.status-finalizado { background: #bbf7d0; color: #14532d; font-weight: bold; }
+
+/* Centralizar o conteúdo da tabela de pedidos */
+#tabelaPedidos th,
+#tabelaPedidos td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Centralizar campos e botões */
+#tabelaPedidos td select,
+#tabelaPedidos td input,
+#tabelaPedidos td button {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Centralizar a área de observação */
+#tabelaPedidos .btn-excluir {
+  background: #e74c3c;
+  color: #fff;
+  border: 0;
+  border-radius: 5px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#tabelaPedidos .btn-excluir:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#tabelaPedidos .pedido-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+#tabelaPedidos .pedido-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+#tabelaPedidos .observacao-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#tabelaPedidos .observacao-editor textarea {
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#tabelaPedidos .observacao-editor button {
+    display: block;
+}
+
+/* Centralizar a seleção de status */
+#tabelaPedidos .status-editor {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    
+}
+
+
+/* Botões de filtro de status */
+.filtro-status {
+    background: #eeeeee;
+    color: #333333;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+/* Status selecionado */
+.filtro-status.ativo {
+    background: #1b5500 !important;
+    color: #ffffff !important;
+    border: 2px solid #123800 !important;
+    box-shadow: 0 0 0 3px rgba(27, 85, 0, 0.20);
+    transform: scale(1.04);
+}
+
+/* Efeito ao passar o mouse */
+.filtro-status:hover {
+    filter: brightness(0.92);
+}
+
+/* ===== FORMULÁRIO COM CAMPOS LADO A LADO ===== */
+
+.form-container {
+  width: 96%;
+  max-width: 1250px;
+  margin: 8px auto;
+  padding: 12px 18px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+  box-sizing: border-box;
+}
+
+/* Remove o grid externo que estava limitando a largura */
+#formPedidos {
+  display: block !important;
+  width: 100%;
+}
+
+/* OS TRÊS CAMPOS NA MESMA LINHA */
+#formPedidos .grupo-principal {
+  display: grid !important;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 14px;
+  width: 100%;
+  align-items: end;
+}
+
+#formPedidos .grupo-principal > div {
+  min-width: 0;
+}
+
+/* Campos */
+#formPedidos label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+#formPedidos input,
+#formPedidos select,
+#formPedidos textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+/* Altura dos campos */
+#formPedidos textarea {
+  height: 48px;
+  min-height: 48px;
+  resize: vertical;
+}
+
+/* Observação e solicitação */
+#formPedidos .campo-observacao,
+#formPedidos .campo-solicitacao {
+  margin-top: 10px;
+  width: 100%;
+}
+
+/* Botões */
+#formPedidos .botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#formPedidos .botoes button {
+  padding: 8px 20px;
+  height: 36px;
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+  #formPedidos .grupo-principal {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #formPedidos .campo-departamento {
+    grid-column: 1 / -1;
+  }
+
+  #formPedidos .campo-pedido {
+    grid-column: 1;
+  }
+
+  #formPedidos .campo-emergencial {
+    grid-column: 2;
+  }
+
+  #formPedidos .botoes {
+    flex-direction: row;
+  }
+
+  #formPedidos .botoes button {
+    flex: 1;
+  }
+}
+
+
+</style>
+</head>
+<body>
+<header>
+
+    <div style="display:flex;align-items:center;gap:15px;">
+
+        <button id="btnMenu" onclick="abrirMenu()">
+            ☰ Menu
+        </button>
+
+        <div>📦 Pedidos de Compras</div>
+
+    </div>
+
+    <div class="header-right" id="headerRight">
+        <!-- JS vai preencher -->
+    </div>
+
+</header>
+<!-- Fundo escuro -->
+<div id="fundoMenu" onclick="fecharMenu()"></div>
+
+<!-- Menu lateral -->
+<nav id="menuLateral">
+
+    <div class="menuHeader">
+        <span>📋 Menu Principal</span>
+        <button onclick="fecharMenu()">✖</button>
+    </div>
+
+    <a href="index.html">🏠 Menu Principal </a>
+
+    <hr>
+
+    <a href="venda.html">🛒 Venda</a>
+    <a href="retiradademercadoria.html">📥 Retirada de Mercadoria</a>
+    <a href="entrada.html">📦 Entrada de Mercadoria</a>
+    <a href="inventario.html">📋 Inventário</a>
+
+    <hr>
+
+    <a href="controlefiscal.html">🧾 Controle Fiscal</a>
+    <a href="entradanotas.html">🧾 Entrada de Notas</a>
+    <a href="relatoriofiscal.html">📊 Relatório Fiscal</a>
+
+    <hr>
+
+    <a href="endereco.html">📍 Endereços de Fornecedores</a>
+    <a href="veiculo.html">🚚 Controle de Veículos</a>
+
+    <hr>
+
+    <a href="admin.html">⚙️ Administração</a>
+
+</nav>
+
+            <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+
+        <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+        <script>
+        const firebaseConfig = {
+        apiKey: "AIzaSyCxrHKJhD7sY3msvUrDBbeNNvFeuYsAQuA",
+        authDomain: "consulta-estoque-app.firebaseapp.com",
+        projectId: "consulta-estoque-app",
+        storageBucket: "consulta-estoque-app.firebasestorage.app",
+        messagingSenderId: "1065893590092",
+        appId: "1:1065893590092:web:479ebc4a07cf66457430e9"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let usuarioLogado = null;
+        let mostrarEntregues = false;
+        let filtroStatus = "TODOS"; // padrão
+        let buscaTexto = "";
+        let filtroData = "";
+        let filtroEmergencial = false;
+        let dadosGlobal = [];
+
+        // 🔐 CONTROLE COMPLETO DE LOGIN
+    auth.onAuthStateChanged(async user => {
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+        let doc = await db.collection("usuarios").doc(user.uid).get();
+
+        // 🔥 CRIA USUÁRIO AUTOMATICO
+        if (!doc.exists) {
+            const novoUsuario = {
+            nome: user.displayName || "Usuário",
+            email: user.email,
+            tipo: "funcionario",
+            ativo: true,
+            nivel: 0
+            };
+
+            await db.collection("usuarios").doc(user.uid).set(novoUsuario);
+            usuarioLogado = novoUsuario;
+
+        } else {
+        usuarioLogado = doc.data();
+
+        const tipoUsuario = (usuarioLogado.tipo || "").toLowerCase();
+
+window.podeEditar =
+  tipoUsuario === "admin" ||
+  tipoUsuario === "administrativo";
+// ❌ NÃO BLOQUEIA MAIS FUNCIONÁRIO
+// apenas deixa ele sem permissão de edição
+    }
+
+        // 🔒 BLOQUEIO
+        if (usuarioLogado.ativo === false) {
+            alert("Seu acesso está aguardando liberação do administrador.");
+
+            await auth.signOut();
+            window.location.href = "login.html";
+            return;
+        }
+
+        // 🔥 HEADER USUÁRIO
+        const userBox = document.createElement("div");
+userBox.id = "userBox";
+
+const avatar = document.createElement("img");
+avatar.src = user.photoURL || "https://i.imgur.com/6VBx3io.png";
+
+const info = document.createElement("div");
+info.innerHTML = `
+  <div><b>${usuarioLogado.nome}</b></div>
+  <div style="font-size:11px;">${usuarioLogado.tipo}</div>
+`;
+
+const btn = document.createElement("button");
+btn.innerText = "Sair";
+btn.onclick = () => {
+  auth.signOut().then(() => {
+    window.location.href = "login.html";
+  });
+};
+
+userBox.appendChild(avatar);
+userBox.appendChild(info);
+userBox.appendChild(btn);
+
+const headerRight = document.getElementById("headerRight");
+headerRight.appendChild(userBox);
+
+        // 🔥 BOTÃO ADMIN
+        if (usuarioLogado.tipo === "admin") {
+  const btnAdmin = document.createElement("button");
+  btnAdmin.innerText = "Admin";
+
+  btnAdmin.onclick = () => {
+    window.location.href = "admin.html";
+  };
+
+  headerRight.appendChild(btnAdmin);
+}
+
+              // Carrega os funcionários com WhatsApp, seguindo o padrão da tela Retirada.
+       try {
+  await carregarFuncionariosWhats();
+} catch (erro) {
+  console.error("Erro ao carregar dados do WhatsApp:", erro);
+}
+
+        // 🔥 DEFINE O FILTRO CONFORME O USUÁRIO LOGADO
+        definirFiltroPorUsuario();
+
+        // 🔥 CARREGA OS PEDIDOS
+        carregarPedidos();
+
+        });
+        </script>
+
+<h1>Solicitação de Compras</h1>
+
+
+<div class="form-container">
+  <form id="formPedidos">
+
+    <div class="grupo-principal">
+
+  <div class="campo-departamento">
+    <label>Departamento</label>
+    <select name="departamento" required>
+      <option value="">Selecione</option>
+      <option>Estoque</option>
+      <option>Oficina</option>
+      <option>Separação</option>
+      <option>Pintura</option>
+      <option>Escritório</option>
+      <option>Limpeza</option>
+      <option>Pedido</option>
+      <option>Emitir NF</option>
+      <option>Outros</option>
+    </select>
+  </div>
+
+  <div class="campo-pedido">
+    <label>Nº do Pedido / Orçamento</label>
+    <textarea name="pedido" rows="2"></textarea>
+  </div>
+
+  <div class="campo-emergencial">
+    <label>Emergencial</label>
+    <select name="emergencial">
+      <option value="NAO">Não</option>
+      <option value="SIM">Sim</option>
+    </select>
+  </div>
+
 </div>
-<img id="preview">
-<div id="out">Selecione uma imagem.</div>
+
+    <div class="campo-observacao">
+      <label>Observação</label>
+      <textarea name="observacao" rows="2"></textarea>
+    </div>
+
+    <div class="campo-solicitacao">
+      <label>Solicitação de Compra</label>
+      <textarea name="solicitacaoCompra" rows="2"></textarea>
+    </div>
+
+    <div class="botoes">
+      <button type="reset" class="btn-limpar">Limpar</button>
+      <button type="submit" class="btn-salvar">Salvar</button>
+    </div>
+
+  </form>
+</div>
+
+<h2>Pedidos</h2>
+<button center
+  type="button"
+  class="btn-salvar"
+  onclick="preencherKitByPass()">
+  🔧 Pedido Kit By Pass
+</button center>
+<div class="filtros-mobile" style="
+background:#fff;
+padding:15px;
+border-radius:8px;
+margin-bottom:15px;
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+justify-content:center;
+">
+
+  <!-- STATUS -->
+
+<button class="filtro-status" data-status="PEDIDO">
+  📦 Pedido
+</button>
+
+<button class="filtro-status" data-status="PENDENTE">
+  🟡 Pendente
+</button>
+
+<button class="filtro-status" data-status="COMPRADO">
+  🛒 Comprado
+</button>
+
+<button class="filtro-status" data-status="RECEBIDO">
+  📥 Recebido
+</button>
+
+<button class="filtro-status" data-status="SEPARADO">
+  📋 Separado
+</button>
+
+<button class="filtro-status" data-status="ENVIADO">
+  🚚 Enviado
+</button>
+
+<button type="button" class="filtro-status" data-status="FINALIZADO">
+  ✅ Finalizado
+</button>
+
+<button class="filtro-status" data-status="TODOS">
+  📋 Todos
+</button>
+
+
+  <!-- BUSCA -->
+  <input type="text" placeholder="🔍 Buscar..." oninput="buscarTexto(this.value)">
+
+  <!-- DATA -->
+  <input type="date" onchange="filtrarData(this.value)">
+
+  <!-- EMERGENCIAL -->
+  <button type="button" onclick="toggleEmergencial()" id="btnEmergencial">
+    🚨 Emergencial
+  </button>
+
+</div>
+
+<table>
+<thead>
+<tr>
+  <th>Data</th>
+  <th>Funcionário</th>
+  <th>Departamento</th>
+  <th>Nº Pedido</th>
+  <th>Itens do Pedido</th>
+  <th>Solicitação de Compra</th>
+  <th>N° NF</th>
+  <th>🚨Emerg.</th>
+  <th>Status</th>
+  <th>Ação</th>
+  <th>🗑️ Excluir</th>
+</tr>
+</thead>
+<tbody id="tbodyPedidos"></tbody>
+</table>
+<script src="config.js"></script>
 <script>
-const f=document.getElementById('file'),img=document.getElementById('preview');
-f.onchange=e=>{
- const file=e.target.files[0];
- if(!file)return;
- img.src=URL.createObjectURL(file);
- img.style.display='block';
+const API_URL = window.CONFIG.API_URL;
+</script>
+<script>
+// Funcionários que possuem WhatsApp cadastrado no Firebase.
+let funcionariosWhats = [];
+
+
+async function carregarFuncionariosWhats() {
+  const snap = await db.collection("usuarios").get();
+  funcionariosWhats = [];
+
+  snap.forEach(doc => {
+    const u = doc.data();
+    if (u.nome && u.whatsapp) {
+      funcionariosWhats.push({ nome: u.nome, numero: String(u.whatsapp) });
+    }
+  });
+
+  console.log("Funcionários com WhatsApp:", funcionariosWhats);
 }
-async function analisar(){
- const file=f.files[0];
- if(!file){alert('Selecione uma imagem');return;}
- out.textContent='Analisando...';
- // TODO: enviar imagem ao seu backend que chama a OpenAI Vision.
- out.textContent=`Parte 1 pronta!\n\nPróximo passo:\n1. Criar backend seguro com sua chave OpenAI.\n2. Enviar a imagem.\n3. Receber descrição do produto.\n4. Buscar no estoque automaticamente.`;
+
+function escaparHtmlWhats(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
 }
-</script></div></body></html>
+
+function montarAcoesWhatsPedido(p) {
+
+  if (!window.podeEditar) return "";
+
+  const linha = Number(p.linha);
+
+  if (!linha || !String(p.solicitacaoCompra || "").trim()) {
+    return `<small style="color:#777">Sem solicitação de compra</small>`;
+  }
+
+  if (!funcionariosWhats.length) {
+    return `<small style="color:#777">Nenhum funcionário com WhatsApp cadastrado</small>`;
+  }
+
+  return `
+    <div style="
+      min-width:210px;
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+      margin-top:8px;
+    ">
+
+      <label style="font-size:12px;font-weight:bold;text-align:left">
+        Funcionário:
+      </label>
+
+      <select id="funcWhatsPedido_${linha}"
+        style="width:100%;padding:9px;border:1px solid #ccc;border-radius:6px">
+
+        <option value="">Enviar WhatsApp para...</option>
+
+        ${funcionariosWhats.map(f => `
+          <option value="${escaparHtmlWhats(f.numero)}">
+            ${escaparHtmlWhats(f.nome)}
+          </option>
+        `).join("")}
+
+      </select>
+
+      <label style="font-size:12px;font-weight:bold;text-align:left">
+        Empresa:
+      </label>
+
+      <input
+        type="text"
+        id="empresaWhatsPedido_${linha}"
+        placeholder="Digite o nome da empresa"
+        style="width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box"
+      >
+
+      <button type="button"
+        style="
+          background:#16a34a;
+          color:#fff;
+          width:100%;
+          padding:10px;
+          border:0;
+          border-radius:6px;
+          font-weight:bold;
+        "
+        onclick="gerarRetiradaEEnviarWhats(${linha}, this)">
+
+        📲 Whats + Gerar Retirada
+
+      </button>
+
+    </div>
+  `;
+}
+async function gerarRetiradaEEnviarWhats(linha, botao) {
+
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode gerar retirada e enviar WhatsApp.");
+    return;
+  }
+
+  const pedido = dadosGlobal.find(p =>
+    String(p.linha) === String(linha)
+  );
+
+  if (!pedido) {
+    alert("Pedido não encontrado. Atualize a página e tente novamente.");
+    return;
+  }
+
+  const selectFuncionario = document.getElementById(
+    "funcWhatsPedido_" + linha
+  );
+
+  const campoEmpresa = document.getElementById(
+    "empresaWhatsPedido_" + linha
+  );
+
+  if (!selectFuncionario || !selectFuncionario.value) {
+    alert("Selecione o funcionário que receberá a mensagem.");
+    return;
+  }
+
+  const empresa = campoEmpresa?.value.trim() || "";
+
+  if (!empresa) {
+    alert("Digite o nome da empresa.");
+    campoEmpresa?.focus();
+    return;
+  }
+
+  const produto = String(pedido.solicitacaoCompra || "").trim();
+
+  if (!produto) {
+    alert("Este pedido não possui conteúdo em Solicitação de Compra.");
+    return;
+  }
+
+  const funcionario = funcionariosWhats.find(f =>
+    String(f.numero) === String(selectFuncionario.value)
+  );
+
+  if (!funcionario) {
+    alert("Funcionário selecionado não encontrado.");
+    return;
+  }
+
+  const solicitante = usuarioLogado?.nome || "Usuário";
+
+  const emergencial =
+    String(pedido.emergencial || "NAO").toUpperCase() === "SIM"
+      ? "SIM"
+      : "NÃO";
+
+  const dataHora = new Date().toLocaleString("pt-BR");
+
+  if (!confirm(
+    "Será criada uma nova retirada e a mensagem será enviada diretamente pelo WhatsApp.\n\n" +
+    "Funcionário: " + funcionario.nome + "\n" +
+    "Empresa: " + empresa + "\n\n" +
+    "Deseja continuar?"
+  )) {
+    return;
+  }
+
+  try {
+
+    botao.disabled = true;
+    botao.innerText = "Gerando retirada...";
+
+    // 1. GRAVAR RETIRADA
+
+    const formRetirada = new FormData();
+
+    formRetirada.append("action", "novaretirada");
+    formRetirada.append("solicitante", solicitante);
+    formRetirada.append("empresa", empresa);
+    formRetirada.append("produto", produto);
+    formRetirada.append("emergencial", emergencial);
+
+    const respostaRetirada = await fetch(API_URL, {
+      method: "POST",
+      body: formRetirada
+    });
+
+    const resultadoRetirada = await respostaRetirada.json();
+
+    if (!respostaRetirada.ok || resultadoRetirada.success !== true) {
+      throw new Error(
+        resultadoRetirada.erro ||
+        resultadoRetirada.message ||
+        "Não foi possível gravar a retirada."
+      );
+    }
+
+    // 2. ENVIAR WHATSAPP DIRETAMENTE PELA META
+
+    botao.innerText = "Enviando WhatsApp...";
+
+    const formWhats = new FormData();
+
+    formWhats.append("action", "enviarwhatsretirada");
+    formWhats.append("telefone", funcionario.numero);
+    formWhats.append("solicitante", solicitante);
+    formWhats.append("empresa", empresa);
+    formWhats.append("produto", produto);
+    formWhats.append("emergencial", emergencial);
+    formWhats.append("data", dataHora);
+
+    const respostaWhats = await fetch(API_URL, {
+      method: "POST",
+      body: formWhats
+    });
+
+    const resultadoWhats = await respostaWhats.json();
+
+    if (!respostaWhats.ok || resultadoWhats.success !== true) {
+
+      alert(
+        "⚠️ A retirada foi criada, mas o WhatsApp não foi enviado.\n\n" +
+        (resultadoWhats.erro || "Verifique a API da Meta.")
+      );
+
+      botao.disabled = false;
+      botao.innerText = "📲 Whats + Gerar Retirada";
+
+      return;
+    }
+
+    // 3. SUCESSO
+
+    alert(
+      "✅ OPERAÇÃO CONCLUÍDA!\n\n" +
+      "🏢 Empresa: " + empresa + "\n" +
+      "📦 Retirada criada com sucesso!\n" +
+      "📲 WhatsApp enviado diretamente para: " + funcionario.nome
+    );
+
+    await carregarPedidos();
+
+  } catch (erro) {
+
+    console.error("Erro ao gerar retirada e enviar WhatsApp:", erro);
+
+    alert(
+      "❌ Não foi possível concluir a operação:\n\n" +
+      erro.message
+    );
+
+    botao.disabled = false;
+    botao.innerText = "📲 Whats + Gerar Retirada";
+  }
+}
+const el = document.getElementById("usuarioNome");
+if (el) {
+  el.innerText = "👤 " + localStorage.getItem("usuarioLogado");
+}
+function preencherKitByPass(){
+
+  const form = document.getElementById("formPedidos");
+
+  form.departamento.value = "Pedido";
+
+  form.observacao.value = `By pass 1.1/2” =
+
+2 união 1.1/2” Galvanizado
+7 niple 1.1/2” Galvanizado
+2 cot m/f 1.1/2” Galvanizado
+4 luvas 1.1/2” Galvanizado
+4 registro esférico 1.1/2” MGA inox total
+2 tubo 1.1/2” galv 200 mm rosca
+2 tubo 1.1/2” galv 120 mm
+2 bucha redução 1.1/2” x 1/2” Galvanizado
+2 bucha redução 1/2” x 1/4” Galvanizado
+2 cruzeta 1.1/2” Galvanizado
+2 manômetro 0/10 bar
+1 Cotovelo F/F 1.1/2”
+2 Filtro azud 1.1/2” super
+1 Cotovelo M/F 1/4” latão
+
+2 anel 19 x 2,5
+2 anel 84 x 2,5
+2 anel 110 x 5`;
+
+  form.pedido.value = "KIT BY PASS";
+}
+function filtrarStatus(status) {
+  filtroStatus = status;
+
+  atualizarBotoes();
+
+  renderTabela();
+}
+
+function buscarTexto(valor){
+  buscaTexto = valor.toLowerCase();
+  renderTabela();
+}
+
+function filtrarData(valor){
+  filtroData = valor;
+  renderTabela();
+}
+
+function toggleEmergencial(){
+  filtroEmergencial = !filtroEmergencial;
+
+  document.getElementById("btnEmergencial").style.background =
+    filtroEmergencial ? "#e74c3c" : "#ccc";
+
+  renderTabela();
+}
+
+function atualizarBotoes() {
+
+  document.querySelectorAll(".filtro-status").forEach(botao => {
+
+    const statusBotao = botao.dataset.status;
+
+    if (statusBotao === filtroStatus) {
+
+      botao.classList.add("ativo");
+
+    } else {
+
+      botao.classList.remove("ativo");
+
+    }
+
+  });
+
+}
+
+function logout(){
+  localStorage.removeItem("usuarioLogado");
+  window.location.href = "login.html";
+}
+</script>
+<script>
+function toggleEntregues(){
+  mostrarEntregues = !mostrarEntregues;
+
+  const btn = document.getElementById("btnEntregues");
+
+  btn.innerText = mostrarEntregues
+    ? "Ocultar Entregues"
+    : "Mostrar Entregues";
+
+  carregarPedidos();
+}
+// ===== FORMATAR DATA =====
+function formatarDataBR(data){
+  if(!data) return "";
+
+  const d = new Date(data);
+  if(isNaN(d)) return "";
+
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR");
+}
+function formatarDataISO(data){
+  if(!data) return "";
+  const d = new Date(data);
+  if(isNaN(d)) return "";
+  return d.toISOString().split("T")[0];
+}
+
+
+
+
+// ===== AÇÕES =====
+
+async function avancarStatus(linha, statusAtual) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
+  }
+
+  const fluxo = [
+    "PEDIDO",
+    "PENDENTE",
+    "COMPRADO",
+    "RECEBIDO",
+    "SEPARADO",
+    "ENVIADO",
+    "FINALIZADO"
+  ];
+
+  const indice = fluxo.indexOf(
+    String(statusAtual || "").toUpperCase().trim()
+  );
+
+  if (indice < 0 || indice >= fluxo.length - 1) {
+    alert("Este pedido já chegou ao último status.");
+    return;
+  }
+
+  const proximoStatus = fluxo[indice + 1];
+
+  if (!confirm(`Avançar o pedido de ${statusAtual} para ${proximoStatus}?`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: proximoStatus,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert(json.aviso || `Status atualizado para ${proximoStatus}.`);
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível alterar o status."));
+    }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao atualizar o status.");
+  }
+}
+
+async function salvarPrevisao(linha, data) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarprevisaopedido2",
+        linha: String(linha),
+        previsao: data || "",
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Previsão salva.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar a previsão."));
+    }
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a previsão.");
+  }
+}
+
+// ===== CARREGAR PEDIDOS =====
+async function carregarPedidos() {
+  const tbody = document.getElementById("tbodyPedidos");
+  tbody.innerHTML = '<tr><td colspan="10">Carregando...</td></tr>';
+
+  try {
+    const res = await fetch(API_URL + "?action=listarpedidos2");
+    const resultado = await res.json();
+
+    console.log("Resposta da API de pedidos 2:", resultado);
+
+    dadosGlobal = Array.isArray(resultado)
+      ? resultado
+      : (resultado.rows || resultado.dados || []);
+
+        atualizarBotoes();
+    renderTabela();
+
+  } catch (erro) {
+    console.error("Erro ao carregar pedidos 2:", erro);
+    tbody.innerHTML =
+      '<tr><td colspan="10">Erro ao consultar a API.</td></tr>';
+  }
+}
+// ===== SALVAR FORM =====
+function quebrarLinha(texto, limite = 65){
+
+  if(!texto) return "";
+
+  let resultado = "";
+
+  for(let i = 0; i < texto.length; i += limite){
+    resultado += texto.substring(i, i + limite) + "<br>";
+  }
+
+  return resultado;
+}
+
+function renderTabela() {
+  const tbody = document.getElementById("tbodyPedidos");
+  atualizarContadores();
+  tbody.innerHTML = "";
+
+  // Pedidos excluídos nunca aparecem na lista.
+  let filtrados = dadosGlobal.filter(p =>
+    String(p.status || "").toUpperCase().trim() !== "EXCLUIDO"
+  );
+
+  if (filtroStatus !== "TODOS") {
+    filtrados = filtrados.filter(p =>
+      String(p.status || "").toUpperCase().trim() === filtroStatus
+    );
+  }
+
+  if (buscaTexto) {
+    filtrados = filtrados.filter(p =>
+      String(p.funcionario || "").toLowerCase().includes(buscaTexto) ||
+      String(p.pedido || "").toLowerCase().includes(buscaTexto) ||
+      String(p.solicitacaoCompra || "").toLowerCase().includes(buscaTexto) ||
+      String(p.observacao || "").toLowerCase().includes(buscaTexto)
+    );
+  }
+
+  if (filtroData) {
+    filtrados = filtrados.filter(p =>
+      formatarDataISO(p.previsao) === filtroData
+    );
+  }
+
+  if (filtroEmergencial) {
+    filtrados = filtrados.filter(p =>
+      String(p.emergencial || "").toUpperCase() === "SIM"
+    );
+  }
+
+  if (!filtrados.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="10">Nenhum pedido encontrado.</td></tr>
+    `;
+    return;
+  }
+
+  const fluxo = [
+    "PEDIDO", "PENDENTE", "COMPRADO",
+    "RECEBIDO", "SEPARADO", "ENVIADO","FINALIZADO"
+  ];
+
+ 
+function botaoStatus(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase();
+
+ 
+const etapas = [
+  { status: "PEDIDO",   texto: "📦 PEDIDO (Robson / Samuel)" },
+  { status: "PENDENTE", texto: "🟡 PENDENTE (Juliana)" },
+  { status: "COMPRADO", texto: "🛒 COMPRADO (Robson / Samuel)" },
+  { status: "RECEBIDO", texto: "📥 RECEBIDO (Robson / Samuel)" },
+  { status: "SEPARADO", texto: "📋 SEPARADO (Mayara)" },
+  { status: "ENVIADO",  texto: "🚚 ENVIADO (Robson / Samuel)" },
+  { status: "FINALIZADO", texto: "✅ FINALIZADO" },
+  { status: "EXCLUIDO", texto: "🚫 EXCLUIDO" }
+];
+
+
+  if (statusAtual === "EXCLUIDO") {
+    return `<span>🚫 EXCLUIDO</span>`;
+  }
+
+  if (!window.podeEditar) {
+    return `<span>${textoSeguro(statusAtual)}</span>`;
+  }
+
+  return `
+    <div class="status-editor" style="min-width:180px">
+      <label style="display:block;margin-bottom:5px;font-weight:bold">
+        Próximo status:
+      </label>
+
+      <select class="select-proximo-status"
+        style="width:100%;padding:8px;border-radius:5px">
+        
+${etapas.map(etapa => `
+  <option value="${etapa.status}"
+    ${etapa.status === statusAtual ? "selected" : ""}>
+    ${etapa.texto}
+  </option>
+`).join("")}
+
+      </select>
+
+      <button type="button"
+        style="margin-top:7px;width:100%;padding:8px;
+               background:#1f6feb;color:white;border:0;
+               border-radius:5px;cursor:pointer"
+        onclick="alterarStatusDireto(${Number(p.linha)}, this)">
+        Confirmar status
+      </button>
+    </div>
+  `;
+}
+
+
+
+  function campoPrevisao(p) {
+    const valor = formatarDataISO(p.previsao);
+
+    return window.podeEditar
+      ? `<input type="date" value="${valor}"
+          onchange="salvarPrevisao(${Number(p.linha)}, this.value)">`
+      : `<input type="date" value="${valor}" disabled>`;
+  }
+
+function campoPedido(p) {
+  const pedido = textoSeguro(p.pedido || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${pedido}</div>`;
+  }
+
+  return `
+    <div class="pedido-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:200px;box-sizing:border-box"
+        placeholder="Digite o Nº do pedido...">${pedido}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarPedidoCampo(${Number(p.linha)}, this)">
+        💾 Salvar Nº Pedido
+      </button>
+    </div>
+  `;
+}
+function campoSolicitacaoCompra(p) {
+  const solicitacao = textoSeguro(p.solicitacaoCompra || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${solicitacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:220px;box-sizing:border-box"
+        placeholder="Digite a solicitação de compra...">${solicitacao}</textarea>
+
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarSolicitacaoCompra(${Number(p.linha)}, this)">
+        💾 Salvar Solicitação
+      </button>
+    </div>
+  `;
+}
+function campoObservacao(p) {
+  const observacao = textoSeguro(p.observacao || "");
+
+  if (!window.podeEditar) {
+    return `<div style="white-space:pre-wrap">${observacao}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <textarea rows="4"
+        style="width:100%;min-width:180px;box-sizing:border-box"
+        placeholder="Digite a observação do pedido...">${observacao}</textarea>
+      <button type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarObservacaoCampo(${Number(p.linha)}, this)">
+        💾 Salvar observação
+      </button>
+    </div>
+  `;
+}
+function campoNotaFiscal(p) {
+  const nf = textoSeguro(p.nf || "");
+
+  if (!window.podeEditar) {
+    return `<div>${nf}</div>`;
+  }
+
+  return `
+    <div class="observacao-editor">
+      <input
+        type="text"
+        value="${nf}"
+        placeholder="Digite o N° NF..."
+        style="width:100%;min-width:40px;box-sizing:border-box"
+      >
+
+      <button
+        type="button"
+        style="margin-top:6px;background:#1f6feb;color:white"
+        onclick="salvarNotaFiscal(${Number(p.linha)}, this)">
+        💾 Salvar N° NF
+      </button>
+    </div>
+  `;
+}
+  function classeStatus(status) {
+    return "status-" + String(status || "pedido")
+      .toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  function textoSeguro(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  if (window.innerWidth <= 768) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10" style="padding:0;border:none;background:none">
+          <div id="cardsPedidos"></div>
+        </td>
+      </tr>
+    `;
+
+    const cards = document.getElementById("cardsPedidos");
+
+    filtrados.forEach(p => {
+      const status = String(p.status || "PEDIDO").toUpperCase().trim();
+
+      cards.insertAdjacentHTML("beforeend", `
+        <div class="pedido-card ${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
+          <div class="pedido-topo">
+            <div class="pedido-funcionario">👤 ${textoSeguro(p.funcionario)}</div>
+            <span class="${classeStatus(status)}">${textoSeguro(status)}</span>
+          </div>
+          <div class="pedido-item"><b>📅 Data:</b><br>${textoSeguro(p.dataHora)}</div>
+          <div class="pedido-item"><b>🏢 Departamento:</b><br>${textoSeguro(p.departamento)}</div>
+          <div class="pedido-item"><b>📦 Pedido:</b><br>${campoPedido(p)}</div>
+          <div class="pedido-item"><b>📝 Observação:</b><br>${campoObservacao(p)}</div>
+          <div class="pedido-item"><b>🛍️ Solicitação de Compra:</b><br>${campoSolicitacaoCompra(p)}</div>
+          <div class="pedido-item"><b>🧾 N° NF:</b><br>${campoNotaFiscal(p)}</div>
+          <div class="pedido-item"><b>🚨 Emergencial:</b> ${p.emergencial === "SIM" ? "SIM" : "NÃO"}</div>
+          <div class="pedido-acoes">${botaoStatus(p)}</div>
+          <div class="pedido-acoes">${montarAcoesWhatsPedido(p)}</div>
+          <div class="pedido-acoes">${botaoExcluir(p)}</div>
+        </div>
+      `);
+    });
+
+    return;
+  }
+
+  filtrados.forEach(p => {
+    const status = String(p.status || "PEDIDO").toUpperCase().trim();
+
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr class="${p.emergencial === "SIM" ? "linha-emergencial" : ""}">
+        <td>${textoSeguro(p.dataHora)}</td>
+        <td>${textoSeguro(p.funcionario)}</td>
+        <td>${textoSeguro(p.departamento)}</td>
+        <td style="min-width:220px">${campoPedido(p)}</td>
+        <td style="min-width:220px">${campoObservacao(p)}</td>
+        <td style="min-width:250px">${campoSolicitacaoCompra(p)}</td>
+        <td style="min-width:160px">${campoNotaFiscal(p)}</td>
+        <td>${p.emergencial === "SIM" ? "🚨 SIM" : "NÃO"}</td>
+        <td class="${classeStatus(status)}">${textoSeguro(status)}</td>
+        <td>
+          ${botaoStatus(p)}
+          <div style="margin-top:8px">${montarAcoesWhatsPedido(p)}</div>
+        </td>
+        <td>${botaoExcluir(p)}</td>
+      </tr>
+    `);
+  });
+}
+async function alterarStatusDireto(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode alterar o status.");
+    return;
+  }
+
+  const editor = botao.closest(".status-editor");
+  const select = editor?.querySelector(".select-proximo-status");
+
+  if (!select) {
+    alert("Selecione o status desejado.");
+    return;
+  }
+
+  const status = select.value;
+
+  if (!confirm(`Deseja alterar o pedido diretamente para "${status}"?`)) {
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const resposta = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "atualizarstatuspedido2",
+        linha: String(linha),
+        status: status,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const resultado = await resposta.json();
+
+    if (resultado.success) {
+      alert("Status atualizado para " + status + "!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (resultado.erro || "Não foi possível atualizar."));
+      botao.disabled = false;
+      botao.innerText = "Confirmar status";
+    }
+  } catch (erro) {
+    console.error("Erro ao alterar status:", erro);
+    alert("Erro de conexão ao atualizar o status.");
+    botao.disabled = false;
+    botao.innerText = "Confirmar status";
+  }
+}
+
+
+function botaoExcluir(p) {
+  const statusAtual = String(p.status || "PEDIDO").toUpperCase().trim();
+
+  if (!window.podeEditar || statusAtual === "EXCLUIDO") {
+    return "";
+  }
+
+  return `
+   <button type="button" class="btn-excluir"
+        style="margin-top:6px;background:#b50909;color:white"
+    
+      title="Excluir este pedido"
+      onclick="excluirPedido(${Number(p.linha)}, this)">
+      ✖ Excluir
+    </button>
+  `;
+}
+
+async function excluirPedido(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode excluir o pedido.");
+    return;
+  }
+
+  if (!confirm("\n\nDeseja EXCLUIR este pedido?")) {
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Excluindo...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "excluirpedido2",
+        linha: String(linha),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Pedido excluído da lista.");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível excluir."));
+      botao.disabled = false;
+      botao.innerText = "✖ Excluir";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro de conexão ao excluir o pedido.");
+    botao.disabled = false;
+    botao.innerText = "✖ Excluir";
+  }
+}
+
+async function salvarPedidoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o Nº do pedido.");
+    return;
+  }
+
+  const editor = botao.closest(".pedido-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo Nº Pedido não encontrado.");
+    return;
+  }
+
+  
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarpedidopedido2",
+        linha: String(linha),
+        pedido: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Nº do pedido salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Nº Pedido";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o Nº do pedido. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Nº Pedido";
+  }
+}
+async function salvarSolicitacaoCompra(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a solicitação.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo de solicitação não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarsolicitacaocomprap2",
+        linha: String(linha),
+        solicitacaoCompra: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Solicitação de compra salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar Solicitação";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a solicitação de compra.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar Solicitação";
+  }
+}
+async function salvarNotaFiscal(linha, botao) {
+
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar o N° NF.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("input");
+
+  if (!campo) {
+    alert("Campo N° NF não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarnfpedido2",
+        linha: String(linha),
+        nf: campo.value.trim(),
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("N° NF salvo com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar N° NF";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar o N° NF.");
+
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar N° NF";
+  }
+}
+
+async function salvarObservacaoCampo(linha, botao) {
+  if (!window.podeEditar) {
+    alert("Somente admin ou administrativo pode editar a observação.");
+    return;
+  }
+
+  const editor = botao.closest(".observacao-editor");
+  const campo = editor?.querySelector("textarea");
+
+  if (!campo) {
+    alert("Campo de observação não encontrado.");
+    return;
+  }
+
+  try {
+    botao.disabled = true;
+    botao.innerText = "Salvando...";
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "salvarobservacaopedido2",
+        linha: String(linha),
+        observacao: campo.value,
+        tipo: usuarioLogado?.tipo || ""
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Observação salva com sucesso!");
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Não foi possível salvar."));
+      botao.disabled = false;
+      botao.innerText = "💾 Salvar observação";
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar a observação. Verifique a conexão.");
+    botao.disabled = false;
+    botao.innerText = "💾 Salvar observação";
+  }
+}
+
+
+function atualizarContadores() {
+
+  const contagens = {
+    PEDIDO: 0,
+    PENDENTE: 0,
+    COMPRADO: 0,
+    RECEBIDO: 0,
+    SEPARADO: 0,
+    ENVIADO: 0,
+    FINALIZADO: 0,
+    TODOS: 0
+  };
+
+  dadosGlobal.forEach(p => {
+
+    const status = String(p.status || "PEDIDO")
+      .toUpperCase()
+      .trim();
+
+    // Não contar pedidos excluídos
+    if (status === "EXCLUIDO") return;
+
+    contagens.TODOS++;
+
+    if (Object.prototype.hasOwnProperty.call(contagens, status)) {
+      contagens[status]++;
+    }
+
+  });
+
+  const textos = {
+    PEDIDO: "📦 Pedido",
+    PENDENTE: "🟡 Pendente",
+    COMPRADO: "🛒 Comprado",
+    RECEBIDO: "📥 Recebido",
+    SEPARADO: "📋 Separado",
+    ENVIADO: "🚚 Enviado",
+    FINALIZADO: "✅ Finalizado",
+    TODOS: "📋 Todos"
+  };
+
+  document.querySelectorAll(".filtro-status").forEach(botao => {
+
+    const status = botao.dataset.status;
+
+    if (textos[status] !== undefined) {
+      botao.textContent =
+        `${textos[status]} (${contagens[status]})`;
+    }
+
+  });
+
+}
+
+function abrirMenu(){
+    document.getElementById("menuLateral").classList.add("aberto");
+    document.getElementById("fundoMenu").classList.add("aberto");
+}
+
+function fecharMenu(){
+    document.getElementById("menuLateral").classList.remove("aberto");
+    document.getElementById("fundoMenu").classList.remove("aberto");
+}
+
+document.getElementById("formPedidos").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!usuarioLogado) {
+    alert("Aguarde o carregamento do usuário logado.");
+    return;
+  }
+
+  try {
+    const form = e.target;
+
+    const dados = {
+  action: "salvarpedido2",
+  funcionario: usuarioLogado.nome || "Sem nome",
+  departamento: form.departamento.value,
+  pedido: form.pedido.value,
+  observacao: form.observacao.value,
+
+  // NOVO CAMPO
+  solicitacaoCompra: form.elements.namedItem("solicitacaoCompra").value,
+
+  emergencial: form.emergencial.value
+};
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: new URLSearchParams(dados)
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      alert("Pedido de teste salvo com sucesso!\nStatus inicial: PEDIDO");
+      form.reset();
+      await carregarPedidos();
+    } else {
+      alert("Erro: " + (json.erro || "Falha ao salvar"));
+    }
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao enviar pedido. Verifique a API.");
+  }
+});
+// ======================================
+// EVENTOS DOS BOTÕES DE FILTRO
+// ======================================
+
+document.querySelectorAll(".filtro-status").forEach(botao => {
+
+  botao.addEventListener("click", function() {
+
+    const status = this.dataset.status;
+
+    filtrarStatus(status);
+
+  });
+
+});
+// ======================================
+// FILTRO AUTOMÁTICO CONFORME O USUÁRIO
+// ======================================
+// ======================================
+// MODO DE TESTE DO FILTRO POR USUÁRIO
+// ======================================
+
+
+function definirFiltroPorUsuario() {
+
+  const nome = String(usuarioLogado?.nome || "")
+    .trim()
+    .toUpperCase();
+
+  if (nome === "JULIANA") {
+    filtroStatus = "PENDENTE";
+
+  } else if (nome === "MAYARA FELICIO") {
+    filtroStatus = "SEPARADO";
+
+  } else if (nome === "ROBSON MARIANO" || nome === "SAMUEL SÁBIO FELICIO") {
+    filtroStatus = "PEDIDO";
+
+  } else {
+    filtroStatus = "TODOS";
+  }
+
+  atualizarBotoes();
+  renderTabela();
+
+  console.log("Usuário:", nome, "| Filtro:", filtroStatus);
+}
+// Inicializa o botão selecionado
+atualizarBotoes();
+// ===== INICIAR =====
+carregarPedidos();
+
+</script>
+
+</body>
+</html>

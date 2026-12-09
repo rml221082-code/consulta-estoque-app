@@ -190,6 +190,15 @@ button {
 
 }
 
+.btnExcel {
+    background: #16834a;
+    color: #fff;
+}
+
+.btnExcel:hover {
+    background: #116638;
+}
+
 /* ==================================================
    RESUMO
 ================================================== */
@@ -316,6 +325,8 @@ tbody tr:hover {
     color: #777;
 
 }
+
+
 
 /* ==================================================
    STATUS
@@ -545,33 +556,33 @@ tbody tr:hover {
         <div class="legenda-itens">
 
             <div class="legenda-item critico">
-                🔴 <strong>menos de 15 dias</strong>
-                <span>→ CRÍTICO</span>
+             🔴<strong>menos de 15 dias</strong>
+                <span>CRÍTICO</span>
             </div>
 
             <div class="legenda-item baixo">
-                🟠 <strong>15 a menos de 30 dias</strong>
-                <span>→ BAIXO</span>
+             🟠<strong>15 a menos de 30 dias</strong>
+                <span>BAIXO</span>
             </div>
 
             <div class="legenda-item atencao">
-                🟡 <strong>30 a menos de 60 dias</strong>
-                <span>→ ATENÇÃO</span>
+             🟡<strong>30 a menos de 60 dias</strong>
+                <span>ATENÇÃO</span>
             </div>
 
             <div class="legenda-item normal">
-                🟢 <strong>60 a 90 dias</strong>
-                <span>→ NORMAL</span>
+             🟢<strong>60 a 90 dias</strong>
+                <span>NORMAL</span>
             </div>
 
             <div class="legenda-item alto">
-                🔵 <strong>mais de 90 dias</strong>
-                <span>→ ESTOQUE ALTO</span>
+             🔵<strong>mais de 90 dias</strong>
+                <span>ESTOQUE ALTO</span>
             </div>
 
             <div class="legenda-item sem-saida">
-                ⚪ <strong>sem saída</strong>
-                <span>→ SEM SAÍDA</span>
+             ⚪<strong>sem saída</strong>
+                <span>SEM SAÍDA</span>
             </div>
 
         </div>
@@ -591,6 +602,9 @@ tbody tr:hover {
         <select id="meses"
                 onchange="carregarDados()">
 
+
+            
+            
             <option value="3">
                 Últimos 3 meses
             </option>
@@ -632,6 +646,10 @@ tbody tr:hover {
             <option value="">
                 Todos
             </option>
+            
+            <option value="ESTOQUE_BAIXO">
+                🔴 Crítico + 🟠 Baixo + 🟡 Atenção
+            </option>
 
             <option value="CRITICO">
                 🔴 Crítico menos de 15 dias
@@ -667,6 +685,14 @@ tbody tr:hover {
         onclick="carregarDados()">
 
         🔄 Atualizar
+
+    </button>
+
+    <button
+        class="btnExcel"
+        onclick="exportarExcel()">
+
+        📥 Exportar Excel
 
     </button>
 
@@ -812,6 +838,7 @@ tbody tr:hover {
 
 </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="config.js"></script>
     <script>
     const API_URL = window.CONFIG.API_URL;
@@ -823,6 +850,468 @@ tbody tr:hover {
 
 let todosDados = [];
 
+/* ==================================================
+   EXPORTAR EXCEL
+================================================== */
+
+
+async function exportarExcel() {
+
+    if (!todosDados.length) {
+        alert("Não há dados para exportar. Atualize a consulta primeiro.");
+        return;
+    }
+
+    if (typeof ExcelJS === "undefined") {
+        alert("Não foi possível carregar a biblioteca ExcelJS. Verifique sua conexão.");
+        return;
+    }
+
+    const busca = document.getElementById("busca").value.toLowerCase().trim();
+    const status = document.getElementById("filtroStatus").value;
+    const meses = document.getElementById("meses").value;
+
+    // Aplicar os mesmos filtros da tabela
+    const dados = todosDados.filter(p => {
+
+        const texto = (
+            String(p.ID_PRODUTO || "") + " " +
+            String(p.PRODUTO || "") + " " +
+            String(p.CATEGORIA || "")
+        ).toLowerCase();
+
+        const codigoStatus = String(p.STATUS_CODIGO || "")
+            .trim()
+            .toUpperCase();
+
+        const passouStatus =
+            !status ||
+            (
+                status === "ESTOQUE_BAIXO"
+                    ? ["CRITICO", "BAIXO", "ATENCAO"].includes(codigoStatus)
+                    : codigoStatus === status
+            );
+
+        return (!busca || texto.includes(busca)) && passouStatus;
+    });
+
+    if (!dados.length) {
+        alert("Nenhum produto encontrado com os filtros selecionados.");
+        return;
+    }
+
+    // Ordenar produtos
+    const prioridadeStatus = {
+        CRITICO: 0,
+        BAIXO: 1,
+        ATENCAO: 2,
+        NORMAL: 3,
+        ALTO: 4,
+        SEM_SAIDA: 5
+    };
+
+    dados.sort((a, b) => {
+
+        const categoriaA = String(a.CATEGORIA || "").trim();
+        const categoriaB = String(b.CATEGORIA || "").trim();
+
+        const comparacao = categoriaA.localeCompare(
+            categoriaB, "pt-BR", { sensitivity: "base" }
+        );
+
+        if (comparacao !== 0) return comparacao;
+
+        const prioridadeA = prioridadeStatus[
+            String(a.STATUS_CODIGO || "").trim().toUpperCase()
+        ] ?? 99;
+
+        const prioridadeB = prioridadeStatus[
+            String(b.STATUS_CODIGO || "").trim().toUpperCase()
+        ] ?? 99;
+
+        if (prioridadeA !== prioridadeB) {
+            return prioridadeA - prioridadeB;
+        }
+
+        return String(a.PRODUTO || "").localeCompare(
+            String(b.PRODUTO || ""), "pt-BR",
+            { sensitivity: "base" }
+        );
+    });
+
+    // Criar arquivo
+    const workbook = new ExcelJS.Workbook();
+
+    workbook.creator = "Hidrauman";
+    workbook.subject = "Média de consumo do estoque";
+    workbook.title = "Relatório de Estoque";
+
+    const ws = workbook.addWorksheet("RELATÓRIO DE ESTOQUE");
+
+    ws.columns = [
+        { key: "codigo", width: 13 },
+        { key: "produto", width: 42 },
+        { key: "categoria", width: 25 },
+        { key: "estoque", width: 14 },
+        { key: "saida", width: 16 },
+        { key: "media", width: 16 },
+        { key: "cobertura", width: 19 },
+        { key: "dias", width: 13 },
+        { key: "status", width: 22 }
+    ];
+
+    // Cabeçalho principal
+    ws.mergeCells("A1:I1");
+    ws.getCell("A1").value = "HIDRAUMAN";
+
+    ws.getCell("A1").font = {
+        name: "Arial",
+        size: 20,
+        bold: true,
+        color: { argb: "FFFFFFFF" }
+    };
+
+    ws.getCell("A1").fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FF17251D" }
+    };
+
+    ws.getCell("A1").alignment = {
+        horizontal: "center",
+        vertical: "middle"
+    };
+
+    ws.getRow(1).height = 38;
+
+    // Subtítulo
+    ws.mergeCells("A2:I2");
+    ws.getCell("A2").value =
+        "RELATÓRIO DE MÉDIA DE CONSUMO DO ESTOQUE";
+
+    ws.getCell("A2").font = {
+        bold: true,
+        size: 14,
+        color: { argb: "FF17251D" }
+    };
+
+    ws.getCell("A2").alignment = {
+        horizontal: "center",
+        vertical: "middle"
+    };
+
+    ws.getRow(2).height = 28;
+
+    // Informações do relatório
+    ws.mergeCells("A3:I3");
+
+    ws.getCell("A3").value =
+        "Período: Últimos " + meses +
+        " meses | Gerado em: " +
+        new Date().toLocaleDateString("pt-BR") +
+        " | Produtos exportados: " + dados.length;
+
+    ws.getCell("A3").font = {
+        size: 10,
+        color: { argb: "FF555555" },
+        italic: true
+    };
+
+    ws.getCell("A3").alignment = {
+        horizontal: "center"
+    };
+
+    // Resumo dos status
+    ws.mergeCells("A5:I5");
+    ws.getCell("A5").value = "RESUMO DOS PRODUTOS EXPORTADOS";
+
+    ws.getCell("A5").font = {
+        bold: true,
+        color: { argb: "FFFFFFFF" }
+    };
+
+    ws.getCell("A5").fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FF263B30" }
+    };
+
+    ws.getCell("A5").alignment = {
+        horizontal: "center"
+    };
+
+    const statusResumo = [
+        ["TOTAL", dados.length],
+        ["CRÍTICOS", dados.filter(p => p.STATUS_CODIGO === "CRITICO").length],
+        ["BAIXOS", dados.filter(p => p.STATUS_CODIGO === "BAIXO").length],
+        ["ATENÇÃO", dados.filter(p => p.STATUS_CODIGO === "ATENCAO").length],
+        ["NORMAIS", dados.filter(p => p.STATUS_CODIGO === "NORMAL").length],
+        ["ESTOQUE ALTO", dados.filter(p => p.STATUS_CODIGO === "ALTO").length],
+        ["SEM SAÍDA", dados.filter(p => p.STATUS_CODIGO === "SEM_SAIDA").length]
+    ];
+
+    statusResumo.forEach((item, index) => {
+        const col = index + 1;
+
+        const titulo = ws.getCell(6, col);
+        const valor = ws.getCell(7, col);
+
+        titulo.value = item[0];
+        valor.value = item[1];
+
+        titulo.font = { bold: true, size: 9 };
+        titulo.alignment = { horizontal: "center" };
+
+        valor.font = { bold: true, size: 15 };
+        valor.alignment = { horizontal: "center" };
+
+        titulo.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFE8EEE9" }
+        };
+
+        valor.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFF4F7F4" }
+        };
+    });
+
+    // Título da tabela
+    ws.mergeCells("A9:I9");
+    ws.getCell("A9").value = "DETALHAMENTO DOS PRODUTOS";
+
+    ws.getCell("A9").font = {
+        bold: true,
+        color: { argb: "FFFFFFFF" }
+    };
+
+    ws.getCell("A9").fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FF263B30" }
+    };
+
+    ws.getCell("A9").alignment = {
+        horizontal: "center"
+    };
+
+    // Cabeçalho das colunas
+    const cabecalho = [
+        "CÓDIGO",
+        "PRODUTO",
+        "CATEGORIA",
+        "ESTOQUE",
+        "SAÍDA TOTAL",
+        "MÉDIA / MÊS",
+        "COBERTURA (MESES)",
+        "DIAS",
+        "STATUS"
+    ];
+
+    const linhaCabecalho = ws.addRow(cabecalho);
+
+    linhaCabecalho.height = 28;
+
+    linhaCabecalho.eachCell(cell => {
+        cell.font = {
+            bold: true,
+            color: { argb: "FFFFFFFF" },
+            size: 10
+        };
+
+        cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF17251D" }
+        };
+
+        cell.alignment = {
+            horizontal: "center",
+            vertical: "middle"
+        };
+
+        cell.border = {
+            bottom: {
+                style: "medium",
+                color: { argb: "FF16834A" }
+            }
+        };
+    });
+
+    // Produtos
+    dados.forEach(p => {
+
+        const codigoStatus = String(p.STATUS_CODIGO || "")
+            .trim()
+            .toUpperCase();
+
+        const linha = ws.addRow([
+            p.ID_PRODUTO ?? "",
+            p.PRODUTO ?? "",
+            p.CATEGORIA ?? "",
+            Number(p.ESTOQUE || 0),
+            Number(p.SAIDA_TOTAL || 0),
+            Number(p.MEDIA_MENSAL || 0),
+            Number(p.COBERTURA_MESES || 0),
+            Number(p.COBERTURA_DIAS || 0),
+            p.STATUS || codigoStatus
+        ]);
+
+        linha.height = 23;
+
+        linha.eachCell(cell => {
+            cell.font = {
+                name: "Arial",
+                size: 10,
+                color: { argb: "FF333333" }
+            };
+
+            cell.border = {
+                bottom: {
+                    style: "hair",
+                    color: { argb: "FFE0E0E0" }
+                }
+            };
+
+            cell.alignment = {
+                vertical: "middle"
+            };
+        });
+
+        // Alternar cores das linhas
+        if (linha.number % 2 === 0) {
+            linha.eachCell(cell => {
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFF4F7F5" }
+                };
+            });
+        }
+
+        // Formatação dos números
+        [4, 5, 6, 7, 8].forEach(col => {
+            linha.getCell(col).numFmt = '#,##0.00';
+            linha.getCell(col).alignment = {
+                horizontal: "center",
+                vertical: "middle"
+            };
+        });
+
+        // Cores do status
+        const celulaStatus = linha.getCell(9);
+
+        const cores = {
+            CRITICO: ["FFFFDDDD", "FFA00000"],
+            BAIXO: ["FFFFE5D0", "FFA04000"],
+            ATENCAO: ["FFFFF2BD", "FF775D00"],
+            NORMAL: ["FFD9F7DF", "FF146B25"],
+            ALTO: ["FFDCEBFF", "FF145A9C"],
+            SEM_SAIDA: ["FFE9E9E9", "FF555555"]
+        };
+
+        const cor = cores[codigoStatus] || cores.SEM_SAIDA;
+
+        celulaStatus.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: cor[0] }
+        };
+
+        celulaStatus.font = {
+            bold: true,
+            color: { argb: cor[1] }
+        };
+
+        celulaStatus.alignment = {
+            horizontal: "center",
+            vertical: "middle"
+        };
+
+        // Estoque crítico ou baixo
+        if (codigoStatus === "CRITICO" || codigoStatus === "BAIXO") {
+            linha.getCell(4).font = {
+                bold: true,
+                color: { argb: "FFB00000" }
+            };
+        }
+    });
+
+    // Filtro automático
+    const ultimaLinha = ws.rowCount;
+
+    ws.autoFilter = {
+        from: "A10",
+        to: "I" + ultimaLinha
+    };
+
+    // Congelar cabeçalho e títulos
+    ws.views = [{
+        state: "frozen",
+        ySplit: 10,
+        showGridLines: false
+    }];
+
+    // Configuração de impressão
+    ws.pageSetup = {
+        paperSize: 9,
+        orientation: "landscape",
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 0,
+        margins: {
+            left: 0.25,
+            right: 0.25,
+            top: 0.5,
+            bottom: 0.5,
+            header: 0.2,
+            footer: 0.2
+        }
+    };
+
+    ws.headerFooter.oddFooter =
+        "&C Hidrauman - Relatório de Estoque &R Página &P de &N";
+
+    // Gerar e baixar arquivo
+    try {
+
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        const blob = new Blob(
+            [buffer],
+            {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            "Relatorio-Estoque-Hidrauman-" +
+            new Date().toLocaleDateString("sv-SE") +
+            ".xlsx";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+
+    } catch (erro) {
+
+        console.error("Erro ao gerar Excel:", erro);
+
+        alert("Erro ao gerar o relatório Excel: " + erro.message);
+    }
+}
 
 /* ==================================================
    FORMATAR NÚMERO
@@ -894,8 +1383,10 @@ async function carregarDados() {
 
         }
 
-        todosDados =
-            data.rows || [];
+        // Ignorar produtos sem nome
+todosDados = (data.rows || []).filter(p =>
+    String(p.PRODUTO || "").trim() !== ""
+);
 
         document.getElementById(
             "periodoTopo"
@@ -1033,8 +1524,12 @@ function filtrarTabela() {
                 texto.includes(busca);
 
             const passouStatus =
-                !status ||
-                p.STATUS_CODIGO === status;
+    !status ||
+    (
+        status === "ESTOQUE_BAIXO"
+            ? ["CRITICO", "BAIXO", "ATENCAO"].includes(p.STATUS_CODIGO)
+            : p.STATUS_CODIGO === status
+    );
 
             return (
                 passouBusca &&
@@ -1042,6 +1537,43 @@ function filtrarTabela() {
             );
 
         });
+
+    const prioridadeStatus = {
+        "CRITICO": 0,
+        "BAIXO": 1,
+        "ATENCAO": 2,
+        "NORMAL": 3,
+        "ALTO": 4,
+        "SEM_SAIDA": 5
+    };
+
+    lista.sort((a, b) => {
+        const categoriaA = String(a.CATEGORIA || "").trim();
+        const categoriaB = String(b.CATEGORIA || "").trim();
+
+        const comparacaoCategoria = categoriaA.localeCompare(
+            categoriaB,
+            "pt-BR",
+            { sensitivity: "base" }
+        );
+
+        if (comparacaoCategoria !== 0) {
+            return comparacaoCategoria;
+        }
+
+        const prioridadeA = prioridadeStatus[a.STATUS_CODIGO] ?? 99;
+        const prioridadeB = prioridadeStatus[b.STATUS_CODIGO] ?? 99;
+
+        if (prioridadeA !== prioridadeB) {
+            return prioridadeA - prioridadeB;
+        }
+
+        return String(a.PRODUTO || "").localeCompare(
+            String(b.PRODUTO || ""),
+            "pt-BR",
+            { sensitivity: "base" }
+        );
+    });
 
     renderizarTabela(lista);
 

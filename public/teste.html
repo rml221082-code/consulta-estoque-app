@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste WhatsApp Hidrauman</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f2f4f2;
+  color: #222;
+}
+
+.container {
+  max-width: 480px;
+  margin: 30px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px #00000015;
+}
+
+h2 {
+  color: #1b5500;
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #1b5500;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#resultado {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 7px;
+  display: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sucesso {
+  display: block !important;
+  background: #e3f5e5;
+  color: #176329;
+}
+
+.erro {
+  display: block !important;
+  background: #ffe5e5;
+  color: #a00000;
+}
+
+.info {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>📲 WHATSAPP HIDRAUMAN</h2>
+  <p style="text-align:center">
+    Central de testes — Fila WhatsApp Web
+  </p>
+
+  <label>Telefone do destinatário</label>
+  <input
+    id="telefone"
+    type="tel"
+    placeholder="5519999999999"
+  >
+
+  
+<label>Mensagem</label>
+<textarea id="mensagem">🧪 TESTE WHATSAPP HIDRAUMAN
+
+Esta é uma mensagem de teste enviada pelo sistema através da fila WhatsApp Web.</textarea>
+
+<button id="btnEnviar" onclick="enviarTeste()">
+  📲 ENVIAR MENSAGEM DE TESTE
+</button>
+
+<div id="resultado"></div>
+
+
+  <div class="info">
+    A mensagem só será enviada quando você clicar no botão.
+    O computador central precisa estar conectado ao WhatsApp Web.
+  </div>
+
+</div>
+
+<script>
+
+// API DO GOOGLE APPS SCRIPT
+const API_URL = "https://script.google.com/macros/s/AKfycbwIxZ3SE4SgSN-1SzuCrQ03g-mE5VJgYO2tRXdk_D2aQeuK1FGGn2VO4ooebwKEmQ3J/exec";
+
+
+async function enviarTeste() {
+
+  const botao = document.getElementById("btnEnviar");
+  const resultado = document.getElementById("resultado");
+
+  const telefone = document.getElementById("telefone")
+    .value.replace(/\D/g, "");
+
+  const mensagem = document.getElementById("mensagem")
+    .value.trim();
+
+  resultado.className = "";
+  resultado.style.display = "none";
+
+  if (!/^55\d{10,11}$/.test(telefone)) {
+    resultado.textContent = "Informe telefone com 55, DDD e número.";
+    resultado.className = "erro";
+    return;
+  }
+
+  if (!mensagem) {
+    resultado.textContent = "Digite uma mensagem.";
+    resultado.className = "erro";
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "AGUARDE...";
+
+  try {
+
+    const url = new URL(API_URL);
+
+    url.searchParams.set("action", "enfileirarwhatsweb");
+    url.searchParams.set("telefone", telefone);
+    url.searchParams.set("mensagem", mensagem);
+
+    const resposta = await fetch(url.toString(), {
+      method: "GET",
+      redirect: "follow"
+    });
+
+    const textoResposta = await resposta.text();
+
+console.log("STATUS HTTP:", resposta.status);
+console.log("RESPOSTA COMPLETA DA API:", textoResposta);
+
+let retorno;
+
+try {
+  retorno = JSON.parse(textoResposta);
+} catch (erro) {
+  throw new Error(
+    "A API não retornou JSON. Resposta recebida: " +
+    textoResposta.substring(0, 500)
+  );
+}
+
+    console.log("RETORNO DA API:", retorno);
+
+    if (!retorno.success || !retorno.id) {
+      throw new Error(
+        retorno.erro || retorno.mensagem ||
+        "A API não confirmou a inclusão na fila."
+      );
+    }
+
+    resultado.textContent =
+      "✅ MENSAGEM ADICIONADA À FILA!\n\n" +
+      "ID: " + retorno.id +
+      "\nTelefone: " + telefone +
+      "\n\nAguardando o computador central enviar.";
+
+    resultado.className = "sucesso";
+
+  } catch (erro) {
+
+    resultado.textContent =
+      "❌ ERRO: " + erro.message;
+
+    resultado.className = "erro";
+
+    console.error("ERRO COMPLETO:", erro);
+
+  } finally {
+
+    botao.disabled = false;
+    botao.textContent = "📲 ENVIAR MENSAGEM DE TESTE";
+
+  }
+}
+</script>
+
+</body>
+</html>

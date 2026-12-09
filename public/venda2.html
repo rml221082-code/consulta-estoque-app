@@ -544,6 +544,115 @@ td {
     filter: brightness(0.92);
 }
 
+/* ===== FORMULÁRIO COM CAMPOS LADO A LADO ===== */
+
+.form-container {
+  width: 96%;
+  max-width: 1250px;
+  margin: 8px auto;
+  padding: 12px 18px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+  box-sizing: border-box;
+}
+
+/* Remove o grid externo que estava limitando a largura */
+#formPedidos {
+  display: block !important;
+  width: 100%;
+}
+
+/* OS TRÊS CAMPOS NA MESMA LINHA */
+#formPedidos .grupo-principal {
+  display: grid !important;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 14px;
+  width: 100%;
+  align-items: end;
+}
+
+#formPedidos .grupo-principal > div {
+  min-width: 0;
+}
+
+/* Campos */
+#formPedidos label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+#formPedidos input,
+#formPedidos select,
+#formPedidos textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+/* Altura dos campos */
+#formPedidos textarea {
+  height: 48px;
+  min-height: 48px;
+  resize: vertical;
+}
+
+/* Observação e solicitação */
+#formPedidos .campo-observacao,
+#formPedidos .campo-solicitacao {
+  margin-top: 10px;
+  width: 100%;
+}
+
+/* Botões */
+#formPedidos .botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#formPedidos .botoes button {
+  padding: 8px 20px;
+  height: 36px;
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+  #formPedidos .grupo-principal {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #formPedidos .campo-departamento {
+    grid-column: 1 / -1;
+  }
+
+  #formPedidos .campo-pedido {
+    grid-column: 1;
+  }
+
+  #formPedidos .campo-emergencial {
+    grid-column: 2;
+  }
+
+  #formPedidos .botoes {
+    flex-direction: row;
+  }
+
+  #formPedidos .botoes button {
+    flex: 1;
+  }
+}
+
+
 </style>
 </head>
 <body>
@@ -714,7 +823,10 @@ headerRight.appendChild(userBox);
   headerRight.appendChild(btnAdmin);
 }
 
-        // 🔥 SÓ CARREGA PRODUTOS DEPOIS DO LOGIN
+              // 🔥 DEFINE O FILTRO CONFORME O USUÁRIO LOGADO
+        definirFiltroPorUsuario();
+
+        // 🔥 CARREGA OS PEDIDOS
         carregarPedidos();
 
         });
@@ -722,12 +834,13 @@ headerRight.appendChild(userBox);
 
 <h1>Solicitação de Compras</h1>
 
-<div class="form-container">
-<form id="formPedidos">
 
-<div class="grupo">
-  
-  <div>
+<div class="form-container">
+  <form id="formPedidos">
+
+    <div class="grupo-principal">
+
+  <div class="campo-departamento">
     <label>Departamento</label>
     <select name="departamento" required>
       <option value="">Selecione</option>
@@ -742,39 +855,38 @@ headerRight.appendChild(userBox);
       <option>Outros</option>
     </select>
   </div>
-</div>
-<div>
-  <label>Nº do Pedido</label>
-  <textarea name="pedido"></textarea>
+
+  <div class="campo-pedido">
+    <label>Nº do Pedido / Orçamento</label>
+    <textarea name="pedido" rows="2"></textarea>
+  </div>
+
+  <div class="campo-emergencial">
+    <label>Emergencial</label>
+    <select name="emergencial">
+      <option value="NAO">Não</option>
+      <option value="SIM">Sim</option>
+    </select>
+  </div>
+
 </div>
 
-<div>
-  <label>Observação</label>
-  <textarea name="observacao"></textarea>
-</div>
-<div>
-  <label>Solicitação de Compra</label>
-  <textarea
-    name="solicitacaoCompra"
-    rows="4"
-    placeholder="Descreva o material ou produto que precisa comprar...">
-  </textarea>
-</div>
-<div>
-  <label>Emergencial</label>
-  <select name="emergencial">
-    <option value="NAO">Não</option>
-    <option value="SIM">Sim</option>
-  </select>
-</div>
+    <div class="campo-observacao">
+      <label>Observação</label>
+      <textarea name="observacao" rows="2"></textarea>
+    </div>
 
-<div class="botoes">
-  <button type="reset" class="btn-limpar">Limpar</button>
-  <button type="submit" class="btn-salvar">Salvar</button>
-</div>
+    <div class="campo-solicitacao">
+      <label>Solicitação de Compra</label>
+      <textarea name="solicitacaoCompra" rows="2"></textarea>
+    </div>
 
-</form>
+    <div class="botoes">
+      <button type="reset" class="btn-limpar">Limpar</button>
+      <button type="submit" class="btn-salvar">Salvar</button>
+    </div>
 
+  </form>
 </div>
 
 <h2>Pedidos</h2>
@@ -850,7 +962,7 @@ justify-content:center;
   <th>Funcionário</th>
   <th>Departamento</th>
   <th>Nº Pedido</th>
-  <th>Observação</th>
+  <th>Itens do Pedido</th>
   <th>Solicitação de Compra</th>
   <th>N° NF</th>
   <th>🚨Emerg.</th>
@@ -1081,6 +1193,7 @@ async function carregarPedidos() {
       ? resultado
       : (resultado.rows || resultado.dados || []);
 
+        atualizarBotoes();
     renderTabela();
 
   } catch (erro) {
@@ -1105,6 +1218,7 @@ function quebrarLinha(texto, limite = 65){
 
 function renderTabela() {
   const tbody = document.getElementById("tbodyPedidos");
+  atualizarContadores();
   tbody.innerHTML = "";
 
   // Pedidos excluídos nunca aparecem na lista.
@@ -1678,34 +1792,59 @@ async function salvarObservacaoCampo(linha, botao) {
   }
 }
 
+
 function atualizarContadores() {
+
   const contagens = {
+    PEDIDO: 0,
     PENDENTE: 0,
     COMPRADO: 0,
-    ENTREGUE: 0
+    RECEBIDO: 0,
+    SEPARADO: 0,
+    ENVIADO: 0,
+    FINALIZADO: 0,
+    TODOS: 0
   };
 
   dadosGlobal.forEach(p => {
-    const status = String(p.status || "").toUpperCase().trim();
+
+    const status = String(p.status || "PEDIDO")
+      .toUpperCase()
+      .trim();
+
+    // Não contar pedidos excluídos
+    if (status === "EXCLUIDO") return;
+
+    contagens.TODOS++;
 
     if (Object.prototype.hasOwnProperty.call(contagens, status)) {
       contagens[status]++;
     }
+
   });
 
-  const botoes = {
-    PENDENTE: ["btnPendente", `🟡 Pendente (${contagens.PENDENTE})`],
-    COMPRADO: ["btnComprado", `🔵 Comprado (${contagens.COMPRADO})`],
-    ENTREGUE: ["btnEntregue", `🟢 Entregue (${contagens.ENTREGUE})`]
+  const textos = {
+    PEDIDO: "📦 Pedido",
+    PENDENTE: "🟡 Pendente",
+    COMPRADO: "🛒 Comprado",
+    RECEBIDO: "📥 Recebido",
+    SEPARADO: "📋 Separado",
+    ENVIADO: "🚚 Enviado",
+    FINALIZADO: "✅ Finalizado",
+    TODOS: "📋 Todos"
   };
 
-  Object.values(botoes).forEach(([id, texto]) => {
-    const botao = document.getElementById(id);
+  document.querySelectorAll(".filtro-status").forEach(botao => {
 
-    if (botao) {
-      botao.innerText = texto;
+    const status = botao.dataset.status;
+
+    if (textos[status] !== undefined) {
+      botao.textContent =
+        `${textos[status]} (${contagens[status]})`;
     }
+
   });
+
 }
 
 function abrirMenu(){
@@ -1730,13 +1869,17 @@ document.getElementById("formPedidos").addEventListener("submit", async (e) => {
     const form = e.target;
 
     const dados = {
-      action: "salvarpedido2",
-      funcionario: usuarioLogado.nome || "Sem nome",
-      departamento: form.departamento.value,
-      pedido: form.pedido.value,
-      observacao: form.observacao.value,
-      emergencial: form.emergencial.value
-    };
+  action: "salvarpedido2",
+  funcionario: usuarioLogado.nome || "Sem nome",
+  departamento: form.departamento.value,
+  pedido: form.pedido.value,
+  observacao: form.observacao.value,
+
+  // NOVO CAMPO
+  solicitacaoCompra: form.elements.namedItem("solicitacaoCompra").value,
+
+  emergencial: form.emergencial.value
+};
 
     const res = await fetch(API_URL, {
       method: "POST",
@@ -1773,7 +1916,38 @@ document.querySelectorAll(".filtro-status").forEach(botao => {
   });
 
 });
+// ======================================
+// FILTRO AUTOMÁTICO CONFORME O USUÁRIO
+// ======================================
+// ======================================
+// MODO DE TESTE DO FILTRO POR USUÁRIO
+// ======================================
 
+
+function definirFiltroPorUsuario() {
+
+  const nome = String(usuarioLogado?.nome || "")
+    .trim()
+    .toUpperCase();
+
+  if (nome === "JULIANA") {
+    filtroStatus = "PENDENTE";
+
+  } else if (nome === "MAYARA FELICIO") {
+    filtroStatus = "SEPARADO";
+
+  } else if (nome === "ROBSON MARIANO" || nome === "SAMUEL SÁBIO FELICIO") {
+    filtroStatus = "PEDIDO";
+
+  } else {
+    filtroStatus = "TODOS";
+  }
+
+  atualizarBotoes();
+  renderTabela();
+
+  console.log("Usuário:", nome, "| Filtro:", filtroStatus);
+}
 // Inicializa o botão selecionado
 atualizarBotoes();
 // ===== INICIAR =====
